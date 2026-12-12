@@ -12,7 +12,7 @@ namespace VisualControlsBinder.Games;
 internal sealed class MsfsBindingProfile
 {
     private const int MaxSize = 16 * 1024 * 1024;
-    private const int AnalogOrAxis = 5;
+    private const int Analog = 1;
     private const int Digital = 2;
     private const int Axis = 4;
     private static readonly UTF8Encoding Utf8 = new(false, true);
@@ -59,6 +59,8 @@ internal sealed class MsfsBindingProfile
             !ReadProductId((string?)devices[0].Attribute("ProductID"), out _productId))
             throw new InvalidDataException("Choose an MSFS control profile for one named device with its product ID.");
         _device = devices[0];
+        if (_device.Attribute("GUID") is { } guid && !string.IsNullOrWhiteSpace(guid.Value) && !Guid.TryParse(guid.Value, out _))
+            throw new InvalidDataException("The Flight Simulator preset has an invalid controller ID.");
     }
 
     public string Path { get; }
@@ -78,12 +80,157 @@ internal sealed class MsfsBindingProfile
         }
     }
 
-    public bool Matches(JoystickDevice device)
+    internal Guid Instance => Guid.TryParse((string?)_device.Attribute("GUID"), out var id) ? id : Guid.Empty;
+    internal string DeviceName => ((string)_device.Attribute("DeviceName")!).Trim();
+    private XElement? AircraftInfo => Children(_device, "AircraftInfo").FirstOrDefault();
+    internal string Category => ((string?)AircraftInfo?.Attribute("CategoryName"))?.Trim().ToUpperInvariant() ??
+        (string?)AircraftInfo?.Attribute("AircraftPackageName") ?? "General";
+
+    // An aircraft preset may list the same empty command rows as a category preset.
+    // Its presence is not permission to target that particular aircraft.
+    private static bool SharedCategory(string category) => category is
+        "AIRPLANE" or "HELICOPTER" or "GLIDER" or "LIGHTERTHANAIR" or "BALLOON" or "AIRSHIP" or "OTHER";
+
+    internal bool IsShared => AircraftInfo is null ||
+        (Children(_device, "AircraftInfo").Count() == 1 && AircraftInfo.Attribute("AircraftPackageName") is null &&
+         AircraftInfo.Attribute("CategoryName") is not null && SharedCategory(Category));
+
+    internal void RequireShared()
     {
-        ushort productId = (ushort)(BitConverter.ToUInt32(device.Product.ToByteArray()) >> 16);
-        return productId == _productId && string.Equals(device.Name.Trim(),
-            ((string?)_device.Attribute("DeviceName"))?.Trim(), StringComparison.OrdinalIgnoreCase);
+        if (!IsShared)
+            throw new InvalidOperationException("Choose General or an aircraft category. VCP leaves individual aircraft presets unchanged.");
     }
+    internal bool IsNew { get; private init; }
+    internal string? SaveContext => IsCloudSave ? Directory.GetParent(Path)?.Parent?.FullName : null;
+    internal string PresetName => _fragment.Element("FriendlyName")?.Value.Trim() is { Length: > 0 } name
+        ? name : System.IO.Path.GetFileName(Path);
+    internal string DisplayName => $"{DeviceName} · {PresetName}";
+
+    // A duplicate made in the simulator may still carry the source controller's VCP title.
+    internal void RelabelCopy(int source, int destination)
+    {
+        RequireShared();
+        if (_fragment.Element("FriendlyName") is not { } title || title.Value != $"VCP vJoy {source} {Category}")
+            throw new InvalidDataException("The Flight Simulator preset name changed. Reload before applying.");
+        title.Value = $"VCP vJoy {destination} {Category}";
+        _changed = true;
+    }
+
+    // The Controls menu can display just one choice for two same-named
+    // presets. Keep the original containers so saved references stay valid.
+    internal static void DistinguishVJoyPresets(IReadOnlyList<MsfsBindingProfile> assigned,
+        IEnumerable<MsfsBindingProfile> available, IReadOnlyDictionary<Guid, int> devices)
+    {
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var collisions = assigned.Where(p => p.IsShared && p.IsCloudSave && devices.ContainsKey(p.Instance) &&
+                p.Category is "General" or "AIRPLANE")
+            .GroupBy(p => p.Category)
+            .SelectMany(group => group.GroupBy(p => p.PresetName, comparer))
+            .Where(group => group.Select(p => p.Instance).Distinct().Count() > 1)
+            .SelectMany(group => group).ToArray();
+        if (collisions.Length == 0)
+            return;
+        var reserved = available.Concat(assigned).Except(collisions).Select(p => p.PresetName).ToHashSet(comparer);
+        foreach (var profile in collisions.OrderBy(p => devices[p.Instance]))
+        {
+            if (profile._fragment.Element("FriendlyName") is not { } title || title.HasElements ||
+                (string?)title.Attribute("Locked") is "1" or "true" or "True")
+                throw new InvalidDataException("Unlock the same-named vJoy presets in MSFS Controls before applying.");
+            string category = profile.Category == "AIRPLANE" ? "Airplane" : "General";
+            string preferred = $"VCP vJoy {devices[profile.Instance]} {category}";
+            string label = preferred;
+            for (int suffix = 2; !reserved.Add(label); suffix++)
+                label = $"{preferred} ({suffix})";
+            if (title.Value == label)
+                continue;
+            title.Value = label;
+            profile._changed = true;
+        }
+    }
+
+    internal IEnumerable<GameAction> CatalogActions() => MsfsGame.DeviceActions(_device, null);
+    internal bool Contains(GameAction action) => Actions().Any(row => row.Map == action.Map && row.Id == action.Id);
+
+    internal static MsfsBindingProfile Create(string path, JoystickDevice device, string label, string category,
+        MsfsBindingProfile? identity, MsfsBindingProfile? template, bool modern)
+    {
+        if (device.Id == Guid.Empty || string.IsNullOrWhiteSpace(device.Name))
+            throw new InvalidOperationException("Connect the controller so Flight Simulator can identify it.");
+        ushort product = identity?._productId ?? (modern && device.Product == StarCitizenVJoyBindings.ProductId
+            ? (ushort)0 : BitConverter.ToUInt16(device.Product.ToByteArray(), 2));
+        var controller = new XElement("Device",
+            new XAttribute("DeviceName", (string?)identity?._device.Attribute("DeviceName") ?? device.NativeName ?? device.Name),
+            new XAttribute("GUID", device.Id.ToString("B").ToUpperInvariant()),
+            new XAttribute("ProductID", product),
+            new XAttribute("CompositeID", (string?)identity?._device.Attribute("CompositeID") ?? "0"),
+            new XAttribute("HWVer", (string?)identity?._device.Attribute("HWVer") ?? "1.0.0.0"));
+        if (modern)
+        {
+            template?.RequireShared();
+            if (category != "General")
+            {
+                if (!SharedCategory(category))
+                    throw new InvalidOperationException("Flight Simulator requires a shared aircraft category.");
+                controller.Add(new XElement("AircraftInfo", new XAttribute("CategoryName", category)));
+            }
+        }
+        controller.Add(identity?._device.Element("Axes") is { } axes ? new XElement(axes) : new XElement("Axes"));
+
+        // Reuse the game's action layout, never another device's keys, curves or modifiers.
+        if (template is not null)
+            foreach (var (map, id, _) in template.Actions().DistinctBy(row => (row.Map, row.Id)))
+                AddRow(controller, map, id);
+
+        string friendlyName = $"VCP {label} {category}";
+        var friendly = new XElement("FriendlyName", new XAttribute("PlatformAvailability", 1),
+            new XAttribute("Locked", false), friendlyName);
+        string xml = $"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Version Num=\"-1\"/>\n{friendly}\n{controller}\n";
+        return new MsfsBindingProfile(path, Utf8.GetBytes(xml)) { IsNew = true };
+    }
+
+    private static void AddRow(XElement device, string map, string id)
+    {
+        if (string.IsNullOrWhiteSpace(map) || string.IsNullOrWhiteSpace(id))
+            throw new InvalidDataException("Flight Simulator requires an action ID and context.");
+        var ns = device.Name.Namespace;
+        var section = Children(device, "Context").FirstOrDefault(row => (string?)row.Attribute("ContextName") == map);
+        if (section is null)
+        {
+            section = new XElement(ns + "Context", new XAttribute("ContextName", map));
+            device.Add(section);
+        }
+        section.Add(new XElement(ns + "Action", new XAttribute("ActionName", id),
+            new XAttribute("ValueEvent", "0.000000"), new XAttribute("Delay", "0.000000"), new XAttribute("Flag", Digital)));
+    }
+
+    internal static MsfsBindingProfile[] ForDevice(IEnumerable<MsfsBindingProfile> profiles,
+        JoystickDevice device, IReadOnlyList<JoystickDevice> visible)
+    {
+        // MSFS 2024 can save ProductID="0" for vJoy. Its GUID is the Windows
+        // instance, shared by the device's general and aircraft-specific presets.
+        var exact = profiles.Where(profile => device.Id != Guid.Empty && profile.Instance == device.Id).ToArray();
+        if (exact.Length != 0)
+            return exact;
+        if (visible.Any(other => other.Id != device.Id && other.Product == device.Product))
+            return [];
+        ushort productId = BitConverter.ToUInt16(device.Product.ToByteArray(), 2);
+        return profiles.Where(profile => (profile.Instance == Guid.Empty || profile.Instance == device.Product) &&
+            profile._productId == productId && profile.DeviceName.Equals(device.Name.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+    }
+
+    internal static MsfsBindingProfile? Preferred(IEnumerable<MsfsBindingProfile> candidates, string? selected)
+    {
+        var profiles = candidates.ToArray();
+        return profiles.FirstOrDefault(profile => profile.IsSelected(selected)) ?? (profiles.Length == 1 ? profiles[0] : null);
+    }
+
+    public override string ToString() => $"{DisplayName} · {Category}";
+
+    internal bool IsSelected(string? selected) =>
+        string.Equals(Path, selected, StringComparison.OrdinalIgnoreCase) ||
+        (selected is not null && IsCloudSave && IsCloudPath(selected) &&
+         string.Equals(System.IO.Path.GetDirectoryName(Path), System.IO.Path.GetDirectoryName(selected),
+            StringComparison.OrdinalIgnoreCase));
 
     public IReadOnlyList<GameBinding> Bindings => Actions().Where(item => SupportsPlainRow(item.Action)).SelectMany(item =>
         Inputs(item.Action).Select(slot => ReadInput(slot))
@@ -92,10 +239,16 @@ internal sealed class MsfsBindingProfile
 
     public bool Apply(GameAction action, InputSignal signal, bool remove)
     {
+        RequireShared();
         bool axis = signal.Kind == "axis";
         if (action.IsAxis != axis)
             throw new InvalidOperationException($"{action.Name} needs a matching physical input.");
         var rows = Actions().Where(row => row.Map == action.Map && row.Id == action.Id).Select(row => row.Action).ToArray();
+        if (rows.Length == 0 && !remove)
+        {
+            AddRow(_device, action.Map, action.Id);
+            rows = Actions().Where(row => row.Map == action.Map && row.Id == action.Id).Select(row => row.Action).ToArray();
+        }
         var matching = rows.Where(SupportsPlainRow).SelectMany(Inputs).Where(slot => ReadInput(slot) == signal).ToArray();
         if (remove)
         {
@@ -117,6 +270,11 @@ internal sealed class MsfsBindingProfile
         var key = new XElement(target.Name.Namespace + "KEY", new XAttribute("Information", information), code);
         if (axis && ReadFlags(target) == Digital)
             target.SetAttributeValue("Flag", Axis);
+        // Retail profiles use a two-second delay parameter on newly populated
+        // rows. Only the delayed-input flag enables that behavior.
+        if (IsCloudSave && ReadFlags(target) is Axis or Digital && Inputs(target).All(IsEmptySlot) &&
+            (string?)target.Attribute("Delay") == "0.000000")
+            target.SetAttributeValue("Delay", "2.000000");
         if (slotNode is null)
         {
             var created = new XElement(target.Name.Namespace + slotName, key);
@@ -135,7 +293,7 @@ internal sealed class MsfsBindingProfile
     {
         if (IsCloudSave)
             throw new InvalidOperationException("Save the controls as an importable XML copy outside Xbox Cloud Saves.");
-        return new NativeBindingWrite(Path, _original, Content());
+        return new NativeBindingWrite(Path, IsNew ? null : _original, Content());
     }
 
     internal NativeBindingWrite ToCopy(string path)
@@ -149,7 +307,7 @@ internal sealed class MsfsBindingProfile
     {
         if (!IsCloudSave)
             throw new InvalidOperationException("This controller profile is not in Microsoft Store/Xbox storage.");
-        return new NativeBindingWrite(Path, _original, Content());
+        return IsNew ? MsfsCloudBindingWrites.PrepareNew(Path, Content()) : new NativeBindingWrite(Path, _original, Content());
     }
 
     private byte[] Content()
@@ -209,13 +367,22 @@ internal sealed class MsfsBindingProfile
         return null;
     }
 
+    internal static bool UsesAxis(XElement row, int flags)
+    {
+        // The simulator also writes FL_ANALOG for held buttons such as trim.
+        // In that case keep the recorded input type when filling a second slot.
+        return (flags & Axis) != 0 || (flags & Analog) != 0 &&
+            Inputs(row).Any(slot => ReadInput(slot)?.Kind == "axis");
+    }
+
     private static bool HasCompatibleFlag(XElement row, bool axis)
     {
         int flags = ReadFlags(row);
         if (!SupportsPlainFlags(flags))
             return false;
-        if ((flags & AnalogOrAxis) != 0)
-            return axis;
+        if ((flags & (Analog | Axis)) != 0)
+            return axis ? UsesAxis(row, flags) || Inputs(row).All(IsEmptySlot) : (flags & Axis) == 0 &&
+                Inputs(row).Any(slot => ReadInput(slot)?.Kind is "button" or "hat");
         // A game-generated empty row starts digital even when the exact catalog action is an axis.
         return axis ? flags == Digital && Inputs(row).All(IsEmptySlot) : (flags & Digital) != 0;
     }

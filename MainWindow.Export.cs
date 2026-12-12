@@ -50,15 +50,19 @@ public partial class MainWindow
             if (Il2NativeRestriction(game) is { } restriction)
                 throw new InvalidOperationException(restriction);
             RequireLivePlanDevices(edits, game);
-            var changed = game.Kind switch
-            {
-                GameKind.StarCitizen => ExportStarCitizen(game, edits),
-                GameKind.Swg => ExportSwgNative(game, edits),
-                GameKind.Msfs2020 or GameKind.Msfs2024 => await ExportMsfs(game, edits),
-                _ when IsLearnedBindingTarget(game) => await ExportLearnedGameBindings(game, routed: false, edits),
-                GameKind.CustomVJoy => await ExportRewiredPhysical(game, edits),
-                _ => ExportFlightProfile(game, edits)
-            };
+            MsfsPresetActivation? presetGuide = null;
+            string? changed;
+            if (game.IsMsfs)
+                (changed, presetGuide) = await ExportMsfs(game, edits);
+            else
+                changed = game.Kind switch
+                {
+                    GameKind.StarCitizen => ExportStarCitizen(game, edits),
+                    GameKind.Swg => ExportSwgNative(game, edits),
+                    _ when IsLearnedBindingTarget(game) => await ExportLearnedGameBindings(game, routed: false, edits),
+                    GameKind.CustomVJoy => await ExportRewiredPhysical(game, edits),
+                    _ => ExportFlightProfile(game, edits)
+                };
             if (changed is null)
                 return;
             if (!IsLearnedBindingTarget(game))
@@ -66,6 +70,8 @@ public partial class MainWindow
             if (ReferenceEquals(plan, _plan) && SelectedGame?.Id == game.Id)
                 await LoadGame();
             Notify(changed);
+            if (ReferenceEquals(plan, _plan) && SelectedGame?.Id == game.Id && OutputFor(game) == OutputMode.DirectToGame)
+                OfferMsfsPresetGuide(presetGuide);
         }
         catch (Exception error) { Notify(error.Message); }
         finally
@@ -119,7 +125,7 @@ public partial class MainWindow
         }
         RequireLivePlanDevices(edits, game);
         if (profile.ToWrite() is { } write)
-            NativeBindingWrites.Commit([write], () => EnsureNativeGameClosed(NativeGameExecutable(game, NativeSettings(game)) ?? "StarCitizen.exe"),
+            NativeBindingWrites.Commit([write], () => EnsureNativeGameClosed(game, NativeSettings(game)),
                 createBackups: profile.IsActiveProfile);
         return profile.IsActiveProfile ? "Updated the active Star Citizen controls." : $"Updated {Path.GetFileName(profile.SourcePath)}.";
     }
@@ -133,7 +139,7 @@ public partial class MainWindow
             throw new InvalidOperationException("SWG's native keymap targets one joystick. Choose vJoy output to combine multiple controllers.");
         if (_plan.NativeJoysticks.GetValueOrDefault(game.Id) != edits[0].Address.Device)
             throw new InvalidOperationException("Choose Use this device for the joystick selected in the SWG launcher before applying the bindings.");
-        var profile = SwgNativeProfile.Load(catalog.SourceFiles);
+        var profile = SwgNativeProfile.OpenForWrite(catalog.SourceFiles, GameFolder(game));
         var targets = new HashSet<(string Map, string Kind, int Index)>();
         foreach (var edit in edits)
         {

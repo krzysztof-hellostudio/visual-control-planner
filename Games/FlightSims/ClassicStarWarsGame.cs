@@ -6,12 +6,72 @@ using System.Text.RegularExpressions;
 namespace VisualControlsBinder.Games;
 
 internal sealed record ClassicStarWarsEdition(string Id, string Name, string SteamFolder,
-    string DataFolder, string Executable, string? WindowsConfig = null, string? DosConfig = null,
+    string SteamAppId, string GogId, string GogFolder, string DataFolder, string Executable,
+    string? WindowsConfig = null, string? DosConfig = null,
     ClassicBinaryJoystickLayout? BinaryConfig = null, bool TieFighter = false)
 {
     public bool HasDirectBindings => WindowsConfig is not null || DosConfig is not null || BinaryConfig is not null;
-    public string InstallFolder => GameInstallations.SteamGame(SteamFolder);
-    public string DataPath(string root) => Path.Combine(root, DataFolder);
+    public string InstallFolder => GameInstallations.SteamGame(SteamFolder, SteamAppId, IsInstallation,
+        () => StandaloneFolders().FirstOrDefault(IsInstallation));
+
+    private IEnumerable<string> StandaloneFolders()
+    {
+        foreach (var folder in GameInstallations.RegistryPaths($@"Software\GOG.com\Games\{GogId}", "path")
+            .Concat(GameInstallations.GogFolders(GogFolder, SteamFolder)))
+            yield return folder;
+
+        if (SteamAppId is "361690" or "361670")
+        {
+            string directory = SteamAppId == "361690" ? "XwingTie" : "XWingAlliance";
+            yield return GameInstallations.StandaloneGame(Path.Combine("LucasArts", directory), IsInstallation);
+        }
+    }
+
+    // Steam bundles editions in subfolders. GOG also distributes individual
+    // editions, each with its own installation root and DOSBox configuration.
+    public string DataPath(string root)
+    {
+        if (DataFolder.Length == 0)
+            return root;
+        string nested = Path.Combine(root, DataFolder);
+        if (DataFolder == "BalanceOfPower")
+            return IsExpansion(root) ? root : nested;
+        return HasEditionFiles(root) && !HasEditionFiles(nested) ? root : nested;
+    }
+
+    internal bool IsInstallation(string root) => HasEditionFiles(DataPath(root));
+
+    private static bool IsExpansion(string folder) =>
+        Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)).Equals("BalanceOfPower", StringComparison.OrdinalIgnoreCase) ||
+        (File.Exists(Path.Combine(folder, "config2.cfg")) && !File.Exists(Path.Combine(folder, "config.cfg")));
+
+    private bool HasEditionFiles(string folder) => DosConfig is not null
+        ? File.Exists(Path.Combine(folder, "DOSBOX", "DOSBox.exe")) && File.Exists(Path.Combine(folder, DosConfig + ".conf"))
+        : File.Exists(Path.Combine(folder, Executable + ".exe")) && ActionFile(folder) is not null;
+
+    // Alliance and XvT both use JOYSTICK.TXT and config.cfg. The expansion
+    // shares its executable name with XvT but writes a separate config2.cfg.
+    internal bool IsDifferentEdition(string folder)
+    {
+        if (Id == "x-wing-vs-tie-fighter" && IsExpansion(folder))
+            return true;
+        return DosConfig is null && !File.Exists(Path.Combine(folder, Executable + ".exe")) &&
+            ClassicStarWarsGame.Editions.Any(other => other.DosConfig is null && other.Executable != Executable &&
+                File.Exists(Path.Combine(folder, other.Executable + ".exe")));
+    }
+
+    internal string? ActionFile(string folder)
+    {
+        if (IsDifferentEdition(folder))
+            return null;
+        string path = Path.Combine(folder, "JOYSTICK.TXT");
+        if (File.Exists(path))
+            return path;
+        if (Id != "x-wing-1998")
+            return null;
+        path = Path.Combine(folder, "X-Wing Data", "JOYSTICK.TXT");
+        return File.Exists(path) ? path : null;
+    }
 }
 
 internal static partial class ClassicStarWarsGame
@@ -24,18 +84,26 @@ internal static partial class ClassicStarWarsGame
 
     public static IReadOnlyList<ClassicStarWarsEdition> Editions { get; } =
     [
-        new("x-wing-1993", "Star Wars: X-Wing (1993 DOS)", XWing, "classic", "DOSBox", DosConfig: "dosbox_xwing"),
-        new("x-wing-1994", "Star Wars: X-Wing (1994 CD-ROM)", XWing, "collectors_cd", "DOSBox", DosConfig: "dosbox_xwingcd"),
-        new("x-wing-1998", "Star Wars: X-Wing (1998 Windows)", XWing, "remastered", "XWING95",
+        new("x-wing-1993", "Star Wars: X-Wing (1993 DOS)", XWing, "354430", "1207666383",
+            "Star Wars - X-Wing (1993)", "classic", "DOSBox", DosConfig: "dosbox_xwing"),
+        new("x-wing-1994", "Star Wars: X-Wing (1994 CD-ROM)", XWing, "354430", "1207667213",
+            "Star Wars - X-Wing CD (1994)", "collectors_cd", "DOSBox", DosConfig: "dosbox_xwingcd"),
+        new("x-wing-1998", "Star Wars: X-Wing (1998 Windows)", XWing, "354430", "1207666393",
+            "Star Wars - X-Wing (1998)", "remastered", "XWING95",
             BinaryConfig: new("prefs.cfg", 96, 32, ButtonCount: 28, HasHat: true)),
-        new("tie-fighter-1994", "Star Wars: TIE Fighter (1994 DOS)", Tie, "classic", "DOSBox", DosConfig: "dosbox_tie", TieFighter: true),
-        new("tie-fighter-1995", "Star Wars: TIE Fighter (1995 CD-ROM)", Tie, "collectors_cd", "DOSBox", DosConfig: "dosbox_tiecd", TieFighter: true),
-        new("tie-fighter-1998", "Star Wars: TIE Fighter (1998 Windows)", Tie, "remastered", "TIE95",
+        new("tie-fighter-1994", "Star Wars: TIE Fighter (1994 DOS)", Tie, "355250", "1207666403",
+            "Star Wars - TIE Fighter (1994)", "classic", "DOSBox", DosConfig: "dosbox_tie", TieFighter: true),
+        new("tie-fighter-1995", "Star Wars: TIE Fighter (1995 CD-ROM)", Tie, "355250", "1207667223",
+            "Star Wars - TIE Fighter CD (1995)", "collectors_cd", "DOSBox", DosConfig: "dosbox_tiecd", TieFighter: true),
+        new("tie-fighter-1998", "Star Wars: TIE Fighter (1998 Windows)", Tie, "355250", "1207666413",
+            "Star Wars - TIE Fighter (1998)", "remastered", "TIE95",
             BinaryConfig: new("foption.cfg", 62, 26), TieFighter: true),
-        new("x-wing-vs-tie-fighter", "Star Wars: X-Wing vs. TIE Fighter", Xvt, "", "z_xvt__", WindowsConfig: "Config.cfg"),
-        new("x-wing-balance-of-power", "Star Wars: X-Wing vs. TIE Fighter · Balance of Power", Xvt, "BalanceOfPower", "z_xvt__",
-            WindowsConfig: "config2.cfg"),
-        new("x-wing-alliance", "Star Wars: X-Wing Alliance", Xwa, "", "xwingalliance", WindowsConfig: "config.cfg")
+        new("x-wing-vs-tie-fighter", "Star Wars: X-Wing vs. TIE Fighter", Xvt, "361690", "1421404508",
+            "Star Wars - XvT", "", "z_xvt__", WindowsConfig: "Config.cfg"),
+        new("x-wing-balance-of-power", "Star Wars: X-Wing vs. TIE Fighter · Balance of Power", Xvt, "361690", "1421404508",
+            "Star Wars - XvT", "BalanceOfPower", "z_xvt__", WindowsConfig: "config2.cfg"),
+        new("x-wing-alliance", "Star Wars: X-Wing Alliance", Xwa, "361670", "1421404763",
+            "Star Wars - X-Wing Alliance", "", "xwingalliance", WindowsConfig: "config.cfg")
     ];
 
     public static IReadOnlyList<GameAction> ReadActions(ClassicStarWarsEdition edition, string root)
@@ -43,9 +111,8 @@ internal static partial class ClassicStarWarsGame
         if (edition.DosConfig is not null)
             return ClassicDosBoxBindings.Actions(edition.TieFighter);
         var data = edition.DataPath(root);
-        var candidates = new[] { Path.Combine(data, "JOYSTICK.TXT"), Path.Combine(data, "X-Wing Data", "JOYSTICK.TXT") };
-        var path = candidates.FirstOrDefault(File.Exists) ??
-            throw new FileNotFoundException("Choose the Steam game folder containing JOYSTICK.TXT.");
+        var path = edition.ActionFile(data) ??
+            throw new FileNotFoundException("Choose the game installation or edition folder containing JOYSTICK.TXT.");
         var actions = File.ReadLines(path, Encoding.Latin1).Select(ReadAction).OfType<GameAction>()
             .DistinctBy(action => action.Id).ToArray();
         if (actions.Length == 0)
@@ -66,6 +133,8 @@ internal static partial class ClassicStarWarsGame
     public static string? BindingPath(ClassicStarWarsEdition edition, string root)
     {
         string path = edition.DataPath(root);
+        if (edition.IsDifferentEdition(path))
+            return null;
         if (UsesAllianceHook(edition, root))
             return Path.Combine(path, ClassicAllianceBindings.FileName);
         if ((edition.BinaryConfig?.FileName ?? edition.WindowsConfig) is { } name)

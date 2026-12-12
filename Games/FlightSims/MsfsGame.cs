@@ -16,27 +16,136 @@ public static class MsfsGame
     private const string Plane = "PLANE";
     private static readonly StringComparer IgnoreCase = StringComparer.OrdinalIgnoreCase;
 
+    internal enum Storefront { Unknown, Microsoft, Steam }
+
+    private static string AppId(bool is2024) => is2024 ? "2537590" : "1250410";
+    private static string PackageName(bool is2024) =>
+        is2024 ? "Microsoft.Limitless_8wekyb3d8bbwe" : "Microsoft.FlightSimulator_8wekyb3d8bbwe";
+    private static string MicrosoftSettings(bool is2024) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", PackageName(is2024));
+    private static string SteamSettings(bool is2024) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        is2024 ? "Microsoft Flight Simulator 2024" : "Microsoft Flight Simulator");
+
     public static string DefaultFolder(bool is2024)
     {
-        var package = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages",
-            is2024 ? "Microsoft.Limitless_8wekyb3d8bbwe" : "Microsoft.FlightSimulator_8wekyb3d8bbwe");
-        var roaming = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            is2024 ? "Microsoft Flight Simulator 2024" : "Microsoft Flight Simulator");
-        return Directory.Exists(package) || !Directory.Exists(roaming) ? package : roaming;
+        string package = MicrosoftSettings(is2024), roaming = SteamSettings(is2024);
+        if (Directory.Exists(WgsFolder(package)) || File.Exists(Path.Combine(package, "LocalCache", "UserCfg.opt")))
+            return package;
+        return Directory.Exists(roaming) || GameInstallations.SteamLibraries().Any(root =>
+            File.Exists(Path.Combine(root, "steamapps", $"appmanifest_{AppId(is2024)}.acf"))) ? roaming : package;
     }
 
+    internal static Storefront StoreOf(string selected, bool is2024)
+    {
+        if (string.IsNullOrWhiteSpace(selected))
+            return Storefront.Unknown;
+        string path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(selected));
+        string[] parts = path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (parts.Contains(PackageName(is2024), IgnoreCase) || MsfsBindingProfile.IsCloudPath(path) ||
+            Directory.Exists(WgsFolder(path)))
+            return Storefront.Microsoft;
+        if (IgnoreCase.Equals(path, SteamSettings(is2024)) ||
+            path.StartsWith(SteamSettings(is2024) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+            parts.Contains("steamapps", IgnoreCase) ||
+            SteamRemote(path, is2024) is not null)
+            return Storefront.Steam;
+        if (parts.Contains("XboxGames", IgnoreCase) || parts.Contains("Xbox Games", IgnoreCase) ||
+            parts.Any(name => name.StartsWith(is2024 ? "Microsoft.Limitless_" : "Microsoft.FlightSimulator_",
+                StringComparison.OrdinalIgnoreCase)) ||
+            File.Exists(Path.Combine(path, "MicrosoftGame.config")) ||
+            File.Exists(Path.Combine(path, "Content", "MicrosoftGame.config")))
+            return Storefront.Microsoft;
+        return Storefront.Unknown;
+    }
+
+    internal static string? SteamRemote(string path, bool is2024)
+    {
+        var item = new DirectoryInfo(path);
+        if (item.Parent is { } parent && IgnoreCase.Equals(parent.Name, "remote"))
+            item = parent;
+        if (IgnoreCase.Equals(item.Name, "remote") && IgnoreCase.Equals(item.Parent?.Name, AppId(is2024)))
+            return item.FullName;
+        return IgnoreCase.Equals(item.Name, AppId(is2024)) && IgnoreCase.Equals(item.Parent?.Parent?.Name, "userdata")
+            ? Path.Combine(item.FullName, "remote") : null;
+    }
+
+    internal static string SettingsFolder(string selected, bool is2024)
+    {
+        string path = string.IsNullOrWhiteSpace(selected) ? DefaultFolder(is2024) :
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(selected));
+        for (var current = new DirectoryInfo(path); current is not null; current = current.Parent)
+        {
+            if (IgnoreCase.Equals(current.Name, PackageName(is2024)))
+                return current.FullName;
+            if (IgnoreCase.Equals(current.Name, "wgs") && current.Parent?.Parent is { } package &&
+                IgnoreCase.Equals(current.Parent.Name, "SystemAppData"))
+                return package.FullName;
+        }
+        if (IgnoreCase.Equals(Path.GetFileName(path), "LocalCache"))
+            path = Path.GetDirectoryName(path)!;
+        // Keep a selected package or stand-alone save local. An Xbox install's
+        // Content directory, on the other hand, is separate from its WGS data.
+        if (Directory.Exists(WgsFolder(path)) ||
+            File.Exists(Path.Combine(path, "UserCfg.opt")) || File.Exists(Path.Combine(path, "LocalCache", "UserCfg.opt")))
+            return path;
+        return StoreOf(path, is2024) switch
+        {
+            Storefront.Microsoft => MicrosoftSettings(is2024),
+            Storefront.Steam => SteamSettings(is2024),
+            _ => path
+        };
+    }
+
+    // Keep valid profiles with zero assigned commands so clearing the last
+    // assignment is distinguishable from a missing or incomplete save.
+    internal static IEnumerable<string> ProfileCandidates(string folder, bool is2024, string? selected = null,
+        bool requireReadable = false) =>
+        UserProfileCandidates(folder, is2024, selected, requireReadable).Distinct(IgnoreCase)
+            .Take(requireReadable ? 1024 : MaxCandidates);
+
     public static IReadOnlyList<string> FindProfiles(string folder, bool is2024) =>
-        ReadProfiles(UserProfileCandidates(folder, is2024), MaxCandidates, null).Select(source => source.Path).ToArray();
+        GameProfiles.ReadMsfsProfiles(folder, is2024, null).Select(source => source.Path).ToArray();
 
     public static string? FindProfileFolder(string folder, bool is2024)
     {
-        var profile = ReadProfiles(UserProfileCandidates(folder, is2024), MaxCandidates, null).FirstOrDefault().Path;
-        if (profile is not null)
-            return Path.GetDirectoryName(profile);
+        SaveLocations saves;
+        try { saves = LocateSaves(folder, is2024); }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+        try
+        {
+            var profile = ReadProfiles(UserProfileCandidates(folder, is2024), MaxCandidates, null).FirstOrDefault().Path;
+            if (profile is not null)
+                return Path.GetDirectoryName(profile);
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            // Keep the file picker available even when the local save is unreadable or busy.
+        }
 
-        string? selected = string.IsNullOrWhiteSpace(folder) ? null : Path.GetFullPath(folder);
-        var local = selected is null ? Array.Empty<string>() : new[] { WgsFolder(selected), Path.Combine(selected, "Input") };
-        return local.Concat(SteamRemoteFolders(is2024)).Append(selected).FirstOrDefault(Directory.Exists);
+        return saves.Steam.Concat(new[] { saves.Wgs, saves.Input, saves.Local }.OfType<string>()).FirstOrDefault(Directory.Exists);
+    }
+
+    // Some MSFS 2024 input events duplicate standard aircraft commands.
+    // Only translate verified equivalents. Other events retain their actual IDs.
+    internal static GameAction SharedAction(GameAction action)
+    {
+        if (action.Map != "INPUT_EVENTS")
+            return action;
+        string? command = action.Id switch
+        {
+            "LANDING_GEAR_GEAR_UP" => "KEY_GEAR_UP",
+            "LANDING_GEAR_GEAR_DOWN" => "KEY_GEAR_DOWN",
+            "LANDING_GEAR_GEAR_TOGGLE" => "KEY_GEAR_TOGGLE",
+            _ => null
+        };
+        if (command is null || action.IsAxis)
+            return action with { Category = "Input Events (aircraft dependent)" };
+        var standard = StarterById[command];
+        return new GameAction(standard.Context, command, standard.Category, "Aircraft Controls", standard.Name);
     }
 
     public static IReadOnlyList<GameAction> LoadActions(string folder, string? profile = null, bool is2024 = false)
@@ -47,9 +156,14 @@ public static class MsfsGame
             ? ReadProfiles(UserProfileCandidates(folder, is2024), MaxCandidates, labels)
                 .Concat(ReadProfiles(sources.StockProfiles(), 1024, labels)).SelectMany(source => source.Actions)
             : ReadActions(profile, labels);
+        imported = imported.Concat(AddOnActions(sources));
+        if (is2024)
+            imported = imported.Select(SharedAction);
         var actions = imported.GroupBy(row => (row.Map, row.Id)).Select(group =>
         {
             var first = group.First();
+            if (first.Map == "INPUT_EVENTS" && first.Section.Length == 0)
+                first = group.FirstOrDefault(row => row.Section.Length > 0) ?? first;
             return first with { IsAxis = group.Any(row => row.IsAxis) };
         }).ToArray();
         if (actions.Length > 0)
@@ -59,6 +173,33 @@ public static class MsfsGame
 
         return StarterEvents.Where(row => is2024 || !row.Requires2024).Select(row => new GameAction(
             is2024 ? row.Context : Plane, row.Id, row.Category, "", row.Name, row.IsAxis)).ToArray();
+    }
+
+    private static IEnumerable<GameAction> AddOnActions(MsfsCatalogSources sources)
+    {
+        long remaining = 128L * 1024 * 1024;
+        foreach (var (folder, files) in sources.AddOnControls())
+        {
+            var labels = MsfsCatalogSources.AddOnLabels(folder);
+            string source = FlightActionNames.FromId(Path.GetFileName(folder).Replace('-', '_'));
+            foreach (string file in files)
+            {
+                GameAction[] rows;
+                try
+                {
+                    long bytes = new FileInfo(file).Length;
+                    if (bytes <= 0 || bytes > MaxSourceBytes || bytes > remaining)
+                        continue;
+                    remaining -= bytes;
+                    rows = ReadActions(file, labels, addOn: true);
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or XmlException or InvalidDataException)
+                { continue; }
+                foreach (var row in rows)
+                    if (!row.Id.Contains('#') && !row.Id.Contains('$') && !row.Map.Contains('#'))
+                        yield return row with { Section = row.Section.Length == 0 ? source : $"{source} · {row.Section}" };
+            }
+        }
     }
 
     private static IEnumerable<(string Path, GameAction[] Actions)> ReadProfiles(IEnumerable<string> candidates,
@@ -77,42 +218,99 @@ public static class MsfsGame
         }
     }
 
-    private static IEnumerable<string> UserProfileCandidates(string folder, bool is2024)
+    internal sealed record SaveLocations(string? Wgs, string? Local, string[] Steam)
     {
-        if (!string.IsNullOrWhiteSpace(folder))
-        {
-            string selected = Path.GetFullPath(folder);
-            foreach (var path in Files(WgsFolder(selected), 3).Where(IsWgsBlob))
-                yield return path;
-            foreach (var path in Files(selected, 1).Concat(Files(Path.Combine(selected, "Input"), 2)).Where(IsNamedProfile))
-                yield return path;
-        }
-
-        // Steam stores controller profiles in the game's own remote directory, keyed by its product AppID.
-        foreach (string remote in SteamRemoteFolders(is2024))
-            foreach (string path in Files(remote, 2).Where(IsNamedProfile))
-                yield return path;
+        public string? Input => Local is null ? null : Path.Combine(Local, "Input");
+        public IEnumerable<string> Accounts() => Wgs is null ? [] : MsfsCloudBindingWrites.Accounts(Wgs);
     }
 
-    private static string WgsFolder(string folder)
+    // Discover the same save locations for the picker, live refresh and writes.
+    // A manually chosen file scopes the batch to that account or export directory.
+    internal static SaveLocations LocateSaves(string folder, bool is2024, string? selected = null)
+    {
+        string location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(!string.IsNullOrWhiteSpace(selected)
+            ? selected : string.IsNullOrWhiteSpace(folder) ? DefaultFolder(is2024) : folder));
+        if (SteamRemote(location, !is2024) is not null ||
+            location.Split(Path.DirectorySeparatorChar).Contains(PackageName(!is2024), IgnoreCase))
+            throw new InvalidDataException("Choose the save folder for the selected Flight Simulator edition.");
+        if (!string.IsNullOrWhiteSpace(selected))
+        {
+            var parent = Directory.GetParent(location) ?? throw new InvalidDataException("Choose a Flight Simulator preset.");
+            if (MsfsBindingProfile.IsCloudPath(selected))
+                return new(parent.Parent?.Parent?.FullName, null, []);
+            return SteamRemote(parent.FullName, is2024) is { } remote
+                ? new(null, null, [remote]) : new(null, parent.FullName, []);
+        }
+
+        if (SteamRemote(location, is2024) is { } selectedRemote)
+            return new(null, null, [selectedRemote]);
+        if (StoreOf(location, is2024) == Storefront.Steam)
+            return new(null, null, SteamRemoteFolders(location, is2024).ToArray());
+
+        string settings = SettingsFolder(location, is2024);
+        string wgs = WgsFolder(settings);
+        if (!MsfsBindingProfile.IsCloudPath(wgs))
+            throw new InvalidDataException("Choose the Flight Simulator package containing SystemAppData and wgs.");
+        // Never offer the game's bundled Input defaults as writable presets.
+        string exe = is2024 ? "FlightSimulator2024.exe" : "FlightSimulator.exe";
+        bool installation = File.Exists(Path.Combine(settings, exe)) ||
+            File.Exists(Path.Combine(settings, "Content", exe));
+        return new(wgs, installation || Directory.Exists(wgs) ? null : settings, []);
+    }
+
+    private static IEnumerable<string> UserProfileCandidates(string folder, bool is2024, string? selected = null,
+        bool requireReadable = false)
+    {
+        var saves = LocateSaves(folder, is2024, selected);
+        if (saves.Wgs is { } wgs)
+        {
+            string? account = selected is null ? null : Directory.GetParent(selected)?.Parent?.FullName;
+            foreach (string path in MsfsCloudBindingWrites.Profiles(wgs, account, requireReadable))
+                yield return path;
+        }
+        if (saves.Local is { } local)
+        {
+            foreach (string path in Files(local, 0).Where(IsNamedProfile))
+                yield return path;
+            if (selected is null)
+                foreach (string path in Files(saves.Input!, 2).Where(IsNamedProfile))
+                    yield return path;
+        }
+        foreach (string remote in saves.Steam)
+            foreach (string path in Files(remote, 0, "inputprofile_*"))
+                if (Path.GetFileName(path)["inputprofile_".Length..] is { Length: > 0 } suffix && suffix.All(char.IsAsciiDigit))
+                    yield return path;
+    }
+
+    internal static string WgsFolder(string folder)
     {
         string package = IgnoreCase.Equals(Path.GetFileName(folder), "LocalCache")
             ? Path.GetDirectoryName(folder) ?? folder : folder;
         return IgnoreCase.Equals(Path.GetFileName(package), "wgs") ? package : Path.Combine(package, "SystemAppData", "wgs");
     }
 
-    private static IEnumerable<string> SteamRemoteFolders(bool is2024)
+    private static IEnumerable<string> SteamRemoteFolders(string selected, bool is2024)
     {
         if (!OperatingSystem.IsWindows())
             yield break;
         var users = Path.Combine(GameInstallations.SteamFolder(), "userdata");
+        for (var dir = new DirectoryInfo(selected); dir is not null; dir = dir.Parent)
+            if (IgnoreCase.Equals(dir.Name, "steamapps") && dir.Parent is { } library)
+            {
+                string sibling = Path.Combine(library.FullName, "userdata");
+                if (Directory.Exists(sibling))
+                    users = sibling;
+                break;
+            }
         if (!Directory.Exists(users))
             yield break;
         var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        string appId = is2024 ? "2537590" : "1250410";
-        foreach (string user in Directory.EnumerateDirectories(users, "*", options).Take(20))
-            if (Path.GetFileName(user).All(char.IsAsciiDigit))
-                yield return Path.Combine(user, appId, "remote");
+        foreach (string user in Directory.EnumerateDirectories(users, "*", options))
+        {
+            string remote = Path.Combine(user, AppId(is2024), "remote");
+            if (Path.GetFileName(user).All(char.IsAsciiDigit) && Directory.Exists(remote))
+                yield return remote;
+        }
     }
 
     internal static IEnumerable<string> Files(string path, int levels, string pattern = "*")
@@ -127,17 +325,11 @@ public static class MsfsGame
         return Directory.EnumerateFiles(path, pattern, options).Take(1024);
     }
 
-    private static bool IsWgsBlob(string path)
-    {
-        string name = Path.GetFileName(path);
-        return name.Length == 32 && name.All(char.IsAsciiHexDigit);
-    }
-
     private static bool IsNamedProfile(string path) =>
         Path.GetExtension(path).ToLowerInvariant() is ".xml" or ".actiondb" or ".inputprofile" ||
         Path.GetFileName(path).StartsWith("inputprofile_", StringComparison.OrdinalIgnoreCase);
 
-    private static GameAction[] ReadActions(string path, IReadOnlyDictionary<string, string>? labels)
+    private static GameAction[] ReadActions(string path, IReadOnlyDictionary<string, string>? labels, bool addOn = false)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         if (stream.Length > MaxSourceBytes)
@@ -153,6 +345,16 @@ public static class MsfsGame
         while (reader.MoveToContent() == XmlNodeType.Element)
         {
             var item = (XElement)XNode.ReadFrom(reader);
+            if (addOn)
+            {
+                // A model may contain many internal behaviors. Only an explicit
+                // binding Action has a game action ID and input type.
+                foreach (var node in item.Descendants("Binding").Elements("Action"))
+                    if (node.Element("TT_Name")?.Value.Trim().Length > 0 &&
+                        node.Element("Type")?.Value.Trim().ToUpperInvariant() is "AXIS" or "DIGITAL" &&
+                        ActionDefinition(node, labels) is { Map: "INPUT_EVENTS" } action)
+                        rows.Add(action);
+            }
             switch (item.Name.LocalName)
             {
                 case "Device" when item.Attribute("DeviceName") is not null:
@@ -162,8 +364,9 @@ public static class MsfsGame
                 case "DefaulftInput": // Spelling in the bundled MSFS 2024 PC profile package.
                     rows.AddRange(item.Elements("Device").SelectMany(device => DeviceActions(device, labels)));
                     break;
+                case "ActionDB":
                 case "ActionDefinition":
-                    rows.AddRange(item.Elements("Actions").SelectMany(group => group.Elements("Action")).Select(action => ActionDefinition(action, labels))
+                    rows.AddRange(item.Descendants("Actions").Elements("Action").Select(action => ActionDefinition(action, labels))
                         .OfType<GameAction>());
                     break;
             }
@@ -171,8 +374,9 @@ public static class MsfsGame
         return rows.ToArray();
     }
 
-    private static IEnumerable<GameAction> DeviceActions(XElement device, IReadOnlyDictionary<string, string>? labels)
+    internal static IEnumerable<GameAction> DeviceActions(XElement device, IReadOnlyDictionary<string, string>? labels)
     {
+        string? aircraft = ((string?)device.Element("AircraftInfo")?.Attribute("AircraftPackageName"))?.Trim();
         foreach (var context in device.Elements("Context"))
         {
             string? map = ((string?)context.Attribute("ContextName"))?.Trim();
@@ -187,9 +391,11 @@ public static class MsfsGame
                 var known = StarterById.GetValueOrDefault(id);
                 string categoryFromContext = CategoryName(map);
                 string category = known?.Category ?? categoryFromContext;
-                yield return new GameAction(map, id, category, category == categoryFromContext ? "" : categoryFromContext,
+                string section = map == "INPUT_EVENTS" && !string.IsNullOrEmpty(aircraft)
+                    ? FlightActionNames.FromId(aircraft.Replace('-', '_')) : category == categoryFromContext ? "" : categoryFromContext;
+                yield return new GameAction(map, id, category, section,
                     labels?.GetValueOrDefault("INPUT." + id) ?? known?.Name ?? HumanName(id),
-                    (flags & 5) != 0 || known is { IsAxis: true } || AxisName(id));
+                    known?.IsAxis ?? (MsfsBindingProfile.UsesAxis(action, flags) || AxisName(id)));
             }
         }
     }
@@ -216,7 +422,8 @@ public static class MsfsGame
     }
 
     private static bool AxisName(string id) => id.Contains("_AXIS_", StringComparison.OrdinalIgnoreCase)
-        || id.StartsWith("AXIS_", StringComparison.OrdinalIgnoreCase);
+        || id.StartsWith("AXIS_", StringComparison.OrdinalIgnoreCase)
+        || id.EndsWith("_AXIS", StringComparison.OrdinalIgnoreCase);
 
     private static string CategoryName(string context) => context switch
     {

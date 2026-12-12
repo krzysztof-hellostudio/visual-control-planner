@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using VisualControlsBinder.Inputs;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -27,6 +28,43 @@ public sealed record WarThunderDevice(int VendorId, int ProductId, string Name, 
     private int NativeIndex(int index, int offset, int count, string label) => index >= 1 && index <= count && offset >= 0
         ? checked(offset + index - 1)
         : throw new InvalidOperationException($"{Name} has no {label} {index} in the exported War Thunder profile.");
+}
+
+// The DirectInput backend enumerates axes in report order, followed by
+// two axes and four directional buttons per POV.
+internal sealed record WarThunderLayout(int[] Axes, int Buttons, int Hats)
+{
+    private static readonly string[] Directions = ["up", "right", "down", "left"];
+    public int ButtonCount => Buttons + 4 * Hats;
+    public int AxisCount => Axes.Length + 2 * Hats;
+
+    public int? Slot(WarThunderDevice row, InputSignal signal)
+    {
+        if (signal.Kind == "axis" && AxisCount == row.AxesCount && Array.IndexOf(Axes, signal.Index) is >= 0 and var index)
+            return index + 1;
+        if (signal.Kind == "button" && signal.Index <= Math.Min(Buttons, row.ButtonsCount))
+            return signal.Index;
+        if (signal.Kind == "hat" && signal.Index <= Hats && row.ButtonsCount == ButtonCount &&
+            Array.IndexOf(Directions, signal.Direction) is >= 0 and var direction)
+            return Buttons + (signal.Index - 1) * 4 + direction + 1;
+        return null;
+    }
+
+    public InputSignal? Decode(WarThunderDevice row, int index, bool axis)
+    {
+        if (axis)
+        {
+            int slot = index - row.AxesOffset;
+            return row.AxesCount == AxisCount && slot >= 0 && slot < Axes.Length ? InputSignal.Axis(Axes[slot]) : null;
+        }
+        int button = index - row.ButtonsOffset;
+        if (button < 0 || button >= row.ButtonsCount)
+            return null;
+        if (button < Buttons)
+            return InputSignal.Button(button + 1);
+        int pov = button - Buttons;
+        return row.ButtonsCount == ButtonCount ? InputSignal.Hat(pov / 4 + 1, Directions[pov % 4]) : null;
+    }
 }
 
 public sealed partial class WarThunderProfile
@@ -116,6 +154,20 @@ public sealed partial class WarThunderProfile
         var bytes = File.ReadAllBytes(fullPath);
         bool hasBom = bytes.AsSpan().StartsWith(Encoding.UTF8.GetPreamble());
         string text = new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes, hasBom ? 3 : 0, bytes.Length - (hasBom ? 3 : 0));
+        if (Path.GetFileName(fullPath).Equals("machine.blk", StringComparison.OrdinalIgnoreCase))
+        {
+            // The account exists before the first controls override. Only seed a
+            // missing section in the recognized wrapper, never replace a version.
+            var code = MaskIgnoredText(text);
+            var roots = Blocks(code, 0, code.Length).ToArray();
+            if (roots.SingleOrDefault(row => row.Name == "content") is { } content &&
+                roots.All(row => row.Name != "controls") &&
+                !Blocks(code, content.Open + 1, content.Close).Any(row => row.Name == "controls"))
+            {
+                string nl = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+                text = text.Insert(content.Close, $"  controls{{{nl}    version:i=5{nl}  }}{nl}");
+            }
+        }
         return new WarThunderProfile(fullPath, bytes, text, hasBom);
     }
 
@@ -146,6 +198,23 @@ public sealed partial class WarThunderProfile
         if (!planned.SequenceEqual(devices))
             throw new InvalidOperationException("War Thunder's joystick ranges changed. Reload the profile before registering vJoy devices.");
 
+        AppendDevices(planned, controls, mapping);
+    }
+
+    internal WarThunderDevice RegisterController(int vendor, int product, string name, WarThunderLayout layout)
+    {
+        if (Devices.Any(device => device.VendorId == vendor && device.ProductId == product) ||
+            vendor is <= 0 or > 65535 || product is < 0 or > 65535 ||
+            string.IsNullOrWhiteSpace(name) || name.Any(c => char.IsControl(c) || c is '"' or '\\'))
+            throw new InvalidOperationException("War Thunder needs a unique, valid Windows controller identity.");
+        var row = PlanRanges([(layout.ButtonCount, layout.AxisCount)], out var controls, out var mapping).Single()
+            with { VendorId = vendor, ProductId = product, Name = name };
+        AppendDevices([row], controls, mapping);
+        return row;
+    }
+
+    private void AppendDevices(IReadOnlyList<WarThunderDevice> planned, Block controls, Block? mapping)
+    {
         var target = mapping ?? controls;
         int lineStart = text.LastIndexOf('\n', target.Close - 1) + 1;
         bool closingLine = text.AsSpan(lineStart, target.Close - lineStart).Trim().IsEmpty;
@@ -157,9 +226,9 @@ public sealed partial class WarThunderProfile
         string rows = string.Join(newLine, planned.Select(device => string.Join(newLine,
             $"{rowIndent}joystick{{",
             $"{fieldIndent}connected:b=yes",
-            $"{fieldIndent}devId:t=\"{VJoyVendorId:X4}:{VJoyProductId:X4}\"",
+            $"{fieldIndent}devId:t=\"{device.VendorId:X4}:{device.ProductId:X4}\"",
             FormattableString.Invariant($"{fieldIndent}axesOffset:i={device.AxesOffset}"),
-            $"{fieldIndent}name:t=\"{VJoyName}\"",
+            $"{fieldIndent}name:t=\"{device.Name}\"",
             FormattableString.Invariant($"{fieldIndent}buttonsOffset:i={device.ButtonsOffset}"),
             FormattableString.Invariant($"{fieldIndent}buttonsCount:i={device.ButtonsCount}"),
             FormattableString.Invariant($"{fieldIndent}axesCount:i={device.AxesCount}"),
@@ -179,6 +248,14 @@ public sealed partial class WarThunderProfile
                 shape is (0, 0)))
             throw new ArgumentOutOfRangeException(nameof(shapes), "Choose up to 16 vJoy devices with up to 128 buttons and eight axes per device.");
 
+        return PlanRanges(shapes, out controls, out mapping);
+    }
+
+    private IReadOnlyList<WarThunderDevice> PlanRanges(IReadOnlyList<(int Buttons, int Axes)> shapes,
+        out Block controls, out Block? mapping)
+    {
+        if (shapes.Any(shape => shape.Buttons is < 0 or > 144 || shape.Axes is < 0 or > 16 || shape is (0, 0)))
+            throw new InvalidOperationException("Unsupported War Thunder joystick layout.");
         var (code, sections) = ReadSections(out controls, out _);
         mapping = sections.GetValueOrDefault("deviceMapping");
         var (buttons, axes) = sourceBindingEnds;
@@ -264,14 +341,11 @@ public sealed partial class WarThunderProfile
         _ => throw new ArgumentException("Choose a War Thunder hotkey or axis.", nameof(map))
     };
 
-    public bool ApplyButton(string actionId, int nativeButtonId, BindingActivation activation, bool remove = false) =>
-        ApplyButton(actionId, nativeButtonId, activation, remove, axisRole: false);
-
     public bool ApplyAxisButton(string axisId, WarThunderAxisButtonRole role, int nativeButtonId, bool remove = false,
         BindingActivation activation = BindingActivation.Tap) =>
-        ApplyButton(WarThunderAxisButtons.NativeId(axisId, role), nativeButtonId, activation, remove, axisRole: true);
+        ApplyButton(WarThunderAxisButtons.NativeId(axisId, role), nativeButtonId, activation, remove);
 
-    private bool ApplyButton(string actionId, int nativeButtonId, BindingActivation activation, bool remove, bool axisRole)
+    public bool ApplyButton(string actionId, int nativeButtonId, BindingActivation activation, bool remove = false)
     {
         // ActivationCondition in War Thunder's stock controls runtime. DEFAULT is omitted on export.
         string field = activation switch
@@ -282,7 +356,7 @@ public sealed partial class WarThunderProfile
             _ => throw new ArgumentOutOfRangeException(nameof(activation))
         };
         string input = nativeButtonId.ToString(CultureInfo.InvariantCulture);
-        var (section, matches, controls) = ActionBlocks("hotkeys", actionId, nativeButtonId, allowMissingSection: axisRole);
+        var (section, matches, controls) = ActionBlocks("hotkeys", actionId, nativeButtonId);
         if (section is null)
         {
             if (remove)
@@ -325,7 +399,7 @@ public sealed partial class WarThunderProfile
 
     private bool ApplyAxisBinding(string actionId, int nativeInputId, bool remove, WarThunderDevice? device = null)
     {
-        var (section, matches, _) = ActionBlocks("axes", actionId, nativeInputId);
+        var (section, matches, controls) = ActionBlocks("axes", actionId, nativeInputId);
         if (device is not null && HasConflictingAxisOwner(device, nativeInputId))
             throw new InvalidOperationException($"{device.Name} has an axis range shared with another controller in this profile.");
         string input = nativeInputId.ToString(CultureInfo.InvariantCulture);
@@ -336,7 +410,13 @@ public sealed partial class WarThunderProfile
             if (remove)
                 return false;
             RequireExplicitOverride(actionId);
-            InsertIn(section!, $"    {actionId}{{{newLine}      axisId:i={input}{newLine}    }}", "  ");
+            if (section is null)
+            {
+                var (index, _, contents) = PlanAxisInsertion(controls, WrapLines("axes", WrapLines(actionId, [$"axisId:i={input}"])));
+                text = text.Insert(index, contents);
+            }
+            else
+                InsertIn(section, $"    {actionId}{{{newLine}      axisId:i={input}{newLine}    }}", "  ");
             return true;
         }
 
@@ -459,18 +539,13 @@ public sealed partial class WarThunderProfile
             throw new InvalidOperationException("Close War Thunder before updating its loaded preset. You can still export a new copy.");
     }
 
-    private (Block? Section, Block[] Matches, Block Controls) ActionBlocks(string map, string actionId, int inputId,
-        bool allowMissingSection = false)
+    private (Block? Section, Block[] Matches, Block Controls) ActionBlocks(string map, string actionId, int inputId)
     {
         if (!ValidId().IsMatch(actionId) || inputId < 0)
             throw new ArgumentException("Choose a War Thunder control and a valid global joystick index.");
         var (code, sections) = ReadSections(out var controls, out _);
         if (!sections.TryGetValue(map, out var section))
-        {
-            if (allowMissingSection)
-                return (null, [], controls);
-            throw new InvalidDataException($"This Controls export has no {map} section. Export a new profile from War Thunder first.");
-        }
+            return (null, [], controls);
         return (section, Blocks(code, section.Open + 1, section.Close).Where(block => block.Name == actionId).ToArray(), controls);
     }
 

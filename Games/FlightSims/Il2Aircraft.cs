@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using Microsoft.VisualBasic.FileIO;
 
 namespace VisualControlsBinder.Games;
@@ -19,7 +20,7 @@ public static class Il2AircraftCatalog
     public static IReadOnlyList<Il2Aircraft> Load(string folder)
     {
         var data = Path.Combine(folder, "data");
-        var catalog = ReadPlanes(data);
+        var catalog = LoosePlanes(data).Concat(ReadPlanes(data)).DistinctBy(plane => plane.Id, StringComparer.OrdinalIgnoreCase);
         var profiles = ReadProfiles(Path.Combine(data, "input"));
         var result = catalog.Select(plane =>
         {
@@ -32,6 +33,30 @@ public static class Il2AircraftCatalog
 
     internal static string? AssignedProfilePath(string folder, string aircraftId) =>
         ReadProfiles(Il2Game.BindingsDirectory(folder)).GetValueOrDefault(aircraftId)?.Path;
+
+    private static IEnumerable<Plane> LoosePlanes(string data)
+    {
+        string folder = Path.Combine(data, "swf", "il2", "worldobjects", "planes");
+        if (!Directory.Exists(folder))
+            yield break;
+        foreach (string item in Directory.EnumerateDirectories(folder, "*", new EnumerationOptions { IgnoreInaccessible = true }))
+        {
+            string id = Path.GetFileName(item);
+            if (!IsPlaneId(id))
+                continue;
+            string? info = ReadLoose(Path.Combine(item, Info));
+            string? gameId = Field(info, "id")?.Replace('\\', '/');
+            if (Field(info, "isPlayerControlled") == "1" && Field(info, "isVirtual") != "1" &&
+                string.Equals(gameId, $"luascripts/worldobjects/planes/{id}.txt", StringComparison.OrdinalIgnoreCase))
+                yield return new Plane(id, Field(ReadLoose(Path.Combine(item, English)), "name") ?? id);
+        }
+    }
+
+    private static string? ReadLoose(string path)
+    {
+        try { return new FileInfo(path) is { Exists: true, Length: <= 1024 * 1024 } ? File.ReadAllText(path) : null; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+    }
 
     private static IReadOnlyList<Plane> ReadPlanes(string data)
     {
@@ -75,7 +100,55 @@ public static class Il2AircraftCatalog
         return null;
     }
 
-    private static bool IsPlaneId(string id) => id.Length > 0 && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+    private static bool IsPlaneId(string id) => id.Length > 0 && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
+    internal static (string Destination, NativeBindingWrite Assignment) PrepareAssignment(string folder, string id)
+    {
+        if (!IsPlaneId(id))
+            throw new InvalidDataException("Select an installed IL-2 aircraft.");
+        string input = Il2Game.BindingsDirectory(folder);
+        string path = Path.Combine(input, "profiling.txt");
+        const string header = "actionsProfileId,pitchesProfileId,planeId";
+        if (File.Exists(path) && new FileInfo(path).Length > 1024 * 1024)
+            throw new InvalidDataException("The IL-2 aircraft list is too large.");
+        byte[]? original = File.Exists(path) ? File.ReadAllBytes(path) : null;
+        var utf8 = new UTF8Encoding(false, true);
+        string text = original is null ? header : utf8.GetString(original);
+        string newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var rows = text.Split('\n');
+        if (rows[0].TrimStart('\uFEFF').TrimEnd('\r') != header)
+            throw new InvalidDataException("Unknown IL-2 aircraft list. The existing file was left intact.");
+        string name = "VCP-" + id;
+        string directory = Path.Combine(input, "custom");
+        string destination = Path.Combine(directory, name + ".actions");
+        if (File.Exists(destination) || (Directory.Exists(directory) && (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0))
+            throw new IOException("The IL-2 aircraft profile destination is already in use. Reload the aircraft.");
+        string plane = $"luascripts/worldobjects/planes/{id}.txt";
+        int target = -1;
+        for (int i = 1; i < rows.Length; i++)
+        {
+            if (string.IsNullOrWhiteSpace(rows[i]))
+                continue;
+            using var parser = new TextFieldParser(new StringReader(rows[i])) { Delimiters = [","], HasFieldsEnclosedInQuotes = true };
+            if (parser.ReadFields() is not [var action, _, var gameId] || action.Equals(name, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("The IL-2 aircraft list has an invalid or conflicting profile.");
+            if (!gameId.Replace('\\', '/').Equals(plane, StringComparison.OrdinalIgnoreCase) &&
+                !gameId.Equals(id, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (target >= 0 || action.Length != 0)
+                throw new InvalidDataException("The aircraft already has an IL-2 profile. Reload the aircraft.");
+            target = i;
+        }
+        if (target >= 0)
+        {
+            // A pitch-only assignment must retain its exact pitch profile and aircraft ID.
+            rows[target] = name + rows[target][rows[target].IndexOf(',')..];
+            text = string.Join('\n', rows);
+        }
+        else
+            text += (text.EndsWith('\n') ? "" : newline) + name + ",," + plane + newline;
+        return (destination, new NativeBindingWrite(path, original, utf8.GetBytes(text)));
+    }
 
     private static Dictionary<string, AssignedProfile> ReadProfiles(string input)
     {

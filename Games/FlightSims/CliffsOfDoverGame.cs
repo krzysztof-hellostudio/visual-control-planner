@@ -5,7 +5,11 @@ namespace VisualControlsBinder.Games;
 
 public static partial class CliffsOfDoverGame
 {
-    public static string DefaultInstallDirectory { get; } = GameInstallations.SteamGame("IL-2 Sturmovik Cliffs of Dover Blitz");
+    public static string DefaultInstallDirectory { get; } = GameInstallations.SteamGame("IL-2 Sturmovik Cliffs of Dover Blitz", "754530",
+        IsInstallation, () => StandaloneFlightSimInstalls.CommonInstall("IL-2 Sturmovik Cliffs of Dover Blitz", IsInstallation));
+
+    internal static bool IsInstallation(string directory) => File.Exists(Path.Combine(directory, "Launcher64.exe")) &&
+        (File.Exists(StockProfilePath(directory)) || File.Exists(CliffsInstalledControls.GameAssembly(directory)));
     private const string ProfileName = "confUser.ini";
 
     public static string BindingsDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),

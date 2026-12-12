@@ -39,11 +39,7 @@ public partial class MainWindow
     {
         string target = CliffsProfilePath(game);
         string installDirectory = GameFolder(game);
-        string source = File.Exists(target) || _plan.SourceProfiles.ContainsKey(game.Id)
-            ? target : Path.Combine(installDirectory, "confUser.ini");
-        if (!File.Exists(source))
-            throw new InvalidOperationException("Choose a Cliffs of Dover controls INI or save the controls once in the game.");
-        var profile = CliffsBindingProfile.Load(source);
+        var profile = CliffsBindingProfile.OpenForWrite(installDirectory, target);
         var slots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var devices = new Dictionary<string, (Guid Id, string Slot)>();
         foreach (var group in edits.GroupBy(edit => edit.Address.Device))

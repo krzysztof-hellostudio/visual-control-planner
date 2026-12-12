@@ -47,9 +47,8 @@ public static class DcsGame
     {
         if (DcsInstall.FindStandalone() is { } registered)
             return registered;
-        string standalone = GameInstallations.StandaloneGame(Path.Combine("Eagle Dynamics", "DCS World"), DcsInstall.IsInstallation);
-        return DcsInstall.IsInstallation(standalone) ? standalone : GameInstallations.SteamGame("DCSWorld", DcsInstall.IsInstallation,
-            () => standalone);
+        return GameInstallations.SteamGame("DCSWorld", "223750", DcsInstall.IsInstallation,
+            () => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Eagle Dynamics", "DCS World"));
     }
 
     public static IReadOnlyList<DcsModule> DiscoverModules(string installDirectory, string? savedGamesDirectory = null)
@@ -70,14 +69,23 @@ public static class DcsGame
 
         void AddModules(string root, bool userMod)
         {
-            foreach (var kind in new[] { "aircraft", "tech" })
+            foreach (var kind in new[] { "aircraft", "tech", "services" })
             {
                 var folder = Path.Combine(root, "Mods", kind);
                 if (!Directory.Exists(folder))
                     continue;
-                foreach (var directory in Directory.EnumerateDirectories(folder))
-                    foreach (var (id, input) in FindInputs(directory))
-                        modules[id] = new DcsModule(id, ReadProfileName(input) ?? id, install, saved, directory, input, userMod);
+                foreach (var directory in Directory.EnumerateDirectories(folder, "*", new EnumerationOptions { IgnoreInaccessible = true }))
+                {
+                    try
+                    {
+                        foreach (var (id, input) in FindInputs(directory))
+                            modules[id] = new DcsModule(id, ReadProfileName(input) ?? id, install, saved, directory, input, userMod);
+                    }
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
+                    {
+                        // A partial or malformed third-party install must not hide other modules.
+                    }
+                }
             }
         }
     }
@@ -123,8 +131,10 @@ public static class DcsGame
             if (IsFolderName(variant))
                 return Path.Combine(folder, $"DCS.{variant}");
         }
-        var legacy = Path.Combine(folder, "DCS.openbeta");
-        return !Directory.Exists(DefaultSavedGamesDirectory) && Directory.Exists(legacy) ? legacy : DefaultSavedGamesDirectory;
+        else if (Path.GetFileName(Path.TrimEndingDirectorySeparator(installDirectory)).ToLowerInvariant()
+            is "dcs world openbeta" or "dcs world open beta" or "dcsworld openbeta" or "openbeta")
+            return Path.Combine(folder, "DCS.openbeta");
+        return DefaultSavedGamesDirectory;
     }
 
     // DCS saves differences against the device defaults, including explicit removals.
@@ -196,6 +206,22 @@ public static class DcsGame
         var actions = new Dictionary<(bool Axis, string Name), List<InputAction>>();
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         Visit(source);
+        // Saved Games/InputCommands mirrors the module's actual path, which may
+        // differ from its profile ID (especially for separate crew positions).
+        string aircraft = Path.Combine(module.IsUserMod ? module.SavedGamesDirectory : module.InstallDirectory, "Mods", "aircraft");
+        if (IsWithin(source, aircraft))
+        {
+            string extra = Path.Combine(module.SavedGamesDirectory, "InputCommands", Path.GetRelativePath(aircraft, source));
+            try
+            {
+                if (new FileInfo(extra) is { Exists: true, Length: > 0 and <= 8 * 1024 * 1024 })
+                    Visit(extra);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
+            {
+                // The standard joystick definition remains available during a mod update.
+            }
+        }
         return actions.Values.Where(entries => entries.Count > 0);
 
         void Visit(string path)

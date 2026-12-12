@@ -71,6 +71,61 @@ public static partial class DiscoveredGameCatalog
             .Select(catalog => new FoundCatalog(catalog.Path, new BindingFileImport(RewiredBindingSlots.Expand(catalog, []).ToArray(), []))).ToArray();
     }
 
+    private static readonly HashSet<string> AddOnFolders = new(StringComparer.OrdinalIgnoreCase)
+        { "Mods", "Addons", "Add-ons", "DLC", "Plugins", "GameData", "Workshop", "Community" };
+
+    // Mod definitions are action sources, never replacement save destinations.
+    internal static IReadOnlyList<GameAction> AddOnActions(string executable, string? source = null, bool configNodesOnly = false)
+    {
+        if (!Path.IsPathFullyQualified(executable) || !File.Exists(executable))
+            return [];
+        var (install, roots) = GameSearchFolders(executable);
+        var result = new Dictionary<(string Module, string Map, string Id), GameAction>();
+        var folders = roots.SelectMany(root => ReadDirectory(root).OfType<DirectoryInfo>())
+            .Where(dir => AddOnFolders.Contains(dir.Name) && (!configNodesOnly || dir.Name.Equals("GameData", StringComparison.OrdinalIgnoreCase)))
+            .Select(dir => dir.FullName).ToList();
+        if (!configNodesOnly)
+            folders.AddRange(new[] { Path.Combine(install, "Content", "Mods"), Path.Combine(install, "BepInEx", "plugins") });
+        long budget = 64L * 1024 * 1024;
+        foreach (string folder in folders.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!Directory.Exists(folder))
+                continue;
+            foreach (var candidate in FindBindingFiles([folder], includeCatalogs: true, maxDepth: 7)
+                .Where(item => item.Rank >= 2 || Path.GetExtension(item.Path).Equals(".cfg", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(item => item.Rank).Take(256))
+            {
+                string path = candidate.Path;
+                if (path.Equals(source, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                string module = Path.GetRelativePath(folder, path).Split(Path.DirectorySeparatorChar)[0];
+                if (module.Equals("Squad", StringComparison.OrdinalIgnoreCase) && configNodesOnly)
+                    continue;
+                try
+                {
+                    long bytes = new FileInfo(path).Length;
+                    if (bytes == 0 || bytes > MaxBytes || bytes > budget)
+                        continue;
+                    budget -= bytes;
+                    var data = BindingFileImport.Read(path, includeGuided: false);
+                    if (data.IsRewired || data.NeedsActionNames)
+                        continue;
+                    foreach (var row in data.Actions.Where(a => !configNodesOnly || a.ConfigNodeId is not null))
+                    {
+                        // A separate mod catalog proves the action name, not a slot in the user's main settings file.
+                        result.TryAdd((module, row.Map, row.Id), row with
+                        {
+                            Category = $"Add-ons / {module}", ConfigNodeId = null, Rewired = null
+                        });
+                    }
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
+                { continue; }
+            }
+        }
+        return result.Values.ToArray();
+    }
+
     private static (string InstallFolder, string[] Folders) GameSearchFolders(string executable, IEnumerable<string>? userFolders = null)
     {
         string installFolder = Path.GetDirectoryName(Path.GetFullPath(executable))!;
@@ -107,29 +162,30 @@ public static partial class DiscoveredGameCatalog
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    internal static string? FindUnityExecutableForSettings(string sourcePath)
+    internal static string? FindUnityExecutableForSettings(string sourcePath, IEnumerable<string>? candidates = null)
     {
         var settings = Path.GetDirectoryName(Path.GetFullPath(sourcePath));
         if (settings is null || Path.GetFileName(settings) is not { Length: > 0 } product)
             return null;
-        var matches = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (string library in GameInstallations.SteamLibraries())
+        candidates ??= GameInstallations.CustomGameFolders(product).Concat(GameInstallations.SteamLibraries()
+            .SelectMany(library => ReadDirectory(Path.Combine(library, "steamapps", "common")).OfType<DirectoryInfo>())
+            .Select(folder => folder.FullName));
+        string? match = null;
+        foreach (string folder in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            string common = Path.Combine(library, "steamapps", "common");
-            foreach (var folder in ReadDirectory(common).OfType<DirectoryInfo>()
-                .OrderByDescending(folder => folder.Name.StartsWith(product, StringComparison.OrdinalIgnoreCase)))
+            foreach (var file in ReadDirectory(folder).OfType<FileInfo>()
+                .Where(file => file.Extension.Equals(".exe", StringComparison.OrdinalIgnoreCase)))
             {
-                foreach (var file in ReadDirectory(folder.FullName).OfType<FileInfo>()
-                    .Where(file => file.Extension.Equals(".exe", StringComparison.OrdinalIgnoreCase)))
-                {
-                    string game = Path.GetFileNameWithoutExtension(file.Name);
-                    if (HasRewiredData(file.FullName) &&
-                        string.Equals(UnitySettingsFolder(folder.FullName, game), settings, StringComparison.OrdinalIgnoreCase))
-                        matches.Add(file.FullName);
-                }
+                string game = Path.GetFileNameWithoutExtension(file.Name);
+                if (!HasRewiredData(file.FullName) ||
+                    !string.Equals(UnitySettingsFolder(folder, game), settings, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (match is not null)
+                    return null;
+                match = file.FullName;
             }
         }
-        return matches.Count == 1 ? matches.Single() : null;
+        return match;
     }
 
     internal static bool HasRewiredData(string? executable) => !string.IsNullOrWhiteSpace(executable) &&

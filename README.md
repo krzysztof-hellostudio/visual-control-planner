@@ -1,6 +1,6 @@
 # Visual Control Planner
 
-[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.1/VCP-1.1-Windows-x64.zip)
+[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.2/VCP-1.2-Windows-x64.zip)
 
 Visual Control Planner is an open source Windows app for mapping flight and space sim controls. Choose your devices, select controls on their photos, and assign game actions. Use your physical devices directly or route them through vJoy.
 
@@ -18,7 +18,7 @@ A sample plan shows how a physical control routes to vJoy and which game action 
 
 ![VKB Gunfighter binding diagram showing the grip face and side views with their assigned actions](media/screenshots/binding-diagram.png)
 
-The binding diagram opens in a separate window with all its views expanded, so you can keep it on screen as a visual reference for your devices. It lets you see where your bindings live at a glance, whether you're keeping track of complicated controls or hopping back into a game after an extended break. It also updates in real time as you make changes to your plan.
+Keep **Binding diagram…** open beside your game. Switch controllers using the photo strip, search for an action, or click a number on a busy layout to highlight its assignment. The diagram updates as you edit the plan.
 
 ### Device library
 
@@ -52,11 +52,15 @@ Use **Plan → Save shareable copy…** to save a `.vbind.json` with your assign
 
 ### Learning your controls
 
-Click a control on the device photo to see its assignments, or use **Select by input** on a connected controller. Learn a single input or step through a hardware layer. VCP can also read mappings from supported VKB Gunfighter SCG and VIRPIL CM3 configurations.
+Click a control on the device photo to see its assignments, or use **Select by input** on a connected controller. The action list keeps your place and dims incompatible actions. Learn a single input or step through a hardware layer. VCP can also read mappings from supported VKB Gunfighter SCG and VIRPIL CM3 configurations.
 
 ### Writing bindings to a game
 
-Use **Binding location…** to select the game or binding file. **Apply to game** writes supported assignments. In vJoy mode, **Activate** starts live remapping and applies supported bindings when the game is ready for updates.
+VCP looks for your game and its control profiles. Use **Binding location…** to choose a different installation or file. **Apply to game** writes supported assignments. In vJoy mode, **Activate** starts live remapping and applies supported bindings when the game is ready for updates.
+
+For **Microsoft Flight Simulator 2024**, close the simulator and let it finish syncing before writing bindings. If a controller needs setup, VCP shows which presets to select in the simulator and how to apply them across aircraft. This works for physical controllers and vJoy.
+
+Keep your plan open while playing. When a supported game saves its controls, VCP refreshes the assignments. In vJoy mode, changes that match a single known control can update the current plan. Use **Save plan…** to keep them.
 
 ### Live remapping
 
@@ -72,9 +76,10 @@ Choose **Custom controls** and point VCP at a game executable or binding file to
 - Elite Dangerous
 - IL-2 Sturmovik Great Battles
 - IL-2 Sturmovik Cliffs of Dover Blitz
+- Kerbal Space Program
 - Microsoft Flight Simulator 2020 and 2024
 - Star Citizen
-- Star Wars: X-Wing, TIE Fighter, X-Wing vs. TIE Fighter, and X-Wing Alliance (supported Steam editions)
+- Star Wars: X-Wing, TIE Fighter, X-Wing vs. TIE Fighter, and X-Wing Alliance (supported Steam and GOG editions)
 - Star Wars: Squadrons
 - SWG Legends and SWG Restoration
 - War Thunder
@@ -83,10 +88,12 @@ Profile formats, device setup, and export options vary by game. See [Using VCP](
 
 ## Download and install
 
-1. Download `VCP-1.1-Windows-x64.zip` using the Windows button at the top of this page.
+1. Download `VCP-1.2-Windows-x64.zip` using the Windows button at the top of this page.
 2. Extract the ZIP and run `VisualControlPlanner.exe`.
 3. Keep `Support` and `Install-Drivers.ps1` beside the EXE. The package includes the .NET Desktop Runtime.
 4. If you choose vJoy and the drivers are missing, VCP offers to install vJoy and HidHide. You can also run the included driver setup script.
+
+VCP checks GitHub for new releases. Select **Update available** to open the download page. To upgrade, extract the new release into its own folder. VCP reopens your working plan from your Windows account’s app data.
 
 ## Build from source
 
@@ -94,10 +101,8 @@ Build on Windows with the .NET 8 SDK. Use PowerShell 7 to create the portable ZI
 
 ```powershell
 dotnet build -c Release
-./Publish-Portable.ps1 -Destination dist/VCP-Windows-x64
+./Publish-Portable.ps1 -Destination dist/VCP-1.2-Windows-x64
 ```
-
-To upgrade, extract the new release into its own folder. VCP reopens the working plan from the Windows user’s app data.
 
 ## License
 

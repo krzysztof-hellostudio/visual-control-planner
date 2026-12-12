@@ -1,0 +1,75 @@
+<Window x:Class="VisualControlsBinder.Planner.MsfsPresetGuideWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Flight Simulator 2024 · Controller setup" Width="740" MinWidth="500"
+        SizeToContent="Height" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource WindowBackground}" Foreground="{StaticResource TextPrimary}"
+        FontFamily="Segoe UI" FontSize="14">
+  <Window.Resources>
+    <Style x:Key="Instruction" TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="21"/>
+    </Style>
+  </Window.Resources>
+  <DockPanel Margin="24,20">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
+      <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" MinWidth="92"
+              IsDefault="True" Click="Dismiss" Content="Got it" Margin="14,0,0,0"/>
+      <TextBlock Style="{StaticResource Instruction}" VerticalAlignment="Center" FontSize="12"
+                 Foreground="{StaticResource TextSecondary}" Text="Reopen this guide from Binding location → Match presets."/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,5,0">
+      <StackPanel>
+        <TextBlock FontSize="21" FontWeight="SemiBold" Text="Match your controller presets in MSFS 2024" TextWrapping="Wrap"/>
+        <TextBlock Style="{StaticResource Instruction}" Margin="0,5,0,14" Foreground="{StaticResource TextSecondary}"
+                   Text="Set up each controller once. VCP can reuse these presets the next time you write bindings."/>
+        <TextBlock Style="{StaticResource Instruction}">
+          <Bold>1. </Bold>In MSFS, select an airplane and open <Bold>Settings → Controls</Bold>.
+          Select each controller and choose its matching presets.
+        </TextBlock>
+        <Border x:Name="PresetTable" Margin="0,12,0,0" Background="{StaticResource PanelBackground}"
+                BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="5">
+          <StackPanel>
+            <Grid Margin="12,9" TextBlock.FontWeight="SemiBold" TextBlock.Foreground="{StaticResource Accent}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.9*"/><ColumnDefinition/><ColumnDefinition/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="Device"/>
+              <TextBlock Grid.Column="1" Text="General"/>
+              <TextBlock Grid.Column="2" Text="Airplanes"/>
+            </Grid>
+            <ItemsControl x:Name="Presets" AutomationProperties.Name="Presets by controller">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource PanelBorder}" Padding="12,9">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.9*"/><ColumnDefinition/><ColumnDefinition/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Device}" FontWeight="SemiBold" Margin="0,0,10,0" TextWrapping="Wrap"/>
+                      <TextBlock Grid.Column="1" Margin="0,0,10,0" Text="{Binding General}" TextWrapping="Wrap"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Airplane}" TextWrapping="Wrap"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <TextBlock Style="{StaticResource Instruction}" Margin="0,14,0,5">
+          <Bold>2. </Bold>For each preset you select, open the <Bold>gear</Bold> beside it and confirm the change.
+        </TextBlock>
+        <TextBlock Style="{StaticResource Instruction}" Margin="17,0,0,0" x:Name="GeneralStep">
+          General → <Bold>Apply to all aircraft</Bold>
+        </TextBlock>
+        <TextBlock Style="{StaticResource Instruction}" Margin="17,0,0,0" x:Name="AirplaneStep">
+          Airplanes → <Bold>Apply to all airplanes</Bold>
+        </TextBlock>
+        <TextBlock Style="{StaticResource Instruction}" Margin="0,14,0,0">
+          <Bold>3. </Bold>Leave <Bold>Specific</Bold> unchanged. After matching every controller, choose <Bold>Save and Back</Bold>.
+        </TextBlock>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

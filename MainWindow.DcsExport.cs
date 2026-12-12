@@ -122,13 +122,14 @@ public partial class MainWindow
             config.Equals("Config", StringComparison.OrdinalIgnoreCase) && input.Equals("Input", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string DcsDeviceProfilePath(DcsModule module, JoystickDevice device)
+    internal static string DcsDeviceProfilePath(DcsModule module, JoystickDevice device)
     {
         if (DcsGame.FindSavedJoystickProfile(module, device.Id) is { } existing)
             return existing;
         string directory = DcsGame.SavedJoystickDirectory(module);
         string? parent = Path.GetDirectoryName(Path.GetDirectoryName(directory));
-        string suffix = device.Id.ToString("B").ToUpperInvariant() + ".diff.lua";
+        string guid = device.Id.ToString("B").ToUpperInvariant();
+        string suffix = guid[..15] + guid[15..19].ToLowerInvariant() + guid[19..] + ".diff.lua";
         var names = parent is not null && Directory.Exists(parent)
             ? Directory.EnumerateDirectories(parent).Select(path => Path.Combine(path, "joystick")).Where(Directory.Exists)
                 .SelectMany(path => Directory.EnumerateFiles(path, "*.diff.lua")).Select(Path.GetFileName)
@@ -139,7 +140,8 @@ public partial class MainWindow
             throw new InvalidOperationException($"DCS uses more than one filename for {device.Name}. Save a change to that controller in the selected aircraft first.");
         if (names is [var file])
             return Path.Combine(directory, file);
-        string name = device.NativeName ?? device.Name;
+        // DCS uses the untrimmed DirectInput instance name, including any padding.
+        string name = string.IsNullOrWhiteSpace(device.InstanceName) ? device.NativeName ?? device.Name : device.InstanceName;
         if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             throw new InvalidOperationException($"Save a change to {device.Name} in DCS first so VCP can identify the filename.");
         return Path.Combine(directory, $"{name} {suffix}");

@@ -12,6 +12,7 @@ public partial class MainWindow
         GameKind.StarCitizen => StarCitizenGame.OpenForWrite(GameFolder(game), source).SaveAs,
         GameKind.WarThunder => WarThunderProfile.Load(source).SaveAs,
         GameKind.Elite => EliteDangerousGame.LoadProfile(source).SaveAs,
+        GameKind.Il2 when !Il2Game.NeedsCompanion(source) => new Il2AircraftProfile(source).SaveAs,
         GameKind.Il2 => Il2Profile.Load(source).SaveAs,
         GameKind.CliffsOfDover => destination =>
             NativeBindingWrites.Commit([CliffsBindingProfile.Load(source).ToWrite(destination)]),

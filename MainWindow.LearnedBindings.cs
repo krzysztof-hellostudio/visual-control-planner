@@ -250,6 +250,23 @@ public partial class MainWindow
             var devices = GameVisibleControllers(game, (_input ??= new DirectInputReader()).Enumerate());
             var virtualLayouts = routed && devices.Count(IsVJoy) == 1 ? RewiredVJoyDevices.Read() : [];
             var names = samples.ToLookup(sample => sample.Assignment.Input, sample => sample.DeviceName);
+            var standardAxisCounts = new Dictionary<Guid, int>();
+            if (!routed)
+            {
+                foreach (var physical in devices.Where(d => assignments.Any(a => a.Input.Device == d.Id && a.Input.Kind == "axis")))
+                {
+                    try
+                    {
+                        var axes = _input!.ReportLayout(physical).Axes;
+                        if (axes.SequenceEqual(Enumerable.Range(1, axes.Length)))
+                            standardAxisCounts[physical.Id] = axes.Length;
+                    }
+                    catch (Exception error) when (error is InvalidOperationException or SharpGen.Runtime.SharpGenException)
+                    {
+                        // A learned assignment can still resolve an unknown report layout.
+                    }
+                }
+            }
             resolveNative = (gameSettings, input) =>
             {
                 var layout = virtualLayouts.SingleOrDefault(device => device.Id == input.VirtualDevice && device.Instance == input.Device);
@@ -258,7 +275,9 @@ public partial class MainWindow
                 string name = names[input].First();
                 if (!routed && devices.Count(device => device.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) != 1)
                     return null;
-                bool standardAxes = layout is not null && layout.Axes.SetEquals(Enumerable.Range(1, layout.Axes.Count));
+                bool standardAxes = routed
+                    ? layout is not null && layout.Axes.SetEquals(Enumerable.Range(1, layout.Axes.Count))
+                    : standardAxisCounts.GetValueOrDefault(input.Device) >= input.Number;
                 return KerbalControlFiles.NativeBinding(gameSettings, input, name, devices.Count, standardAxes);
             };
         }

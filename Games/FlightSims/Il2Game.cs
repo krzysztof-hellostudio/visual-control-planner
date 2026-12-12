@@ -17,7 +17,7 @@ public static class Il2Game
         ["tankcontrols"] = "Tank controls"
     };
 
-    public static string DefaultInstallDirectory { get; } = GameInstallations.SteamGame("IL-2 Sturmovik Battle of Stalingrad",
+    public static string DefaultInstallDirectory { get; } = GameInstallations.SteamGame("IL-2 Sturmovik Battle of Stalingrad", "307960",
         StandaloneFlightSimInstalls.IsIl2, StandaloneFlightSimInstalls.FindIl2);
     public static string BindingsDirectory(string installDirectory) => Path.Combine(installDirectory, "data", "input");
 
@@ -28,30 +28,78 @@ public static class Il2Game
         return File.Exists(global) ? global : Path.Combine(directory, "current.actions");
     }
 
+    // The current game compiles its runtime map at startup. Only legacy
+    // current.actions and explicit paired exports need a companion map.
+    internal static bool NeedsCompanion(string path) =>
+        Path.GetFileName(path).Equals("current.actions", StringComparison.OrdinalIgnoreCase) ||
+        (!Path.GetFileName(path).Equals("global.actions", StringComparison.OrdinalIgnoreCase) &&
+            File.Exists(Path.ChangeExtension(path, ".map")));
+
+    internal static HashSet<int> ReservedSlots(string path) => LoadBindings(path)
+        .SelectMany(binding => binding.Input.Split(['+', '/'], StringSplitOptions.TrimEntries))
+        .Select(token => Il2JoystickSlots.Decode(token)?.Slot).OfType<int>().ToHashSet();
+
+    private static IEnumerable<ActionRow> OtherActions(string input, HashSet<string> primary)
+    {
+        // Extra profiles can supply action definitions, never active bindings.
+        var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        long remaining = 16 * 1024 * 1024;
+        foreach (string folder in new[] { input, Path.Combine(input, "custom") })
+        {
+            if (!Directory.Exists(folder))
+                continue;
+            string[] files;
+            try { files = Directory.EnumerateFiles(folder, "*.actions", options).Take(256).Order(StringComparer.OrdinalIgnoreCase).ToArray(); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { continue; }
+            foreach (string path in files)
+            {
+                if (primary.Contains(path))
+                    continue;
+                ActionRow[] rows;
+                try
+                {
+                    long length = new FileInfo(path).Length;
+                    if (length > remaining || length > 2 * 1024 * 1024)
+                        continue;
+                    remaining -= length;
+                    rows = ReadRows(path).ToArray();
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { continue; }
+                foreach (var row in rows)
+                    yield return row;
+            }
+        }
+    }
+
     public static IReadOnlyList<GameAction> LoadActions(string folder, string? sourceProfile = null)
     {
         string data = Path.Combine(folder, "data");
         string input = Path.Combine(data, "input");
-        var saved = new[] { sourceProfile, Path.Combine(input, "global.actions"), Path.Combine(input, "current.actions") }
-            .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Where(File.Exists).SelectMany(ReadRows).ToArray();
+        var profiles = new[] { sourceProfile, Path.Combine(input, "global.actions"), Path.Combine(input, "current.actions"),
+            Path.Combine(input, "default.actions") }
+            .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Where(File.Exists).ToArray();
+        var saved = profiles.SelectMany(ReadRows).Concat(OtherActions(input, profiles.ToHashSet(StringComparer.OrdinalIgnoreCase))).ToArray();
         var defaults = Il2Archive.ReadText(Path.Combine(data, "Scripts.gtp"), "/input/default.actions");
         var definitions = defaults is null ? saved : saved.Concat(ReadRows(new StringReader(defaults))).ToArray();
         var rows = definitions.ToLookup(row => row.Id, StringComparer.Ordinal);
 
         var menu = Il2Archive.ReadText(Path.Combine(data, "Swf.gtp"), "/swf/il2/input/actions.txt");
-        var actions = menu is null ? [] : ReadMenu(menu, rows).ToArray();
-        if (actions.Length > 0)
-            return actions;
-        if (rows.Count == 0)
+        string loose = Path.Combine(data, "swf", "il2", "input", "actions.txt");
+        var looseMenu = new FileInfo(loose) is { Exists: true, Length: <= 8 * 1024 * 1024 } ? File.ReadAllText(loose) : "";
+        var actions = ReadMenu(looseMenu, rows).Concat(ReadMenu(menu ?? "", rows)).DistinctBy(action => action.Id).ToArray();
+        if (rows.Count == 0 && actions.Length == 0)
             throw new FileNotFoundException("Choose the IL-2 Great Battles installation or one of its saved .actions files.");
 
-        return rows.Select(group =>
+        // Installed add-ons can extend the live .actions table without updating
+        // the archived controls menu. Only add rows actually present in that case.
+        var extra = actions.Length == 0 ? rows : saved.ToLookup(row => row.Id, StringComparer.Ordinal);
+        return actions.Concat(extra.Select(group =>
         {
             string id = group.Key;
             bool isAxis = group.Any(row => row.Input.Contains("_axis_", StringComparison.OrdinalIgnoreCase)
                 || row.Input.Contains('/'));
             return new GameAction(ActionMap, id, Section(id), "", ActionName(id, group), isAxis);
-        }).OrderBy(action => action.Category).ThenBy(action => action.Name).ToArray();
+        })).DistinctBy(action => action.Id).OrderBy(action => action.Category).ThenBy(action => action.Name).ToArray();
     }
 
     public static IReadOnlyList<GameBinding> LoadBindings(string path) =>

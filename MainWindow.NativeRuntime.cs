@@ -27,7 +27,6 @@ public partial class MainWindow
     private System.Windows.Forms.NotifyIcon? _nativeTray;
     private System.Drawing.Icon? _nativeTrayIcon;
     private DispatcherTimer? _nativeHealth;
-    private static readonly string[] SwgExecutables = ["SwgClient_r.exe", "SwgClient.exe"];
 
     private void OpenNativePlay(object sender, RoutedEventArgs e) => ShowNativePlay();
 
@@ -111,7 +110,10 @@ public partial class MainWindow
 
     private void SaveNativeSettings(GameTarget game, NativePlanSettings settings)
     {
+        var previous = NativeSettings(game);
         _plan.SetNativeSettings(ScopeOf(game), settings);
+        if (previous.Profile != settings.Profile || previous.ReservedOutputs != settings.ReservedOutputs)
+            TrackNewGameOutputs(game);
         if (_liveScope == ScopeOf(game))
             _nativePlanDirty = true;
         RefreshNativePlay();
@@ -237,9 +239,10 @@ public partial class MainWindow
 
     private void ApplyNativeEditorChanges(GameTarget game, NativePlanSettings settings)
     {
-        SaveNativeSettings(game, settings);
-        UpdateControl(revealAssignment: true);
-        ShowNativeMessage(_liveGameId == game.Id ? "Saved to the plan. Pause and activate again to apply these changes." : "");
+        // The game can finish saving while the route editor is open.
+        SaveNativeSettings(game, settings with { GameBindings = NativeSettings(game).GameBindings });
+        UpdateControl();
+        ShowNativeMessage(_liveGameId == game.Id ? "Saved to the plan. Deactivate and activate again to use these routes." : "");
     }
 
     internal async Task ToggleNativePlay()
@@ -347,13 +350,17 @@ public partial class MainWindow
             if ((settings.HiddenSlots.Count > 0 || settings.HiddenInstances.Count > 0) && setup.CanApply("HidHide settings"))
             {
                 var cloaked = ResolveDeviceVisibility(settings, bindings);
-                string? gameExe = NativeGameExecutable(game, settings);
+                string folder = GameFolder(game);
+                var clients = await Task.Run(() => GameExecutables.Resolve(game, folder, settings.GameExecutable, settings.CustomActionOrigin?.Executable));
+                if (_closed || !ReferenceEquals(plan, _plan) || SelectedGame != game)
+                    throw new InvalidOperationException("The plan changed while locating the game. Activate the current plan again.");
                 if (setup.CanApply("HidHide settings"))
-                    _nativeVisibility = DriverHidHide.Apply(cloaked, gameExe);
+                    _nativeVisibility = DriverHidHide.Apply(cloaked, clients);
             }
 
             var journal = usesVJoy && SupportsRoutedGameBindings(game) ? NativeGameEdits(game, settings) : [];
             RoutedGameExport? gameExport = null;
+            MsfsPresetActivation? presetGuide = null;
             string? deviceProfileStatus = null;
             if (ShouldSaveNativeGameBindings(game, settings, journal) && setup.CanApply(gameBindings))
             {
@@ -399,14 +406,17 @@ public partial class MainWindow
                         }
                     };
                     await CommitNativeGameExport(scope, guardedExport, journal, settings);
-                    if (gameExport.SuccessStatus is { } message && gameExport.Writes.Count > 0)
+                    presetGuide = gameExport.PresetActivation;
+                    if (gameExport.SelectionWarning is { } warning)
+                        deviceProfileStatus = $" {warning}";
+                    else if (gameExport.SuccessStatus is { } message && gameExport.Writes.Count > 0)
                         deviceProfileStatus = $" {message}";
                 }
                 catch (NativeActivationSetup.GameOpenedException)
                 {
                     // The game opened during activation. Its binding edits are still staged.
                 }
-                catch (Exception error) when (UsesDeviceProfileWriter(game) && error is (IOException or UnauthorizedAccessException or InvalidOperationException))
+                catch (Exception error) when (UsesDeviceProfileWriter(game) && error is (IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException))
                 { deviceProfileStatus = $" Bindings are still staged. {error.Message}"; }
             }
             if (rewiredExport is not null && setup.CanApply(gameBindings))
@@ -435,6 +445,8 @@ public partial class MainWindow
             if (ReferenceEquals(SelectedGame, game))
                 await LoadGame();
             ShowNativeMessage($"{game.Name} is active. {profile.Routes.Count} routes are running.{setup.DeferredMessage}{learnedWriteStatus}{deviceProfileStatus}");
+            if (ReferenceEquals(plan, _plan) && ReferenceEquals(SelectedGame, game))
+                OfferMsfsPresetGuide(presetGuide);
         }
         catch (Exception error)
         {
@@ -473,7 +485,7 @@ public partial class MainWindow
 
         var export = PrepareRoutedGameExport(game, journal);
         if (export.Writes.Count > 0)
-            EnsureNativeGameClosed(NativeGameExecutable(game, settings));
+            EnsureNativeGameClosed(game, settings);
         await CommitNativeGameExport(scope, export, journal, settings);
         if (ReferenceEquals(SelectedGame, game))
             await LoadGame();
@@ -536,43 +548,14 @@ public partial class MainWindow
         return instances.ToArray();
     }
 
-    private string? NativeGameExecutable(GameTarget game, NativePlanSettings settings)
+    private static void EnsureNativeGameClosed(GameTarget game, NativePlanSettings settings)
     {
-        if (settings.GameExecutable is { } selected)
-        {
-            if (!File.Exists(selected))
-                throw new InvalidOperationException($"Windows could not find {Path.GetFileName(selected)}. Update the game executable in HidHide Settings.");
-            return selected;
-        }
-        var folder = GameFolder(game);
-        if (game.ClassicEdition is { } classic)
-        {
-            string executable = Path.Combine(classic.DataPath(folder), classic.DosConfig is null
-                ? classic.Executable + ".exe" : Path.Combine("DOSBOX", "DOSBox.exe"));
-            return File.Exists(executable) ? executable : null;
-        }
-        return NativeGameExecutablePaths(game.Kind).Select(path => Path.Combine(folder, path)).FirstOrDefault(File.Exists);
+        if (IsNativeGameRunning(game.Kind, settings.GameExecutable))
+            throw new InvalidOperationException($"Close {game.Name} before applying device or binding-file changes.");
     }
 
-    private static string[] NativeGameExecutablePaths(GameKind kind) => kind switch
-        {
-            GameKind.StarCitizen => [@"Bin64\StarCitizen.exe"],
-            GameKind.Swg => SwgExecutables,
-            GameKind.WarThunder => [@"win64\aces.exe", "aces.exe"],
-            GameKind.Dcs => [@"bin\DCS.exe", @"bin-mt\DCS.exe"],
-            GameKind.Il2 => [@"bin\game\Il-2.exe"],
-            GameKind.Elite => ["EliteDangerous64.exe", "EliteDangerous.exe"],
-            GameKind.Squadrons => ["starwarssquadrons.exe"],
-            GameKind.Msfs2020 => ["FlightSimulator.exe"],
-            GameKind.Msfs2024 => ["FlightSimulator2024.exe"],
-            GameKind.CliffsOfDover => ["Launcher64.exe"],
-            GameKind.ClassicStarWars => ["DOSBox.exe", "XWING95.exe", "TIE95.exe", "z_xvt__.exe", "xwingalliance.exe"],
-            GameKind.KerbalSpaceProgram => ["KSP_x64.exe"],
-            _ => []
-        };
-
     internal static bool IsNativeGameRunning(GameKind kind, string? configuredExecutable) =>
-        NativeGameExecutablePaths(kind).Append(configuredExecutable)
+        GameExecutables.ProcessNames(kind).Append(configuredExecutable)
             .Select(Path.GetFileNameWithoutExtension).OfType<string>().Where(name => name.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase).Any(IsProcessRunning);
 

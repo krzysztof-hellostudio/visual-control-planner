@@ -8,16 +8,72 @@ internal static class StandaloneFlightSimInstalls
     private const string WarThunderRegistry = @"Software\Gaijin\WarThunder";
     private const string Il2UninstallRegistry = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{66F649A9-0FA2-487E-BC0D-894BD7E89D5E}_is1";
     private static readonly string[] EliteProducts = ["elite-dangerous-odyssey-64", "elite-dangerous-64"];
+    private static readonly string[] KerbalNames = ["Kerbal Space Program", "Kerbal Space Program Complete Edition"];
     private static string LocalAppData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
     public static string? FindWarThunder() => GameInstallations.RegistryPaths(WarThunderRegistry, "InstallPath")
-        .Concat(GameInstallations.RegisteredInstallPaths(["War Thunder", "War Thunder Launcher"], []))
+        .Concat(GameInstallations.RegisteredInstallPaths(["War Thunder", "War Thunder Launcher"], ["aces.exe"]))
         .Append(Path.Combine(LocalAppData, "Games", "WarThunder"))
-        .Select(InstallFolder).FirstOrDefault(folder => folder is not null && IsWarThunder(folder))
+        .Append(Path.Combine(LocalAppData, "WarThunder"))
+        .Select(WarThunderFolder).FirstOrDefault(folder => folder is not null)
         ?? CommonInstall("WarThunder", IsWarThunder);
 
     public static bool IsWarThunder(string folder) => File.Exists(Path.Combine(folder, "gui.vromfs.bin"))
-        && (File.Exists(Path.Combine(folder, "launcher.exe")) || File.Exists(Path.Combine(folder, "win64", "aces.exe")));
+        && (File.Exists(Path.Combine(folder, "launcher.exe")) || File.Exists(Path.Combine(folder, "win64", "aces.exe"))
+            || File.Exists(Path.Combine(folder, "win32", "aces.exe")) || File.Exists(Path.Combine(folder, "win-arm64ec", "aces.exe"))
+            || File.Exists(Path.Combine(folder, "aces.exe")));
+
+    internal static string? WarThunderFolder(string path)
+    {
+        string? folder = InstallFolder(path);
+        if (folder is null || IsWarThunder(folder))
+            return folder;
+        return (Path.GetFileName(folder).ToLowerInvariant() is "win64" or "win32" or "win-arm64ec") &&
+            Path.GetDirectoryName(folder) is { } root && IsWarThunder(root) ? root : null;
+    }
+
+    public static string? FindKerbal() => GameInstallations.RegisteredInstallPaths(KerbalNames, ["KSP_x64.exe", "KSP.exe"])
+        .Concat(EpicInstallPaths(KerbalNames))
+        .Concat(GameInstallations.GogFolders(KerbalNames))
+        .Select(KerbalFolder).FirstOrDefault(folder => folder is not null)
+        ?? KerbalFolder(GameInstallations.StandaloneGame(Path.Combine("Epic Games", "KerbalSpaceProgram"),
+            folder => KerbalFolder(folder) is not null))
+        ?? CommonInstall("Kerbal Space Program", IsKerbal);
+
+    internal static string? KerbalExecutable(string folder)
+    {
+        string x64 = Path.Combine(folder, "KSP_x64.exe");
+        string legacy = Path.Combine(folder, "KSP.exe");
+        return File.Exists(x64) ? x64 : File.Exists(legacy) ? legacy : null;
+    }
+
+    public static bool IsKerbal(string folder) => KerbalExecutable(folder) is not null &&
+        (Directory.Exists(Path.Combine(folder, "GameData")) || KerbalControlFiles.FindBindings(folder) is not null);
+
+    internal static string? KerbalFolder(string path)
+    {
+        string? folder = InstallFolder(path);
+        if (folder is null || !Directory.Exists(folder))
+            return null;
+        if (IsKerbal(folder))
+            return folder;
+        if (Path.GetFileName(folder).Equals("PDLauncher", StringComparison.OrdinalIgnoreCase) &&
+            Path.GetDirectoryName(folder) is { } root && IsKerbal(root))
+            return root;
+
+        // Epic installs the game itself below its language directory. Never
+        // choose one language arbitrarily when several have active settings.
+        try
+        {
+            var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+            var candidates = Directory.EnumerateDirectories(folder, "*", options).Where(IsKerbal).ToArray();
+            if (candidates.Length == 1)
+                return candidates[0];
+            var configured = candidates.Where(c => KerbalControlFiles.FindBindings(c) is not null).Take(2).ToArray();
+            return configured.Length == 1 ? configured[0] : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+    }
 
     public static string? FindIl2() => GameInstallations.RegistryPaths(Il2UninstallRegistry, "InstallLocation")
         .Concat(GameInstallations.RegisteredInstallPaths(
@@ -25,7 +81,8 @@ internal static class StandaloneFlightSimInstalls
                 "IL-2 Sturmovik: Battle of Stalingrad"], ["Il-2.exe"]))
         .Select(Il2Folder).FirstOrDefault(folder => folder is not null)
         ?? CommonInstall(Path.Combine("1C Game Studios", "IL-2 Sturmovik Great Battles"), IsIl2)
-        ?? CommonInstall("IL-2 Sturmovik Great Battles", IsIl2);
+        ?? CommonInstall("IL-2 Sturmovik Great Battles", IsIl2)
+        ?? CommonInstall("IL-2 Sturmovik Battle of Stalingrad", IsIl2);
 
     public static bool IsIl2(string folder) => File.Exists(Path.Combine(folder, "bin", "game", "Il-2.exe"))
         && (File.Exists(Path.Combine(folder, "data", "Swf.gtp")) || File.Exists(Path.Combine(folder, "data", "Scripts.gtp")));
@@ -35,8 +92,11 @@ internal static class StandaloneFlightSimInstalls
             ["EDLaunch.exe", "EliteDangerous64.exe"])
         .Concat(EpicInstallPaths("Elite Dangerous"))
         .Append(Path.Combine(LocalAppData, "Frontier_Developments", "Products"))
+        .Append(Path.Combine(LocalAppData, "Frontier Developments", "Products"))
         .Select(EliteFolder).FirstOrDefault(folder => folder is not null)
-        ?? EliteFolder(GameInstallations.StandaloneGame(Path.Combine("Frontier", "Products"), IsEliteDangerous));
+        ?? CommonInstall(Path.Combine("Frontier", "Products"), IsEliteDangerous)
+        ?? CommonInstall(Path.Combine("Epic Games", "EliteDangerous"), IsEliteDangerous)
+        ?? CommonInstall(Path.Combine("Oculus", "Software", "Software", "frontier-developments-plc-elite-dangerous"), IsEliteDangerous);
 
     public static bool IsEliteDangerous(string folder) => EliteFolder(folder) is not null;
 
@@ -63,7 +123,7 @@ internal static class StandaloneFlightSimInstalls
             _ => null
         };
         return launcher is not null && File.Exists(Path.Combine(folder, launcher))
-            && (File.Exists(Path.Combine(folder, "SwgClient_r.exe")) || File.Exists(Path.Combine(folder, "x64", "SwgClient_r.exe")));
+            && GameExecutables.HasSwgClient(folder);
     }
 
     public static IEnumerable<string> EpicInstallPaths(params string[] displayNames)
@@ -78,7 +138,7 @@ internal static class StandaloneFlightSimInstalls
                     yield return install;
     }
 
-    private static string? CommonInstall(string relative, Func<string, bool> matches)
+    internal static string? CommonInstall(string relative, Func<string, bool> matches)
     {
         string folder = GameInstallations.StandaloneGame(relative, matches);
         return matches(folder) ? folder : null;
@@ -87,7 +147,7 @@ internal static class StandaloneFlightSimInstalls
     private static string? InstallFolder(string path) =>
         Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(path) : path;
 
-    private static string? Il2Folder(string path)
+    internal static string? Il2Folder(string path)
     {
         string? folder = InstallFolder(path);
         if (folder is null || IsIl2(folder))
@@ -99,18 +159,20 @@ internal static class StandaloneFlightSimInstalls
         return Path.GetDirectoryName(bin) is { } root && IsIl2(root) ? root : null;
     }
 
-    private static string? EliteFolder(string path)
+    internal static string? EliteFolder(string path)
     {
         string? folder = InstallFolder(path);
         if (folder is null || HasEliteControls(folder))
             return folder;
 
         // The Frontier installer can put EDLaunch beside Products, while Steam and Epic put it above Products.
-        if (Path.GetFileName(folder).Equals("EDLaunch", StringComparison.OrdinalIgnoreCase))
-            folder = Path.GetDirectoryName(folder) ?? folder;
         string products = Path.GetFileName(folder).Equals("Products", StringComparison.OrdinalIgnoreCase)
             ? folder : Path.Combine(folder, "Products");
-        return EliteProducts.Select(name => Path.Combine(products, name)).FirstOrDefault(HasEliteControls);
+        string? product = EliteProducts.Select(name => Path.Combine(products, name)).FirstOrDefault(HasEliteControls);
+        if (product is null && Path.GetFileName(folder).Equals("EDLaunch", StringComparison.OrdinalIgnoreCase)
+            && Path.GetDirectoryName(folder) is { } parent)
+            product = EliteProducts.Select(name => Path.Combine(parent, "Products", name)).FirstOrDefault(HasEliteControls);
+        return product;
     }
 
     private static bool HasEliteControls(string folder) => File.Exists(Path.Combine(folder, "EliteDangerous64.exe"))

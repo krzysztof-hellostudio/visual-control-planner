@@ -6,7 +6,7 @@ namespace VisualControlsBinder.Games;
 
 public static partial class WarThunderGame
 {
-    public static string DefaultFolder { get; } = GameInstallations.SteamGame("War Thunder",
+    public static string DefaultFolder { get; } = GameInstallations.SteamGame("War Thunder", "236390",
         StandaloneFlightSimInstalls.IsWarThunder, StandaloneFlightSimInstalls.FindWarThunder);
     public static string DefaultInstallDirectory => DefaultFolder;
 

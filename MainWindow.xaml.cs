@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _closed = true;
+            StopGameBindingWatch();
             _controllerArrivalTimer?.Stop();
             CloseNativeRuntime();
             StopSelectByInput();
@@ -54,6 +55,8 @@ public partial class MainWindow : Window
     private void Start(object sender, RoutedEventArgs e)
     {
         Loaded -= Start;
+        Activated += CheckForUpdates;
+        CheckForUpdates(this, EventArgs.Empty);
         try
         {
             _standardDevices = HardwareTemplates.Load();
@@ -159,7 +162,7 @@ public partial class MainWindow : Window
         GesturePicker.ItemsSource = group;
         GesturePicker.SelectedItem = chosen;
         _updatingControls = false;
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
         DrawPhoto();
     }
 
@@ -169,7 +172,7 @@ public partial class MainWindow : Window
             return;
         StopLearning();
         _control = GesturePicker.SelectedItem as HardwareControl;
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
         DrawPhoto();
     }
 

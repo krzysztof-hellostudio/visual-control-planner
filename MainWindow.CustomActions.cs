@@ -147,7 +147,9 @@ public partial class MainWindow
         string.Equals(settings.GameExecutable, executable, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(settings.CustomBindingFile, file, StringComparison.OrdinalIgnoreCase);
 
-    private string? SquadronsProfile(GameTarget game) => _plan.SourceProfiles.GetValueOrDefault(game.Id) ?? SquadronsGame.FindProfile();
+    private string? SquadronsProfile(GameTarget game) =>
+        _plan.SourceProfiles.GetValueOrDefault(game.Id) is { } path && File.Exists(path)
+            ? path : SquadronsGame.FindProfile(GameFolder(game));
 
     private async Task ChooseSquadronsProfile(GameTarget game)
     {
@@ -213,8 +215,7 @@ public partial class MainWindow
             string? directory = ShowGameFolderPicker("Choose the flight simulator settings folder", GameFolder(game), picker => picker.ShowDialog(this));
             if (directory is null)
                 return;
-            _plan.GameFolders[game.Id] = directory;
-            _plan.SourceProfiles.Remove(game.Id);
+            SetMsfsFolder(_plan, game, directory);
         }
         else return;
         await LoadGame();

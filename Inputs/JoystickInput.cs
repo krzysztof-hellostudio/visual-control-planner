@@ -9,6 +9,7 @@ namespace VisualControlsBinder.Inputs;
 internal sealed record JoystickDevice(Guid Id, Guid Product, string Name)
 {
     public string? NativeName { get; init; }
+    public string? InstanceName { get; init; }
     public bool Matches(int vid, int pid)
     {
         Span<byte> bytes = stackalloc byte[16];
@@ -86,8 +87,24 @@ internal sealed class DirectInputReader : IDisposable
 
     public IReadOnlyList<JoystickDevice> Enumerate() => _input
         .GetDevices(DeviceClass.GameControl, DeviceEnumerationFlags.AttachedOnly)
-        .Select(device => new JoystickDevice(device.InstanceGuid, device.ProductGuid, device.ProductName.Trim()) { NativeName = device.ProductName })
+        .Select(device => new JoystickDevice(device.InstanceGuid, device.ProductGuid, device.ProductName.Trim())
+        {
+            NativeName = device.ProductName,
+            InstanceName = device.InstanceName
+        })
         .ToArray();
+
+    public (int[] Axes, int Buttons, int Hats) ReportLayout(JoystickDevice device)
+    {
+        using var controller = _input.CreateDevice(device.Id);
+        controller.SetDataFormat<RawJoystickState>().CheckError();
+        var caps = controller.Capabilities;
+        var axes = controller.GetObjects().Where(item => item.UsagePage == 1 && item.Usage is >= 0x30 and <= 0x37)
+            .Select(item => item.Usage - 0x30 + 1).ToArray();
+        if (axes.Length != caps.AxeCount || axes.Distinct().Count() != axes.Length)
+            throw new InvalidOperationException($"Windows reports a nonstandard axis layout for {device.Name}.");
+        return (axes, caps.ButtonCount, caps.PovCount);
+    }
 
     public Guid RawInputInstance(JoystickDevice device)
     {

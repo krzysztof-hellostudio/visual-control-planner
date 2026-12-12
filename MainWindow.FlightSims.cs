@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using VisualControlsBinder.Games;
 using VisualControlsBinder.Planner;
 using VisualControlsBinder.Inputs;
+using VisualControlsBinder.Runtime;
 
 namespace VisualControlsBinder;
 
@@ -16,7 +17,17 @@ public partial class MainWindow
         if (game.IsKerbal)
             return await LoadKerbalActions(game, folder, request);
         if (game.Kind == GameKind.CustomVJoy)
-            return _plan.CustomActions.ToArray();
+        {
+            var plan = _plan;
+            if (CustomActionOrigin(plan, ScopeOf(game)) is { Executable: { } executable } customSource)
+            {
+                var extra = await Task.Run(() => DiscoveredGameCatalog.AddOnActions(executable, customSource.File));
+                if (!IsCurrentGameRequest(plan, game, request))
+                    return [];
+                plan.CustomActions.AddRange(CustomActionList.NewActions(plan.CustomActions, extra).ToArray());
+            }
+            return plan.CustomActions.ToArray();
+        }
         if (game.ClassicEdition is { } edition)
             return await Task.Run(() => ClassicStarWarsGame.ReadActions(edition, folder));
         if (game.Kind == GameKind.Dcs)
@@ -55,7 +66,10 @@ public partial class MainWindow
             _ => FlightProfilePath(game)
         };
         if (source is not null && game.Kind != GameKind.Discovered && !File.Exists(source))
-            source = game.Kind == GameKind.Squadrons ? SquadronsGame.FindProfile() : null;
+            source = game.Kind == GameKind.Squadrons ? SquadronsProfile(game) : null;
+        if (game.Kind == GameKind.Discovered && FindAddedGame(game) is { } added)
+            return await Task.Run(() => PlanningActionCatalog.Merge(GameProfiles.ReadActions(game.Kind, folder, source),
+                DiscoveredGameCatalog.AddOnActions(added.Executable, source)));
         return await Task.Run(() => GameProfiles.ReadActions(game.Kind, folder, source));
     }
 
@@ -64,10 +78,14 @@ public partial class MainWindow
         var plan = _plan;
         var saved = plan.FileActions(game);
         string scope = ScopeOf(game);
-        if (CustomActionOrigin(plan, scope) is not null)
+        var origin = CustomActionOrigin(plan, scope);
+        var settings = NativeSettings(game);
+        var location = await Task.Run(() => KerbalLocation(folder, settings, origin));
+        if (!IsCurrentGameRequest(plan, game, request))
+            return [];
+        if (location is null)
             return saved;
-
-        string? path = KerbalControlFiles.FindBindings(folder);
+        var (path, executable) = location.Value;
         IReadOnlyList<GameAction> actions = [];
         if (path is not null)
         {
@@ -76,18 +94,58 @@ public partial class MainWindow
                 return [];
             actions = imported.Actions;
         }
+        IReadOnlyList<GameAction> mods = executable is null ? [] :
+            await Task.Run(() => DiscoveredGameCatalog.AddOnActions(executable, path, configNodesOnly: true));
+        if (!IsCurrentGameRequest(plan, game, request))
+            return [];
         var bundled = PlanningActionCatalog.ForGame(game.Id);
         IReadOnlyList<GameAction> available = PlanningActionCatalog.Merge(actions,
-            bundled.Count == 0 ? KerbalControlFiles.PlanningActions() : bundled);
+            (bundled.Count == 0 ? KerbalControlFiles.PlanningActions() : bundled).Concat(mods));
         var (additions, renamed) = CustomActionList.Import(saved, available, rewired: false);
         plan.SetFileActions(game, saved.Select(action => renamed.GetValueOrDefault(action.Id, action)).Concat(additions).ToList());
         if (path is not null)
         {
-            var executable = Path.Combine(folder, "KSP_x64.exe");
-            ApplyCustomActionSource(game, new CustomActionSource(path, File.Exists(executable) ? executable : null),
-                replace: false, rewiredSave: false, usesRewired: false);
+            var current = NativeSettings(game);
+            if (current.GameExecutable == settings.GameExecutable && current.CustomBindingFile == settings.CustomBindingFile &&
+                current.CustomActionOrigin == settings.CustomActionOrigin)
+            {
+                var updated = KerbalWriteSettings(current, new CustomActionSource(path, executable));
+                if (current != updated)
+                    SaveNativeSettings(game, updated);
+            }
         }
         return plan.FileActions(game);
+    }
+
+    internal static (string? File, string? Executable)? KerbalLocation(string folder, NativePlanSettings settings,
+        CustomActionSource? origin)
+    {
+        // An explicitly imported file can be independent of the installed game's settings.
+        if (origin is not null && !Path.GetFileName(origin.File).Equals("settings.cfg", StringComparison.OrdinalIgnoreCase))
+            return null;
+        string? executable = File.Exists(settings.GameExecutable) ? settings.GameExecutable : null;
+        string? source = origin is not null && File.Exists(origin.File) ? origin.File : null;
+        if (source is not null && Path.GetDirectoryName(source) is { } adjacent)
+            executable ??= StandaloneFlightSimInstalls.KerbalExecutable(adjacent);
+        if (executable is not null && Path.GetDirectoryName(executable) is { } selected &&
+            StandaloneFlightSimInstalls.IsKerbal(selected))
+            folder = selected;
+        else
+            folder = StandaloneFlightSimInstalls.KerbalFolder(folder) ?? folder;
+        return (source ?? KerbalControlFiles.FindBindings(folder), executable ?? StandaloneFlightSimInstalls.KerbalExecutable(folder));
+    }
+
+    internal static NativePlanSettings KerbalWriteSettings(NativePlanSettings settings, CustomActionSource source)
+    {
+        // A portable plan may still point to the previous computer's install.
+        // Keep a valid write override and only reuse learned inputs for the same file.
+        string target = settings.CustomBindingFile is { } selected && File.Exists(selected) ? selected : source.File;
+        return settings with
+        {
+            CustomActionOrigin = source, GameExecutable = source.Executable, CustomBindingFile = target,
+            LearnedBindings = string.Equals(target, settings.CustomBindingFile, StringComparison.OrdinalIgnoreCase)
+                ? settings.LearnedBindings : null
+        };
     }
 
     private async void AircraftChanged(object sender, SelectionChangedEventArgs e)
@@ -169,6 +227,28 @@ public partial class MainWindow
         };
     }
 
+    private readonly Dictionary<Guid, WarThunderLayout?> _warThunderLayouts = [];
+
+    private WarThunderLayout? WarThunderController(JoystickDevice? device)
+    {
+        if (device is null)
+            return null;
+        if (!_warThunderLayouts.TryGetValue(device.Id, out var layout))
+        {
+            try
+            {
+                var (axes, buttons, hats) = (_input ??= new DirectInputReader()).ReportLayout(device);
+                layout = new WarThunderLayout(axes, buttons, hats);
+            }
+            catch (Exception error) when (error is SharpGen.Runtime.SharpGenException or InvalidOperationException)
+            {
+                layout = null;
+            }
+            _warThunderLayouts[device.Id] = layout;
+        }
+        return layout;
+    }
+
     private string? ExportWarThunder(GameTarget game, IReadOnlyList<BindingEdit> edits)
     {
         var path = FlightProfilePath(game, refreshWarThunder: true) ??
@@ -180,17 +260,26 @@ public partial class MainWindow
             var signal = edit.RemoveInput is { } removal && InputSignal.Parse(removal) is { } saved
                 ? saved : RequireInput(device, edit.Address).Signal;
             var (vendor, product) = ControllerProductIds(device);
-            var mapped = profile.FindDevice(vendor, product) ??
-                throw new InvalidOperationException($"{device.Name}: save a War Thunder device map that identifies this controller exactly once.");
+            var controller = ConnectedDevice(device) ?? throw new InvalidOperationException($"Connect {device.Name} first.");
+            var layout = WarThunderController(controller);
+            var mapped = profile.FindDevice(vendor, product);
+            if (mapped is null)
+            {
+                if (layout is null || edit.RemoveInput is not null)
+                    throw new InvalidOperationException($"Check the War Thunder device mapping for {device.Name} before applying bindings.");
+                mapped = profile.RegisterController(vendor, product, controller.Name, layout);
+            }
+            int slot = layout?.Slot(mapped, signal) ?? (layout is null && signal.Kind == "button" ? signal.Index :
+                throw new InvalidOperationException($"The saved layout for {device.Name} does not match {signal}. Refresh the device in War Thunder."));
             var activation = EditActivation(game, edit);
-            if (signal.Kind == "button" && edit.Action.Map == WarThunderAxisButtons.Map &&
+            if (signal.Kind is "button" or "hat" && edit.Action.Map == WarThunderAxisButtons.Map &&
                 WarThunderAxisButtons.TryParse(edit.Action.Id, out string axisId, out var role))
-                profile.ApplyAxisButton(axisId, role, mapped.NativeButton(signal.Index), edit.RemoveInput is not null,
+                profile.ApplyAxisButton(axisId, role, mapped.NativeButton(slot), edit.RemoveInput is not null,
                     activation == BindingActivation.Default ? BindingActivation.Tap : activation);
             else if (signal.Kind == "axis" && edit.Action.IsAxis)
-                profile.ApplyAxis(edit.Action.Id, mapped, signal.Index, edit.RemoveInput is not null);
-            else if (signal.Kind == "button" && !edit.Action.IsAxis)
-                profile.ApplyButton(edit.Action.Id, mapped.NativeButton(signal.Index), activation, edit.RemoveInput is not null);
+                profile.ApplyAxisSlot(edit.Action.Id, mapped, slot, edit.RemoveInput is not null);
+            else if (signal.Kind is "button" or "hat" && !edit.Action.IsAxis)
+                profile.ApplyButton(edit.Action.Id, mapped.NativeButton(slot), activation, edit.RemoveInput is not null);
             else
                 throw new InvalidOperationException($"{PhysicalLabel(device, edit.Address)}: choose a supported War Thunder button or axis.");
         }
@@ -224,12 +313,16 @@ public partial class MainWindow
         string? schemes = EliteDangerousGame.SchemeDirectory(GameFolder(game));
         bool stock = schemes is not null && string.Equals(Path.GetDirectoryName(path), schemes, StringComparison.OrdinalIgnoreCase);
         string directory = EliteDangerousGame.BindingsDirectory;
+        if (string.IsNullOrWhiteSpace(_plan.SourceProfiles.GetValueOrDefault(ScopeOf(game))) &&
+            EliteDangerousGame.HasMultipleSelections(directory))
+            throw new InvalidOperationException("Elite Dangerous uses different presets for its control sections. Choose the .binds file to update under Binding location.");
         bool currentEdition = schemes?.Contains("odyssey", StringComparison.OrdinalIgnoreCase) == true ||
             File.Exists(Path.Combine(directory, "StartPreset.4.start"));
         int major = currentEdition ? 4 : 3;
         string stockName = EliteDangerousGame.PresetFileName(path);
         string customName = $"VCP {stockName}";
-        string custom = Path.Combine(directory, $"{customName}.{major}.0.binds");
+        int minor = stock ? EliteDangerousGame.PresetMinor(directory, customName, major) : 0;
+        string custom = Path.Combine(directory, $"{customName}.{major}.{minor}.binds");
         bool hasCustom = stock && File.Exists(custom);
         if (hasCustom)
             path = custom;
@@ -242,7 +335,7 @@ public partial class MainWindow
 
         var writes = new List<NativeBindingWrite>();
         if (changed)
-            writes.Add(hasCustom ? profile.ToWrite() : profile.ToNewPreset(custom, major, 0));
+            writes.Add(hasCustom ? profile.ToWrite() : profile.ToNewPreset(custom, major, minor));
         string selection = Path.Combine(directory, currentEdition ? "StartPreset.4.start" : "StartPreset.start");
         if ((changed || hasCustom) && inputs.Any(input => !input.Remove) &&
             EliteDangerousGame.PreparePresetSelection(selection, stockName, customName, currentEdition ? 4 : 1) is { } preset)

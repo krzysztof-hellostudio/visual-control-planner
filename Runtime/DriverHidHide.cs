@@ -59,15 +59,15 @@ internal static class DriverHidHide
         return devices;
     }
 
-    public static DriverHidHideLease Apply(IEnumerable<string> instanceIds, string? gameExecutable = null)
+    public static DriverHidHideLease Apply(IEnumerable<string> instanceIds, IReadOnlyList<string> gameExecutables)
     {
         var requested = instanceIds.Distinct(Paths).ToArray();
         if (requested.Length == 0)
             return new DriverHidHideLease(null, []);
-        return WithRecoveryLock(() => ApplyCore(requested, gameExecutable));
+        return WithRecoveryLock(() => ApplyCore(requested, gameExecutables));
     }
 
-    private static DriverHidHideLease ApplyCore(string[] requested, string? gameExecutable)
+    private static DriverHidHideLease ApplyCore(string[] requested, IReadOnlyList<string> gameExecutables)
     {
         var unfinished = ReadRecovery();
         if (unfinished is not null && !Recover(unfinished))
@@ -80,16 +80,8 @@ internal static class DriverHidHide
         using var handle = Open()!;
         var original = Read(handle);
         var ownPath = ImagePath(Environment.ProcessPath ?? throw new InvalidOperationException("Windows did not report the VCP executable path."));
-        var gamePath = string.IsNullOrWhiteSpace(gameExecutable) ? null : ImagePath(gameExecutable);
-        if (original.Inverse && (gamePath is null || Paths.Equals(gamePath, ownPath)))
-            throw new InvalidOperationException("Choose the game's executable so HidHide knows which program should stop seeing the checked controllers.");
-        if (original.Inverse && original.Applications.Contains(ownPath, Paths))
-            throw new InvalidOperationException("HidHide is blocking VCP from reading the checked controllers. Remove VCP from HidHide’s list of blocked programs.");
-        if (!original.Inverse && gamePath is not null && original.Applications.Contains(gamePath, Paths))
-            throw new InvalidOperationException("HidHide exempts this game from blocking. Remove the game's exemption before applying this plan.");
-
-        var newApplication = original.Inverse ? gamePath! : ownPath;
-        var addedApplications = original.Applications.Contains(newApplication, Paths) ? Array.Empty<string>() : [newApplication];
+        var gamePaths = gameExecutables.Select(ImagePath).Distinct(Paths).ToArray();
+        var addedApplications = ApplicationsToAdd(original, ownPath, gamePaths);
         var addedDevices = requested.Except(original.HiddenDevices, Paths).ToArray();
         var expectedApplications = original.Applications.Concat(addedApplications).ToArray();
         var expectedDevices = original.HiddenDevices.Concat(addedDevices).ToArray();
@@ -123,6 +115,19 @@ internal static class DriverHidHide
         }
         _activeLease = record.Id;
         return new DriverHidHideLease(record.Id, requested);
+    }
+
+    internal static string[] ApplicationsToAdd(DriverHidHideState original, string ownPath, IReadOnlyList<string> gamePaths)
+    {
+        if (original.Inverse && (gamePaths.Count == 0 || gamePaths.Contains(ownPath, Paths)))
+            throw new InvalidOperationException("VCP couldn't find the game client. Choose its executable in Hide controllers.");
+        if (original.Inverse && original.Applications.Contains(ownPath, Paths))
+            throw new InvalidOperationException("HidHide is blocking VCP from reading the checked controllers. Remove VCP from HidHide’s list of blocked programs.");
+        if (!original.Inverse && gamePaths.Any(path => original.Applications.Contains(path, Paths)))
+            throw new InvalidOperationException("HidHide exempts this game from blocking. Remove the game's exemption before applying this plan.");
+
+        // The lease restores just the entries this activation added.
+        return (original.Inverse ? gamePaths : [ownPath]).Except(original.Applications, Paths).ToArray();
     }
 
     public static bool Recover() => File.Exists(RecoveryPath) && WithRecoveryLock(() => ReadRecovery() is { } record && Recover(record));
@@ -257,11 +262,14 @@ internal static class DriverHidHide
         return size;
     }
 
-    private static string ImagePath(string file)
+    internal static string ImagePath(string file)
     {
         if (!Path.IsPathFullyQualified(file) || !string.Equals(Path.GetExtension(file), ".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(file))
             throw new InvalidOperationException("Select an existing game executable for HidHide.");
-        using var handle = File.OpenHandle(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        // Store games can allow path queries while denying read access to the executable.
+        using var handle = CreateFile(file, 0, (uint)(FileShare.ReadWrite | FileShare.Delete), nint.Zero, 3, 0x80, nint.Zero);
+        if (handle.IsInvalid)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Windows could not resolve the path for {Path.GetFileName(file)}.");
         var result = new StringBuilder(1024);
         var length = GetFinalPathNameByHandle(handle, result, (uint)result.Capacity, 2);
         if (length >= result.Capacity)

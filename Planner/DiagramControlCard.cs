@@ -41,8 +41,9 @@ internal static class DiagramControlCard
             heading = $"{number} · {heading}";
         if (!string.IsNullOrWhiteSpace(heading))
         {
-            var title = Text(heading.ToUpperInvariant(), Resource("TextSecondary"), 11);
+            var title = Text(heading.ToUpperInvariant(), Resource("TextSecondary"), 10);
             title.FontWeight = FontWeights.SemiBold;
+            LimitLines(title, 12);
             title.Margin = new Thickness(2, 0, 2, 3);
             content.Children.Add(title);
         }
@@ -54,13 +55,18 @@ internal static class DiagramControlCard
             AddGeneralLabels(content, gestures, byGesture);
 
         bool modifier = rows.Any(row => row.ShiftModifier is not null);
-        return new Border
+        var card = new Border
         {
             Child = content, Background = Resource("PanelBackground"),
             BorderBrush = Resource(modifier ? "GremlinShiftAccent" : "PanelBorder"),
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
             Padding = new Thickness(6, 5, 6, 5), Margin = new Thickness(2, 3, 2, 3)
         };
+        var details = gestures.SelectMany(gesture => byGesture[gesture.Id].Select(row =>
+            $"{gesture.Name} · {DisplayLayer(row.Address!.Layer)}\n{row.Label}" +
+            (row.InputDetail is { } input ? $"\n{input}" : "")));
+        GiveDetails(card, string.Join("\n\n", details.Distinct().Prepend(heading).Where(s => !string.IsNullOrWhiteSpace(s))));
+        return card;
     }
 
     private static Grid CreateHat(IEnumerable<HardwareControl> gestures, ILookup<string, DiagramBinding> byGesture)
@@ -81,15 +87,14 @@ internal static class DiagramControlCard
             indicator.FontFamily = new FontFamily("Segoe UI Symbol");
             indicator.TextAlignment = TextAlignment.Center;
             arm.Children.Add(indicator);
-            AddActionLabels(arm, byGesture[control.Id], center: true);
+            AddActionLabels(arm, byGesture[control.Id], control.Name, center: true);
             var cell = new Border
             {
                 Child = arm, Margin = new Thickness(1), Padding = new Thickness(3, 2, 3, 3),
                 Background = Resource("ControlBackground"), CornerRadius = new CornerRadius(3), MinHeight = 19
             };
             AutomationProperties.SetName(cell, control.Name);
-            if (!byGesture[control.Id].Any())
-                GiveDetails(cell, control.Name);
+            GiveDetails(cell, control.Name);
             Grid.SetRow(cell, row);
             Grid.SetColumn(cell, column);
             cross.Children.Add(cell);
@@ -108,14 +113,24 @@ internal static class DiagramControlCard
             if (gestures.Count > 1)
             {
                 var label = Text(ShortGesture(gesture), Resource("TextSecondary"), 10);
+                LimitLines(label, 12);
+                GiveDetails(label, gesture.Name);
                 label.Margin = new Thickness(2, 2, 2, 0);
                 panel.Children.Add(label);
             }
-            AddActionLabels(panel, bindings, center: false);
+            AddActionLabels(panel, bindings, gesture.Name, center: false);
         }
     }
 
-    private static void AddActionLabels(StackPanel panel, IEnumerable<DiagramBinding> rows, bool center)
+    private static void LimitLines(TextBlock label, double height)
+    {
+        label.TextTrimming = TextTrimming.CharacterEllipsis;
+        label.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        label.LineHeight = height;
+        label.MaxHeight = height * 2;
+    }
+
+    private static void AddActionLabels(StackPanel panel, IEnumerable<DiagramBinding> rows, string control, bool center)
     {
         var groups = rows.SelectMany(row => row.Address!.Layer.Split(" / ",
                 StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -134,15 +149,12 @@ internal static class DiagramControlCard
                 caption += " · inherited";
             var label = Text(caption, BindingBrush(row, layer), center ? 11 : 12);
             label.TextAlignment = center ? TextAlignment.Center : TextAlignment.Left;
-            label.TextTrimming = TextTrimming.CharacterEllipsis;
-            label.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-            label.LineHeight = center ? 13 : 15;
-            label.MaxHeight = label.LineHeight * 2;
+            LimitLines(label, center ? 13 : 15);
             label.Margin = center ? new Thickness(0, 1, 0, 0) : new Thickness(2, 1, 2, 1);
             if (row.ShiftModifier is not null)
                 label.FontWeight = FontWeights.SemiBold;
             AutomationProperties.SetName(label, $"{DisplayLayer(layer)} · {caption}");
-            GiveDetails(label, string.Join(Environment.NewLine + Environment.NewLine,
+            GiveDetails(label, control + Environment.NewLine + string.Join(Environment.NewLine + Environment.NewLine,
                 group.Select(item => AssignmentDetails(item.Row)).Distinct(StringComparer.Ordinal)));
             panel.Children.Add(label);
         }
@@ -162,7 +174,7 @@ internal static class DiagramControlCard
             .Where(line => !string.IsNullOrWhiteSpace(line)));
     }
 
-    private static void GiveDetails(FrameworkElement element, string text)
+    internal static void GiveDetails(FrameworkElement element, string text)
     {
         var body = Text(text, Resource("TextPrimary"), 12);
         body.MaxWidth = 340;
@@ -223,7 +235,7 @@ internal static class DiagramControlCard
         return gesture.Name;
     }
 
-    private static string ShortGesture(HardwareControl gesture) => Suffix(gesture.Id) switch
+    private static string ShortGesture(HardwareControl gesture) => gesture.GestureLabel ?? (Suffix(gesture.Id) switch
     {
         "first" => "First detent",
         "second" => "Second detent",
@@ -238,7 +250,7 @@ internal static class DiagramControlCard
         "x" or "horizontal" => "X axis",
         "y" or "vertical" => "Y axis",
         _ => gesture.Name
-    };
+    });
 
     private static string Suffix(string id) => id[(id.LastIndexOf('-') + 1)..];
 

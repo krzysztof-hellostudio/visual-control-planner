@@ -26,6 +26,21 @@ public sealed class SwgNativeProfile
         return new SwgNativeProfile(keymaps);
     }
 
+    internal static SwgNativeProfile OpenForWrite(IEnumerable<string> sourceFiles, string gameFolder)
+    {
+        var profile = Load(sourceFiles);
+        if (profile._keymaps.Any(map => map.Map == "Space"))
+            return profile;
+        var ground = profile._keymaps.Single();
+        string space = System.IO.Path.ChangeExtension(ground.Path, null) + "_space.inp";
+        if (File.Exists(space))
+            return Load([ground.Path, space]);
+        byte[] defaults = SwgSpaceDefaults.Read(gameFolder, space);
+        var created = Keymap.Parse(space, defaults);
+        created.Creating = true;
+        return new SwgNativeProfile([ground, created]);
+    }
+
     public SwgNativeChange Apply(GameAction action, string kind, int index, bool remove = false)
     {
         if (action.Map != "Space")
@@ -52,7 +67,7 @@ public sealed class SwgNativeProfile
     {
         if (copyFolder is null)
             return _keymaps.Where(keymap => keymap.Changed)
-                .Select(keymap => new NativeBindingWrite(keymap.Path, keymap.Original, keymap.Bytes())).ToArray();
+                .Select(keymap => new NativeBindingWrite(keymap.Path, keymap.Creating ? null : keymap.Original, keymap.Bytes())).ToArray();
 
         string destination = Path.GetFullPath(copyFolder);
         return _keymaps.Select(keymap => new NativeBindingWrite(
@@ -80,7 +95,7 @@ public sealed class SwgNativeProfile
         if (changed is null)
             return;
         byte[] bytes = changed.Bytes();
-        NativeBindingWrites.Commit([new NativeBindingWrite(changed.Path, changed.Original, bytes)],
+        NativeBindingWrites.Commit([new NativeBindingWrite(changed.Path, changed.Creating ? null : changed.Original, bytes)],
             EnsureGameClosed, createBackups: false);
         changed.Accept(bytes);
     }
@@ -134,15 +149,20 @@ public sealed class SwgNativeProfile
         public string Map { get; } = SwgCatalog.IsSpaceProfile(path) ? "Space" : "Ground";
         public byte[] Original { get; private set; } = original;
         public bool Changed { get; private set; }
+        public bool Creating { get; set; }
 
         public static Keymap Read(string path)
         {
             string fullPath = System.IO.Path.GetFullPath(path);
-            byte[] original = File.ReadAllBytes(fullPath);
+            return Parse(fullPath, File.ReadAllBytes(fullPath));
+        }
+
+        public static Keymap Parse(string fullPath, byte[] original)
+        {
             var root = SwgCatalog.ReadChunks(original).SingleOrDefault();
             var version = root?.Children.SingleOrDefault(chunk => chunk.IsForm && chunk.Tag is "0006" or "0007");
             if (root is not { Tag: "IMAP", IsForm: true } || version is null)
-                throw new InvalidDataException($"Unsupported SWG keymap format in {System.IO.Path.GetFileName(path)}.");
+                throw new InvalidDataException($"Unsupported SWG keymap format in {System.IO.Path.GetFileName(fullPath)}.");
             return new Keymap(fullPath, original, root, version);
         }
 
@@ -161,7 +181,22 @@ public sealed class SwgNativeProfile
             }
         }
 
-        public SwgNativeChange Apply(string tag, int index, string command, bool remove)
+        internal static SwgNativeProfile OpenForWrite(IEnumerable<string> sourceFiles, string gameFolder)
+    {
+        var profile = Load(sourceFiles);
+        if (profile._keymaps.Any(map => map.Map == "Space"))
+            return profile;
+        var ground = profile._keymaps.Single();
+        string space = System.IO.Path.ChangeExtension(ground.Path, null) + "_space.inp";
+        if (File.Exists(space))
+            return Load([ground.Path, space]);
+        byte[] defaults = SwgSpaceDefaults.Read(gameFolder, space);
+        var created = Keymap.Parse(space, defaults);
+        created.Creating = true;
+        return new SwgNativeProfile([ground, created]);
+    }
+
+    public SwgNativeChange Apply(string tag, int index, string command, bool remove)
         {
             var joystick = JoystickMap(create: !remove);
             var group = joystick?.Children.SingleOrDefault(chunk => chunk.IsForm && chunk.Tag == tag);
@@ -212,6 +247,7 @@ public sealed class SwgNativeProfile
         {
             Original = bytes;
             Changed = false;
+            Creating = false;
         }
 
         private IffChunk? JoystickMap(bool create)

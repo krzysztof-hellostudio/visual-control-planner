@@ -116,7 +116,8 @@
           </Button>
         </StackPanel>
         <Grid>
-          <ListBox x:Name="DevicePicker" SelectionChanged="DeviceChanged" PreviewMouseWheel="ScrollDeviceStrip"
+          <ListBox x:Name="DevicePicker" ItemsPanel="{StaticResource PlanControllerPanel}"
+                   ItemContainerStyle="{StaticResource PlanControllerCard}" SelectionChanged="DeviceChanged" PreviewMouseWheel="ScrollDeviceStrip"
                    AutomationProperties.Name="Hardware devices" AutomationProperties.HelpText="Drag controller cards left or right to reorder the plan."
                    Unloaded="DeviceStripUnloaded" PreviewMouseDown="DeviceStripPointerDown" PreviewMouseMove="DeviceStripPointerMove"
                    PreviewMouseUp="DeviceStripPointerUp" LostMouseCapture="DeviceStripLostCapture" PreviewKeyDown="DeviceStripKeyDown">
@@ -128,32 +129,6 @@
               </ScrollViewer>
             </ControlTemplate>
           </ListBox.Template>
-          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
-          <ListBox.ItemContainerStyle>
-            <Style TargetType="ListBoxItem">
-              <Setter Property="Padding" Value="0" />
-              <Setter Property="Width" Value="340" />
-              <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-              <Setter Property="Margin" Value="0,0,8,0" />
-              <Setter Property="Template">
-                <Setter.Value>
-                  <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Surface" Background="{StaticResource ControlBackground}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="6" Padding="9,5">
-                      <ContentPresenter />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                      <Trigger Property="IsSelected" Value="True">
-                        <Setter TargetName="Surface" Property="Background" Value="{StaticResource SelectionBackground}" />
-                        <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}" />
-                      </Trigger>
-                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Accent}" /></Trigger>
-                      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource TextPrimary}" /></Trigger>
-                    </ControlTemplate.Triggers>
-                  </ControlTemplate>
-                </Setter.Value>
-              </Setter>
-            </Style>
-          </ListBox.ItemContainerStyle>
           <ListBox.ItemTemplate>
             <DataTemplate>
               <DockPanel>
@@ -423,12 +398,12 @@
                 <ComboBox x:Name="VJoyInputPicker" Grid.Column="1" SelectionChanged="VJoyInputChanged"
                           DisplayMemberPath="Label" AutomationProperties.Name="vJoy button or axis" />
               </Grid>
-              <TextBlock x:Name="VirtualRoutingHint" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,4,0,0" />
+              <TextBlock x:Name="VirtualRoutingHint" Height="30" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource SecondaryText}" FontSize="11" Margin="0,4,0,0" />
             </StackPanel>
             <DockPanel x:Name="NativeJoystickPanel" Visibility="Collapsed" Margin="0,0,0,10">
               <Button x:Name="ChooseNativeJoystickButton" DockPanel.Dock="Right" Content="Use this device" Click="ChooseNativeJoystick" Margin="7,0,0,0"
                       ToolTip="Match the selected controller to its device slot in the game’s binding file." />
-              <TextBlock x:Name="NativeJoystickHint" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" FontSize="11" />
+              <TextBlock x:Name="NativeJoystickHint" Height="30" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" FontSize="11" />
             </DockPanel>
           </StackPanel>
           <DockPanel Grid.Row="1" Margin="0,3,0,6">
@@ -469,6 +444,10 @@
                         <ContentPresenter />
                       </Border>
                       <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Compatible}" Value="False">
+                          <Setter TargetName="RowSurface" Property="Opacity" Value="0.46" />
+                          <Setter TargetName="RowSurface" Property="ToolTip" Value="{Binding UnavailableHint}" />
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                           <Setter TargetName="RowSurface" Property="Background" Value="{StaticResource HoverBackground}" />
                         </Trigger>
@@ -562,13 +541,16 @@
     <Border Grid.Row="3" Padding="24,10" BorderBrush="{StaticResource PanelBorder}" BorderThickness="0,1,0,0">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-        <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="0,0,10,0" Style="{StaticResource SecondaryText}" />
+        <TextBlock x:Name="StatusText" Height="34" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center" Margin="0,0,10,0" Style="{StaticResource SecondaryText}" />
         <DockPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center">
           <TextBlock Text="CURRENT PLAN" Style="{StaticResource ProfileHeading}" FontSize="11" Margin="0,0,7,0" />
           <TextBlock x:Name="CurrentPlanName" Text="Untitled" TextTrimming="CharacterEllipsis"
                      VerticalAlignment="Center" Foreground="{StaticResource Accent}" />
         </DockPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <Button x:Name="UpdateAvailable" Visibility="Collapsed" Click="OpenRelease" Margin="0,0,8,0"
+                  Style="{StaticResource PrimaryButton}" FontSize="12" AutomationProperties.LiveSetting="Polite"
+                  ToolTip="Open this release on GitHub to download the update." />
           <Button x:Name="DiagramButton" Content="Binding diagram…" Click="OpenDiagram" Margin="0,0,8,0"
                   ToolTip="Review game assignments on the controller photos and create a reference diagram." />
           <Button Content="Save plan…" Click="SavePlan" Margin="0,0,8,0"

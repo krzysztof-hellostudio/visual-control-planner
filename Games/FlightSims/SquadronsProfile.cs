@@ -35,6 +35,7 @@ internal sealed class SquadronsProfile
 
     private readonly byte[] _original;
     private readonly string[] _lines;
+    private readonly bool _creating;
     private readonly bool _hasBom;
     private readonly Row[] _rows;
     private readonly HashSet<Row> _assigned = [];
@@ -42,10 +43,11 @@ internal sealed class SquadronsProfile
     private readonly Dictionary<int, int> _deviceLines = [];
     private readonly HashSet<int> _registered = [];
 
-    private SquadronsProfile(string sourcePath, byte[] original)
+    private SquadronsProfile(string sourcePath, byte[] original, IEnumerable<GameAction>? requested = null, bool creating = false)
     {
         SourcePath = sourcePath;
         _original = original;
+        _creating = creating;
         _hasBom = original.AsSpan().StartsWith(Encoding.UTF8.GetPreamble());
         string contents = Utf8.GetString(original.AsSpan(_hasBom ? Encoding.UTF8.GetPreamble().Length : 0));
         _lines = Regex.Split(contents, @"(?<=\n)");
@@ -87,8 +89,43 @@ internal sealed class SquadronsProfile
                     throw new InvalidDataException("Squadrons defines the same binding field more than once.");
             }
         }
-        if (version != 4 || rows.Count == 0)
+        if (version != 4 || !creating && rows.Count == 0 && requested is null)
             throw new InvalidDataException("Choose a Squadrons settings file with input data version 4.");
+        if (requested is not null)
+        {
+            var lines = _lines.ToList();
+            string newline = contents.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+            foreach (var action in requested)
+            {
+                string concept = action.Id.Split('/')[0];
+                if (action.Map is not ("IncomStarshipInputConcepts" or "IncomSoldierInputConcepts" or "IncomDefaultInputConcepts") ||
+                    !concept.StartsWith("Concept", StringComparison.Ordinal) || !concept.All(char.IsAsciiLetterOrDigit))
+                    throw new InvalidDataException("Choose a Squadrons action from the game catalog.");
+                var matching = rows.Where(r => r.Key.Map == action.Map && r.Key.Concept == concept).ToArray();
+                if (matching.Length == 0 && !PlanningActionCatalog.ForGame("star-wars-squadrons").Any(a => a.Map == action.Map && a.Id == action.Id))
+                    throw new InvalidOperationException($"Unknown Squadrons command {action.Name}.");
+                int next = matching.Length == 0 ? 0 : checked(matching.Max(r => r.Key.Index) + 1);
+                foreach (int negate in action.IsAxis ? new[] { 0, 1 } : [action.Id.EndsWith("/negative", StringComparison.Ordinal) ? 1 : 0])
+                {
+                    if (matching.Any(r => r.Value.TryGetValue("type", out var type) && type.Value == Hotas &&
+                        r.Value.TryGetValue("negate", out var direction) && direction.Value == negate))
+                        continue;
+                    // Version 4 permits additional user-defined HOTAS rows with identifier zero.
+                    var fields = new Dictionary<string, Field>();
+                    rows.Add((action.Map, concept, next), fields);
+                    if (!lines[^1].EndsWith('\n') && lines[^1].Length > 0)
+                        lines[^1] += newline;
+                    foreach (string key in Fields)
+                    {
+                        int value = key switch { "type" => Hotas, "axis" => UnboundAxis, "button" => UnboundButton, "negate" => negate, _ => 0 };
+                        fields.Add(key, new Field(lines.Count, value));
+                        lines.Add(FormattableString.Invariant($"{BindingPrefix}{action.Map}.{concept}.{next}.{key} {value}{newline}"));
+                    }
+                    next++;
+                }
+            }
+            _lines = lines.ToArray();
+        }
         _rows = rows.Where(entry => Fields.All(entry.Value.ContainsKey) && entry.Value["type"].Value == Hotas)
             .Select(entry => new Row(entry.Key.Map, entry.Key.Concept, entry.Value)).ToArray();
     }
@@ -111,14 +148,25 @@ internal sealed class SquadronsProfile
         return slot;
     }
 
-    public static SquadronsProfile Load(string path)
+    internal static SquadronsProfile OpenForWrite(string path, IEnumerable<GameAction> actions)
+    {
+        if (!Path.GetFileName(path).Equals(SquadronsGame.ProfileName, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Choose the Squadrons settings file.");
+        if (!File.Exists(path))
+            return new SquadronsProfile(Path.GetFullPath(path), Utf8.GetBytes(BindingPrefix + "InputDataVersion 4\r\n"), actions, true);
+        return Load(path, actions);
+    }
+
+    public static SquadronsProfile Load(string path) => Load(path, null);
+
+    private static SquadronsProfile Load(string path, IEnumerable<GameAction>? actions)
     {
         using var stream = File.OpenRead(path);
         if (stream.Length > 16 * 1024 * 1024)
             throw new InvalidDataException("Choose the Squadrons ProfileOptions_profile_synced settings file.");
         var bytes = new byte[checked((int)stream.Length)];
         stream.ReadExactly(bytes);
-        try { return new SquadronsProfile(Path.GetFullPath(path), bytes); }
+        try { return new SquadronsProfile(Path.GetFullPath(path), bytes, actions); }
         catch (DecoderFallbackException ex)
         {
             throw new InvalidDataException("Squadrons settings must use UTF-8 text.", ex);
@@ -304,7 +352,7 @@ internal sealed class SquadronsProfile
             contents += (contents.EndsWith('\n') ? "" : newline) + string.Join(newline, appended) + newline;
         var encoded = Utf8.GetBytes(contents);
         byte[] bytes = _hasBom ? [.. Encoding.UTF8.GetPreamble(), .. encoded] : encoded;
-        return bytes.AsSpan().SequenceEqual(_original) ? null : new(SourcePath, _original, bytes);
+        return bytes.AsSpan().SequenceEqual(_original) ? null : new(SourcePath, _creating ? null : _original, bytes);
     }
 
     internal static void EnsureGameClosed()

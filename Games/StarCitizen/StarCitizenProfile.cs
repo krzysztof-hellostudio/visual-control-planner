@@ -58,9 +58,11 @@ public sealed class StarCitizenProfile
     internal bool HasUniqueJoystickSlot(int slot) =>
         JoystickOptions().Count(option => (int)option.Attribute("instance")! == slot) == 1;
 
-    internal int FreeJoystickSlot()
+    internal int FreeJoystickSlot(IEnumerable<int>? additional = null)
     {
         var reserved = JoystickOptions().Select(option => (int)option.Attribute("instance")!).ToHashSet();
+        if (additional is not null)
+            reserved.UnionWith(additional);
         foreach (var binding in Bindings)
         {
             string input = binding.Input.Trim();

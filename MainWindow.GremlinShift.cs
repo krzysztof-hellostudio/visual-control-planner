@@ -168,7 +168,7 @@ public partial class MainWindow
         }
         if (!softwareChanged && hardwareShift == wasHardwareShift)
             return;
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
         Notify(hardwareShift ? "Marked as a hardware shift modifier."
             : softwareChanged ? "Software shift updated. Activate the plan to apply it." : "Hardware shift label removed.");
     }

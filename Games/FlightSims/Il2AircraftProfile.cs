@@ -34,7 +34,19 @@ internal sealed partial class Il2AircraftProfile
         var rows = _lines.Select((line, index) => (Index: index, Fields: ActionLine().Match(line)))
             .Where(row => row.Fields.Success && row.Fields.Groups["id"].Value == action.Id).ToArray();
         if (rows.Length == 0)
-            throw new InvalidOperationException($"{action.Name} is unavailable in this IL-2 profile.");
+        {
+            if (remove)
+                return false;
+            // Unassigned menu actions need not have a row in a saved profile.
+            if (action.Id.Length is < 1 or > 256 || !action.Id.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.'))
+                throw new InvalidOperationException("Invalid IL-2 action name.");
+            int last = _lines.FindLastIndex(line => ActionLine().IsMatch(line) ||
+                line.TrimStart().StartsWith("&actions=action,command,invert|", StringComparison.Ordinal));
+            if (!_lines[last].EndsWith('\n'))
+                _lines[last] += _newline;
+            _lines.Insert(last + 1, $"{action.Id}, {input}, 0|{_newline}");
+            return true;
+        }
         var same = rows.Where(row => row.Fields.Groups["input"].Value.Trim().Equals(input, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (remove)
         {
@@ -57,6 +69,14 @@ internal sealed partial class Il2AircraftProfile
             _lines.Insert(last + 1, $"{action.Id}, {input}, 0|{_newline}");
         }
         return true;
+    }
+
+    internal void SaveAs(string destination)
+    {
+        if (!Path.GetExtension(destination).Equals(".actions", StringComparison.OrdinalIgnoreCase) ||
+            Il2Game.NeedsCompanion(destination))
+            throw new InvalidOperationException("Choose a new .actions filename without an existing companion map.");
+        NativeBindingWrites.Commit([new NativeBindingWrite(destination, null, ToWrite().Content)]);
     }
 
     public NativeBindingWrite ToWrite()

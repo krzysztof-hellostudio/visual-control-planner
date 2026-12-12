@@ -101,7 +101,7 @@ internal sealed partial class ClassicAllianceBindings
         return new NativeBindingWrite(_path, _original, Encoding.Latin1.GetBytes(output.ToString()));
     }
 
-    private int ButtonCount => _directInput ? 128 : 32;
+    internal int ButtonCount => _directInput ? 128 : 32;
 
     private (int Controller, string Suffix)? InputKey(int controller, InputSignal signal, bool onlyController)
     {

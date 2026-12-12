@@ -28,24 +28,35 @@ public partial class MainWindow
     internal IReadOnlyList<ProfileControllerInput> VirtualProfileInputs(GameTarget game, IReadOnlyList<BindingEdit> edits,
         IReadOnlyList<JoystickDevice> visible)
     {
-        var reader = _input ??= new DirectInputReader();
-        var windows = visible.Where(IsVJoy).Select(device => (Device: device, Instance: RawIdentity(device)))
-            .Where(item => item.Instance != Guid.Empty).ToLookup(item => item.Instance, item => item.Device);
-        var configured = RewiredVJoyDevices.Read().ToLookup(device => device.Id);
+        var connected = ConnectedVJoyDevices(visible);
         var changes = new List<ProfileControllerInput>();
         foreach (var edit in edits)
         {
             var output = RequireRoutedOutput(game, edit);
             if (ProfileSignal(output) is not { } signal || edit.Action.IsAxis != (signal.Kind == "axis"))
                 throw new InvalidOperationException($"Choose a compatible vJoy input for {edit.Action.Name}.");
-            if (configured[output.DeviceId].Take(2).ToArray() is not [var virtualDevice] ||
-                windows[virtualDevice.Instance].Take(2).ToArray() is not [var device])
+            if (!connected.TryGetValue(output.DeviceId, out var pair))
                 throw new InvalidOperationException($"Windows could not identify vJoy {output.DeviceId}. Enable it in vJoy Settings before writing the game bindings.");
+            var (virtualDevice, device) = pair;
             if (edit.RemoveInput is null && !(signal.Kind == "axis" ? virtualDevice.Axes.Contains(signal.Index) : signal.Index <= virtualDevice.Buttons))
                 throw new InvalidOperationException($"{output} is missing from the enabled vJoy layout.");
             changes.Add(new(device, signal, edit));
         }
         return changes;
+    }
+
+    private Dictionary<int, (RewiredVJoyDevice Layout, JoystickDevice Controller)> ConnectedVJoyDevices(
+        IReadOnlyList<JoystickDevice> visible)
+    {
+        var reader = _input ??= new DirectInputReader();
+        var windows = visible.Where(IsVJoy).Select(device => (Device: device, Instance: RawIdentity(device)))
+            .Where(item => item.Instance != Guid.Empty).ToLookup(item => item.Instance, item => item.Device);
+        var configured = RewiredVJoyDevices.Read().ToLookup(device => device.Id);
+        var devices = new Dictionary<int, (RewiredVJoyDevice, JoystickDevice)>();
+        foreach (var group in configured)
+            if (group.Take(2).ToArray() is [var layout] && windows[layout.Instance].Take(2).ToArray() is [var device])
+                devices.Add(layout.Id, (layout, device));
+        return devices;
 
         Guid RawIdentity(JoystickDevice device)
         {
@@ -78,12 +89,15 @@ public partial class MainWindow
         {
             if (IsNativeGameRunning(game.Kind, settings.GameExecutable))
                 throw new InvalidOperationException($"Close {game.Name} before writing its active bindings.");
+            var plan = _plan;
             var export = PrepareRoutedGameExport(game, edits);
             await CommitNativeGameExport(scope, export, edits, settings);
             if (!_closed && SelectedGame == game)
                 await LoadGame();
-            ShowNativeMessage(export.Writes.Count == 0 ? "The game bindings already match the plan."
-                : export.SuccessStatus ?? "Updated the game's vJoy bindings.");
+            ShowNativeMessage(export.SelectionWarning ?? (export.Writes.Count == 0 ? "The game bindings already match the plan."
+                : export.SuccessStatus ?? "Updated the game's vJoy bindings."));
+            if (ReferenceEquals(plan, _plan) && SelectedGame == game)
+                OfferMsfsPresetGuide(export.PresetActivation);
         }
         catch (Exception error) { ShowNativeMessage(error.Message); }
         finally
@@ -156,9 +170,7 @@ public partial class MainWindow
 
             case GameKind.CliffsOfDover:
                 string cliffsPath = CliffsProfilePath(game);
-                string template = File.Exists(cliffsPath) || _plan.SourceProfiles.ContainsKey(game.Id)
-                    ? cliffsPath : Path.Combine(folder, "confUser.ini");
-                var cliffs = CliffsBindingProfile.Load(template);
+                var cliffs = CliffsBindingProfile.OpenForWrite(folder, cliffsPath);
                 foreach (var group in inputs.GroupBy(input => input.Device))
                 {
                     string slot = cliffs.FindDevice(group.Key) ?? throw new InvalidOperationException($"Cliffs of Dover's device ID for {group.Key.Name} is unavailable.");
@@ -179,8 +191,7 @@ public partial class MainWindow
                 return PrepareEliteDeviceProfile(game, inputs.Select(input => (input.Action, input.Device.Product, input.Signal, input.Remove)).ToArray());
 
             case GameKind.Squadrons:
-                var squadrons = Games.SquadronsProfile.Load(SquadronsProfile(game) ??
-                    throw new InvalidOperationException("Save controls in Squadrons to create its settings file."));
+                var squadrons = OpenSquadronsProfile(game, inputs.Where(input => !input.Remove).Select(input => input.Action));
                 var squadSlots = new HashSet<int>();
                 if (inputs.Select(input => input.Device.Id).Distinct().Skip(1).Any())
                     throw new InvalidOperationException("Squadrons identifies these vJoy devices by their shared product name. Use one vJoy for its game assignments.");
@@ -195,7 +206,7 @@ public partial class MainWindow
                 return DeviceProfileExport(squadrons.ToWrite() is { } squadWrite ? [squadWrite] : [], Games.SquadronsProfile.EnsureGameClosed);
 
             case GameKind.Msfs2020 or GameKind.Msfs2024:
-                return PrepareMsfsDeviceProfile(game, inputs, folder);
+                return PrepareMsfsDeviceProfile(game, inputs, folder, visible);
 
             default:
                 throw new InvalidOperationException($"No device profile writer is configured for {game.Name}.");
@@ -207,11 +218,13 @@ public partial class MainWindow
         if (Il2NativeRestriction(game) is { } restriction)
             throw new InvalidOperationException(restriction);
         var plane = _il2Aircraft;
-        string path = (plane.IsGlobal ? FlightProfilePath(game) : plane.ProfilePath) ??
+        string? assigned = plane.IsGlobal ? null : Il2AircraftCatalog.AssignedProfilePath(folder, plane.Id);
+        if (plane.ProfilePath is not null && !string.Equals(assigned, plane.ProfilePath, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The aircraft's assigned IL-2 profile changed. Reload the aircraft.");
+        string path = (plane.IsGlobal ? FlightProfilePath(game) : assigned ?? Il2Game.FindProfile(folder)) ??
             throw new InvalidOperationException("Choose an IL-2 action profile first.");
         var slots = Il2JoystickSlots.Load(folder);
-        var reserved = Il2Game.LoadBindings(path).Select(binding => Il2JoystickSlots.Decode(binding.Input)?.Slot)
-            .OfType<int>().ToHashSet();
+        var reserved = Il2Game.ReservedSlots(path);
         var changes = inputs.Select(input =>
         {
             int slot = input.Remove ? slots.FindSlot(input.Device.Id, input.Device.Name) ?? throw new InvalidOperationException(
@@ -227,7 +240,7 @@ public partial class MainWindow
             RequireIl2GlobalDestination(folder, path);
             // Modern Great Battles builds regenerate current.map from global.actions when they start.
             // It can contain different device numbers from a previous session.
-            if (Path.GetFileName(path).Equals("global.actions", StringComparison.OrdinalIgnoreCase))
+            if (!Il2Game.NeedsCompanion(path))
             {
                 var global = new Il2AircraftProfile(path);
                 bool globalChanged = false;
@@ -245,75 +258,24 @@ public partial class MainWindow
         bool changed = false;
         foreach (var change in changes)
             changed |= aircraft.Apply(change.Input.Action, change.Token, change.Input.Remove);
+        if (assigned is null && changed)
+        {
+            var (destination, assignment) = Il2AircraftCatalog.PrepareAssignment(folder, plane.Id);
+            var inherited = aircraft.ToWrite();
+            return DeviceProfileExport([.. deviceWrite, new NativeBindingWrite(destination, null, inherited.Content), assignment], () =>
+            {
+                Il2Profile.EnsureClosed(path);
+                if (!File.ReadAllBytes(path).AsSpan().SequenceEqual(inherited.Original))
+                    throw new IOException("Global IL-2 bindings changed. Reload the aircraft before applying.");
+            });
+        }
         IReadOnlyList<NativeBindingWrite> writes = changed ? [.. deviceWrite, aircraft.ToWrite()] : deviceWrite;
         return DeviceProfileExport(writes, () =>
         {
             Il2Profile.EnsureClosed(path);
-            if (!string.Equals(Il2AircraftCatalog.AssignedProfilePath(folder, plane.Id), path, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(Il2AircraftCatalog.AssignedProfilePath(folder, plane.Id), assigned, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("The aircraft's assigned IL-2 profile changed. Reload the aircraft and try again.");
         });
-    }
-
-    private RoutedGameExport PrepareMsfsDeviceProfile(GameTarget game, IReadOnlyList<ProfileControllerInput> inputs, string folder)
-    {
-        bool is2024 = game.Kind == GameKind.Msfs2024;
-        if (inputs.Select(input => input.Device).Distinct().GroupBy(device => (device.Product, device.Name.ToUpperInvariant()))
-            .Any(group => group.Skip(1).Any()))
-            throw new InvalidOperationException("Flight Simulator identifies these vJoy devices as the same model. Use one vJoy for its game assignments.");
-        var writes = new List<NativeBindingWrite>();
-        bool? cloud = null;
-        string? community = is2024 ? new MsfsCatalogSources(folder, is2024).Community2024Folder() : null;
-        string? packageStatus = null;
-        var selected = _plan.SourceProfiles.GetValueOrDefault(MsfsBindingProfileKey(game));
-        var profiles = new[] { selected }.OfType<string>().Concat(MsfsGame.FindProfiles(folder, is2024)).Distinct(StringComparer.OrdinalIgnoreCase).Select(path =>
-        {
-            try { return MsfsBindingProfile.Load(path); }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException) { return null; }
-        }).OfType<MsfsBindingProfile>().ToArray();
-        foreach (var group in inputs.GroupBy(input => input.Device))
-        {
-            var matches = profiles.Where(profile => profile.Matches(group.Key)).ToArray();
-            var chosen = matches.FirstOrDefault(candidate => string.Equals(candidate.Path, selected, StringComparison.OrdinalIgnoreCase));
-            if (is2024 && IsVJoy(group.Key) && chosen is null &&
-                (matches.Length == 0 || community is not null && Msfs2024DevicePackage.Exists(community)))
-            {
-                if (community is null)
-                    throw new InvalidOperationException("Start Flight Simulator 2024 once so VCP can find its Community packages folder.");
-                var packageWrites = Msfs2024DevicePackage.Prepare(community, group.Key,
-                    group.Where(input => !input.Remove).Select(input => (input.Action, input.Signal)).ToArray());
-                if (packageWrites.Count > 0)
-                {
-                    if (cloud == true)
-                        throw new InvalidOperationException("Write Flight Simulator packages and Xbox cloud profiles separately.");
-                    cloud = false;
-                    writes.AddRange(packageWrites);
-                    packageStatus = "Updated the VCP vJoy presets. Start Flight Simulator 2024 to use them.";
-                }
-                continue;
-            }
-            var profile = chosen ??
-                (matches is [var only] ? only : null) ?? throw new InvalidOperationException(matches.Length == 0
-                    ? $"Save a controls preset for {group.Key.Name} in Flight Simulator so VCP can identify the game's device profile."
-                    : $"Choose which saved Flight Simulator device preset to update for {group.Key.Name}.");
-            if (writes.Any(write => string.Equals(write.Path, profile.Path, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("Flight Simulator identifies these vJoy devices as the same model. Use one vJoy for its game assignments.");
-            bool changed = false;
-            foreach (var input in group)
-                changed |= profile.Apply(input.Action, input.Signal, input.Remove);
-            if (!changed)
-                continue;
-            if (cloud.HasValue && cloud.Value != profile.IsCloudSave)
-                throw new InvalidOperationException("Write local profiles and Xbox cloud profiles separately.");
-            cloud = profile.IsCloudSave;
-            writes.Add(profile.IsCloudSave ? profile.ToCloudWrite() : profile.ToWrite());
-        }
-        if (cloud == true && MsfsCloudBindingWrites.TryGetUnavailableReason(is2024) is { } issue)
-            throw new InvalidOperationException(issue);
-        return DeviceProfileExport(writes, MsfsBindingProfile.EnsureGameClosed) with
-        {
-            MsfsCloudVersion = cloud == true ? is2024 : null,
-            SuccessStatus = packageStatus
-        };
     }
 
     private void StageLegacyProfileBindings(GameTarget game)
@@ -340,8 +302,12 @@ public partial class MainWindow
     private IReadOnlyList<JoystickDevice> GameVisibleControllers(GameTarget game, IReadOnlyList<JoystickDevice> controllers)
     {
         var state = DriverHidHide.Read();
-        if (!state.Active || state.Inverse || state.Applications.Any(app =>
-            string.Equals(Path.GetFileName(app), Path.GetFileName(NativeGameExecutable(game, NativeSettings(game))), StringComparison.OrdinalIgnoreCase)))
+        if (!state.Active)
+            return controllers;
+        var settings = NativeSettings(game);
+        var clients = GameExecutables.Resolve(game, GameFolder(game), settings.GameExecutable, settings.CustomActionOrigin?.Executable);
+        if ((clients.Length == 0 && state.Inverse) || clients.Any(client =>
+            state.Applications.Contains(DriverHidHide.ImagePath(client), StringComparer.OrdinalIgnoreCase) != state.Inverse))
             return controllers;
         var hidden = DriverHidHide.ReadDevices().Where(device => state.HiddenDevices.Contains(device.InstanceId, StringComparer.OrdinalIgnoreCase))
             .Select(device => device.DirectInputId).ToHashSet();

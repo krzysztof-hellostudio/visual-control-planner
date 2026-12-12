@@ -44,7 +44,7 @@ internal static class ControllerPlanInputs
 
     public static (int Verified, int Updated) Apply(BindingPlan plan, string slot, string primaryLayer,
         IReadOnlyDictionary<ControlAddress, InputSignal> previous, Dictionary<ControlAddress, InputSignal> discovered,
-        out IReadOnlyDictionary<string, string> changedSources)
+        out IReadOnlyDictionary<string, string> changedSources, IReadOnlyDictionary<string, bool>? hardwareShifts = null)
     {
         var sources = plan.NativeRuntime?.Values.SelectMany(settings =>
                 settings.Profile.Routes.SelectMany(RuntimeStack.Sources).Concat(settings.Profile.Shifts.Select(shift => shift.Source)))
@@ -105,8 +105,20 @@ internal static class ControllerPlanInputs
             plan.Remember(address, signal);
             updated++;
         }
+        int modifiers = 0;
+        if (hardwareShifts is not null)
+            foreach (var (control, enabled) in hardwareShifts)
+            {
+                var address = new ControlAddress(slot, control, primaryLayer);
+                bool wasShift = plan.IsHardwareShift(address);
+                plan.SetHardwareShift(address, enabled, detected: true);
+                if (wasShift != plan.IsHardwareShift(address))
+                    updated++;
+                if (enabled && !discovered.ContainsKey(address))
+                    modifiers++;
+            }
         changedSources = replacements;
-        return (discovered.Count, updated);
+        return (discovered.Count + modifiers, updated);
 
         RuntimeSource RebindSource(RuntimeSource source) =>
             source.DeviceSlot == slot && replacements.TryGetValue(source.Input, out string? input)

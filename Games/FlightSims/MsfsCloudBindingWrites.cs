@@ -1,330 +1,449 @@
-using System.ComponentModel;
-using System.Diagnostics;
+using System.Buffers.Binary;
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
-using System.Xml;
-using System.Xml.Linq;
+using System.Text;
 
 namespace VisualControlsBinder.Games;
 
-internal static class MsfsCloudBindingWrites
+// Flight Simulator stores one controller profile per WGS container. Publish all
+// new generations by replacing the index last, without touching other saves.
+internal sealed class MsfsCloudBindingWrites
 {
-    private const string HelperName = "xgamesaveutil.exe";
-    // XGameSave's 256 MB quota is encoded as base64 in the helper's export.
-    private const int MaxSaveXmlLength = 384 * 1024 * 1024;
+    private const int MaxBytes = 16 * 1024 * 1024;
+    private const int ManifestLength = 168;
     private static readonly StringComparer IgnoreCase = StringComparer.OrdinalIgnoreCase;
+    private readonly string root;
+    private readonly byte[] originalIndex;
+    private readonly int timestampOffset;
+    private readonly long timestamp;
+    private readonly uint flags;
+    private readonly long quota;
+    private readonly long totalSize;
+    private readonly string package;
+    private readonly List<Entry> entries = [];
+    private readonly List<Entry> playerProfiles = [];
+    private readonly List<(string Name, int Start)> containers = [];
 
-    public static string? TryGetUnavailableReason(bool is2024)
+    // A new container has no original blob. Guard the account index instead, so a
+    // second apply or a sync between planning and saving cannot create a duplicate.
+    private sealed record NewPreset(string Path, byte[] Content, byte[] IndexSnapshot)
+        : NativeBindingWrite(Path, null, Content);
+
+    internal static NativeBindingWrite PrepareNew(string path, byte[] content)
     {
-        try
-        {
-            _ = FindContext(is2024);
-            _ = FindHelper();
-            return null;
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
-        {
-            return error.Message;
-        }
+        string account = Directory.GetParent(path)!.Parent!.FullName;
+        return new NewPreset(path, content, ReadFile(Path.Combine(account, "containers.index"), MaxBytes));
     }
 
-    public static string? Commit(IReadOnlyList<NativeBindingWrite> changes, bool is2024)
+    internal static string NewName() =>
+        "inputprofile_" + Random.Shared.Next(1, int.MaxValue).ToString("D10", System.Globalization.CultureInfo.InvariantCulture);
+
+    private sealed record Entry(string Name, string Directory, int Offset, byte Generation, int State,
+        bool Tagged, long Size, long Time)
     {
-        if (changes.Count == 0)
-            return null;
-        var context = FindContext(is2024);
-        var helper = FindHelper();
-        var pending = changes.Where(change => change.Original is null || !change.Content.AsSpan().SequenceEqual(change.Original)).ToArray();
-        if (pending.Length == 0)
-            return null;
-
-        MsfsBindingProfile.EnsureGameClosed();
-        CheckOriginalFiles(context, pending);
-        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VisualControlsBinder", "Backups", is2024 ? "MSFS2024" : "MSFS2020", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(folder);
-        string backup = Path.Combine(folder, "before-export.xml");
-        RunHelper(helper, Arguments("export", backup, is2024, context.Scid), folder);
-        XDocument import = BuildImport(ReadSave(backup), pending, context.Scid);
-        string target = Path.Combine(folder, "binding-containers-only.xml");
-        using (var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            import.Save(output, SaveOptions.DisableFormatting);
-
-        MsfsBindingProfile.EnsureGameClosed();
-        CheckOriginalFiles(context, pending);
-        try
-        {
-            RunHelper(helper, Arguments("import", target, is2024, context.Scid), folder);
-            string verified = Path.Combine(folder, "after-export.xml");
-            MsfsBindingProfile.EnsureGameClosed();
-            RunHelper(helper, Arguments("export", verified, is2024, context.Scid), folder);
-            VerifyImport(import, ReadSave(verified), context.Scid);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException)
-        {
-            throw new IOException($"The Xbox Game Save update could not be verified. Recovery files are in {folder}. {error.Message}", error);
-        }
-        return folder;
+        public string Manifest => Path.Combine(Directory, $"container.{Generation}");
     }
 
-    internal static XDocument BuildImport(XDocument exported, IReadOnlyList<NativeBindingWrite> changes, Guid scid)
+    private string Index => Path.Combine(root, "containers.index");
+
+    private MsfsCloudBindingWrites(string directory)
     {
-        if (changes.Count == 0 || changes.Any(change => change.Original is null))
-            throw new InvalidOperationException("Choose existing Xbox controller presets before exporting.");
-        var import = new XDocument(exported);
-        var containers = GetContainers(import, scid);
-        var entries = containers.Values.SelectMany(container => GetBlobs(container).Values.Select(blob => (Container: container, Blob: blob)))
-            .Select(item => (item.Container, item.Blob, Data: ReadBlob(item.Blob))).ToArray();
-        var edited = new HashSet<XElement>();
-        var kept = new HashSet<XElement>();
-        foreach (var change in changes)
+        root = directory;
+        RejectLink(root);
+        originalIndex = ReadFile(Index, MaxBytes);
+        using var reader = new BinaryReader(new MemoryStream(originalIndex));
+        if (reader.ReadInt32() != 14)
+            throw Unsupported();
+        int count = reader.ReadInt32();
+        if (count is < 0 or > 65536 || reader.ReadInt32() != 0)
+            throw Unsupported();
+        package = Text().Split('!')[0];
+        timestampOffset = (int)reader.BaseStream.Position;
+        timestamp = reader.ReadInt64();
+        flags = reader.ReadUInt32();
+        Text();
+        quota = reader.ReadInt64();
+        var seen = new HashSet<Guid>();
+        for (int i = 0; i < count; i++)
         {
-            var matches = entries.Where(item => item.Data.AsSpan().SequenceEqual(change.Original)).Take(2).ToArray();
-            if (matches.Length != 1 || !edited.Add(matches[0].Blob))
-                throw new InvalidDataException("A selected control profile does not match exactly one Xbox save blob. Reload the profile and try again.");
-            var (container, blob, _) = matches[0];
-            kept.Add(container);
-            blob.ReplaceNodes(new XCData(Convert.ToBase64String(change.Content)));
+            int start = (int)reader.BaseStream.Position;
+            string name = Text();
+            containers.Add((name, start));
+            Text();
+            bool tagged = Text().Length > 0;
+            int offset = (int)reader.BaseStream.Position;
+            byte number = reader.ReadByte();
+            int state = reader.ReadInt32();
+            Guid folder = new(Read(16));
+            long time = reader.ReadInt64();
+            reader.ReadInt64();
+            long size = reader.ReadInt64();
+            if (size < 0 || size > quota - totalSize)
+                throw Unsupported();
+            totalSize += size;
+            if (state == 3 || number == 0)
+                continue;
+            if (folder == Guid.Empty || !seen.Add(folder))
+                throw Unsupported();
+            if (name.StartsWith("inputprofile_", StringComparison.OrdinalIgnoreCase) && name.Length > "inputprofile_".Length)
+                entries.Add(new(name, Path.Combine(root, folder.ToString("N")), offset, number, state, tagged, size, time));
+            else if (name.StartsWith("profile_", StringComparison.OrdinalIgnoreCase))
+                playerProfiles.Add(new(name, Path.Combine(root, folder.ToString("N")), offset, number, state, tagged, size, time));
         }
-        foreach (var container in containers.Values.Where(container => !kept.Contains(container)))
-            container.Remove();
-        return import;
-    }
+        if (reader.BaseStream.Position != reader.BaseStream.Length)
+            throw Unsupported();
 
-    internal static string[] Arguments(string verb, string file, bool is2024, Guid scid) =>
-        verb is "export" or "import" && scid != Guid.Empty
-            ? [verb, file, $"/pfn:{Package(is2024)}", $"/scid:{scid:D}"]
-            : throw new ArgumentException("Invalid Xbox Game Save command.");
-
-    private static void VerifyImport(XDocument import, XDocument verified, Guid scid)
-    {
-        var actual = GetContainers(verified, scid);
-        foreach (var (name, expectedContainer) in GetContainers(import, scid))
+        byte[] Read(int count)
         {
-            if (!actual.TryGetValue(name, out var actualContainer))
-                throw new InvalidDataException("The updated Xbox save container was missing after import.");
-            var expectedBlobs = GetBlobs(expectedContainer);
-            var actualBlobs = GetBlobs(actualContainer);
-            if (expectedBlobs.Count != actualBlobs.Count || expectedBlobs.Any(expected =>
-                !actualBlobs.TryGetValue(expected.Key, out var blob) || !ReadBlob(expected.Value).AsSpan().SequenceEqual(ReadBlob(blob))))
-                throw new InvalidDataException("The Xbox save container did not round-trip with its complete contents.");
+            byte[] bytes = reader.ReadBytes(count);
+            return bytes.Length == count ? bytes : throw Unsupported();
+        }
+
+        string Text()
+        {
+            int length = reader.ReadInt32();
+            return length is >= 0 and <= 32768 ? Encoding.Unicode.GetString(Read(length * 2)) : throw Unsupported();
         }
     }
 
-    private static Dictionary<string, XElement> GetContainers(XDocument document, Guid scid)
+    private static InvalidDataException Unsupported() =>
+        new("Flight Simulator's local save format is unrecognized or incomplete. No profiles were updated.");
+
+    private static void RejectLink(string path)
     {
-        var root = document.Root;
-        if (root?.Name != "XbConnectedStorageSpace")
-            throw new InvalidDataException("The Xbox Game Save helper produced an unexpected export format.");
-        if ((string?)root.Element("ContextDescription")?.Element("Title")?.Attribute("scid") is { } exported &&
-            (!Guid.TryParse(exported, out var id) || id != scid))
-            throw new InvalidDataException("The Xbox Game Save export belongs to another title.");
-        var containers = root.Element("Data")?.Element("Containers")
-            ?? throw new InvalidDataException("The Xbox Game Save export did not contain a container index.");
-        return NamedElements(containers, "Container");
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("The Flight Simulator save contains a link to another location.");
     }
 
-    private static Dictionary<string, XElement> GetBlobs(XElement container)
+    private static byte[] ReadFile(string path, int limit)
     {
-        var blobs = container.Element("Blobs") ?? throw new InvalidDataException("An Xbox save container did not list its blobs.");
-        return NamedElements(blobs, "Blob");
+        RejectLink(path);
+        using var stream = File.OpenRead(path);
+        if (stream.Length > limit)
+            throw Unsupported();
+        var bytes = new byte[(int)stream.Length];
+        stream.ReadExactly(bytes);
+        return bytes;
     }
 
-    private static Dictionary<string, XElement> NamedElements(XElement parent, string elementName)
+    private static (string Path, byte[] Manifest) Active(Entry entry)
     {
-        var result = new Dictionary<string, XElement>(IgnoreCase);
-        foreach (var entry in parent.Elements(elementName))
+        RejectLink(entry.Directory);
+        byte[] data = ReadFile(entry.Manifest, ManifestLength);
+        if (data.Length != ManifestLength || BitConverter.ToInt32(data) != 4 || BitConverter.ToInt32(data, 4) != 1)
+            throw Unsupported();
+        Guid local = new(data.AsSpan(152, 16));
+        if (local == Guid.Empty)
+            throw Unsupported();
+        string path = Path.Combine(entry.Directory, local.ToString("N"));
+        RejectLink(path);
+        return (path, data);
+    }
+
+    internal static IEnumerable<string> Accounts(string wgs)
+    {
+        if (!Directory.Exists(wgs))
+            yield break;
+        RejectLink(wgs);
+        var options = new EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true };
+        foreach (string directory in Directory.EnumerateDirectories(wgs, "*", options).Where(IsContext))
         {
-            string? name = (string?)entry.Attribute("name");
-            if (string.IsNullOrWhiteSpace(name) || !result.TryAdd(name, entry))
-                throw new InvalidDataException("The Xbox Game Save export contains an ambiguous object name.");
-        }
-        return result;
-    }
-
-    private static byte[] ReadBlob(XElement blob)
-    {
-        if (blob.HasElements)
-            throw new InvalidDataException("An Xbox save blob was not encoded as base64.");
-        try { return Convert.FromBase64String(blob.Value); }
-        catch (FormatException error) { throw new InvalidDataException("An Xbox save blob contains invalid base64.", error); }
-    }
-
-    private static XDocument ReadSave(string path)
-    {
-        try
-        {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            using var reader = XmlReader.Create(stream, new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxSaveXmlLength
-            });
-            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
-        }
-        catch (XmlException error) { throw new InvalidDataException("Could not read the Xbox Game Save export.", error); }
-    }
-
-    private static string Package(bool is2024) =>
-        is2024 ? "Microsoft.Limitless_8wekyb3d8bbwe" : "Microsoft.FlightSimulator_8wekyb3d8bbwe";
-
-    private static SaveContext FindContext(bool is2024)
-    {
-        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Packages", Package(is2024), "SystemAppData", "wgs");
-        if (!Directory.Exists(root))
-            throw new InvalidOperationException("No local Microsoft Flight Simulator Xbox saves are available.");
-        var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        var matches = Directory.EnumerateDirectories(root, "*", options)
-            .Select(ReadContext).OfType<SaveContext>().Take(2).ToArray();
-        return matches.Length == 1 ? matches[0]
-            : throw new InvalidOperationException("VCP needs exactly one local Xbox save context for this edition of Microsoft Flight Simulator.");
-    }
-
-    private static SaveContext? ReadContext(string path)
-    {
-        string[] name = Path.GetFileName(path).Split('_');
-        return name is [var account, var service] && IsHex(account, 16) && IsHex(service, 32) &&
-            Guid.TryParseExact(service, "N", out var scid) && scid != Guid.Empty &&
-            File.Exists(Path.Combine(path, "containers.index")) ? new SaveContext(path, scid) : null;
-    }
-
-    private static void CheckOriginalFiles(SaveContext context, IReadOnlyList<NativeBindingWrite> changes)
-    {
-        var checkedPaths = new HashSet<string>(IgnoreCase);
-        foreach (var change in changes)
-        {
-            string path = Path.GetFullPath(change.Path);
-            string[] relative = Path.GetRelativePath(context.Root, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            if (relative is not [var container, var blob] || !IsHex(container, 32) || !IsHex(blob, 32) ||
-                change.Original is null || !checkedPaths.Add(path) ||
-                (File.GetAttributes(Path.GetDirectoryName(path)!) & FileAttributes.ReparsePoint) != 0 ||
-                (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidOperationException("A selected file is not an existing controller blob in this Microsoft Flight Simulator Xbox save context.");
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (stream.Length != change.Original.Length)
-                throw StaleProfile();
-            byte[] bytes = new byte[change.Original.Length];
-            stream.ReadExactly(bytes);
-            if (!bytes.AsSpan().SequenceEqual(change.Original))
-                throw StaleProfile();
-        }
-    }
-
-    private static IOException StaleProfile() => new("An Xbox controller profile changed on disk. Reload it before exporting.");
-
-    private static bool IsHex(string value, int length) => value.Length == length && value.All(char.IsAsciiHexDigit);
-
-    private static string FindHelper()
-    {
-        foreach (string folder in HelperFolders().Distinct(IgnoreCase))
-        {
-            string candidate = Path.Combine(folder, HelperName);
-            if (File.Exists(candidate) && IsMicrosoftSigned(candidate))
-                return candidate;
-        }
-        throw new InvalidOperationException("Microsoft's signed xgamesaveutil.exe from the Windows PC Game Development Kit is required to update Xbox saves.");
-    }
-
-    private static IEnumerable<string> HelperFolders()
-    {
-        foreach (string name in new[] { "GameDK", "GameDKCoreLatest" })
-            if (AbsoluteFolder(Environment.GetEnvironmentVariable(name)) is { } sdk)
-                yield return Path.Combine(sdk, "bin");
-        foreach (var location in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
-            if (AbsoluteFolder(Environment.GetFolderPath(location)) is { } programs)
-                yield return Path.Combine(programs, "Microsoft GDK", "bin");
-        foreach (string entry in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
-            if (AbsoluteFolder(Environment.ExpandEnvironmentVariables(entry.Trim().Trim('"'))) is { } directory)
+            if (File.Exists(Path.Combine(directory, "containers.index")))
                 yield return directory;
-    }
-
-    private static string? AbsoluteFolder(string? folder)
-    {
-        try
-        {
-            return folder is not null && Path.IsPathFullyQualified(folder)
-                ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) : null;
         }
-        catch (ArgumentException) { return null; }
     }
 
-    private static void RunHelper(string executable, IReadOnlyList<string> arguments, string workingDirectory)
+    internal static IEnumerable<string> Profiles(string wgs, string? account = null, bool requireReadable = false)
     {
-        var start = new ProcessStartInfo(executable)
+        foreach (var directory in Accounts(wgs))
         {
-            UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = workingDirectory,
-            RedirectStandardOutput = true, RedirectStandardError = true
-        };
-        foreach (string argument in arguments)
-            start.ArgumentList.Add(argument);
-        try
-        {
-            using var file = new FileStream(executable, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (!IsMicrosoftSigned(executable))
-                throw new InvalidOperationException("The Xbox Game Save helper could not be verified.");
-            using var process = Process.Start(start) ?? throw new IOException("Could not start Microsoft's Xbox Game Save helper.");
-            var stdout = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);
-            var stderr = process.StandardError.BaseStream.CopyToAsync(Stream.Null);
-            process.WaitForExit();
-            Task.WhenAll(stdout, stderr).GetAwaiter().GetResult();
-            if (process.ExitCode != 0)
-                throw new IOException($"Microsoft's Xbox Game Save helper reported an error (0x{process.ExitCode:X8}).");
-        }
-        catch (Win32Exception error) { throw new IOException("Could not start Microsoft's Xbox Game Save helper.", error); }
-    }
-
-    private static bool IsMicrosoftSigned(string executable)
-    {
-        IntPtr filename = Marshal.StringToHGlobalUni(executable);
-        IntPtr fileInfo = Marshal.AllocHGlobal(Marshal.SizeOf<TrustFile>());
-        try
-        {
-            var file = new TrustFile { Size = (uint)Marshal.SizeOf<TrustFile>(), Path = filename };
-            Marshal.StructureToPtr(file, fileInfo, false);
-            var data = new TrustData
+            if (account is not null && !IgnoreCase.Equals(account, directory))
+                continue;
+            var store = new MsfsCloudBindingWrites(directory);
+            foreach (var entry in store.entries)
             {
-                Size = (uint)Marshal.SizeOf<TrustData>(), UiChoice = 2, UnionChoice = 1,
-                File = fileInfo, ProviderFlags = 0x1010
-            };
-            var policy = new Guid("00aac56b-cd44-11d0-8cc2-00c04fc295ee");
-            if (WinVerifyTrust(new IntPtr(-1), ref policy, ref data) != 0)
-                return false;
-            using var signer = X509Certificate.CreateFromSignedFile(executable);
-            using var certificate = new X509Certificate2(signer);
-            return IgnoreCase.Equals(certificate.GetNameInfo(X509NameType.SimpleName, false), "Microsoft Corporation");
+                string path;
+                try { path = Active(entry).Path; }
+                catch (Exception e) when (!requireReadable && e is IOException or InvalidDataException or UnauthorizedAccessException) { continue; }
+                yield return path;
+            }
         }
-        catch (CryptographicException) { return false; }
+    }
+
+    // Controller presets and the player's aircraft selections are separate saves.
+    // The player save is read-only and deliberately excluded from Save's allowlist.
+    internal static IReadOnlyList<MsfsPresetSelection> Selections(string account)
+    {
+        try
+        {
+            var store = new MsfsCloudBindingWrites(account);
+            if (store.playerProfiles is not [var player])
+                return [];
+            var data = ReadFile(Active(player).Path, MaxBytes);
+            if (data.Length != player.Size)
+                return [];
+            var folders = store.entries.GroupBy(e => e.Name, IgnoreCase).Where(g => g.Count() == 1)
+                .ToDictionary(g => g.Key, g => g.Single().Directory, IgnoreCase);
+            return MsfsPresetSelection.Read(data, folders);
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    // A plan may still name the previous generation after a write or a game sync.
+    internal static string? ResolveSelection(string? selected)
+    {
+        if (selected is null || !MsfsBindingProfile.IsCloudPath(selected))
+            return selected;
+        var folder = Directory.GetParent(Path.GetFullPath(selected));
+        if (folder?.Parent is not { } context || !IsContext(context.FullName) ||
+            !Guid.TryParseExact(folder.Name, "N", out _) || !File.Exists(Path.Combine(context.FullName, "containers.index")))
+            return null;
+        var store = new MsfsCloudBindingWrites(context.FullName);
+        var entry = store.entries.SingleOrDefault(item => IgnoreCase.Equals(item.Directory, folder.FullName));
+        return entry is null ? null : Active(entry).Path;
+    }
+
+    private static bool IsContext(string path)
+    {
+        var parts = Path.GetFileName(path).Split('_');
+        return parts is [var account, var service] && account.Length == 16 && account.All(char.IsAsciiHexDigit) &&
+            Guid.TryParseExact(service, "N", out var id) && id != Guid.Empty;
+    }
+
+    public static string? Commit(IReadOnlyList<NativeBindingWrite> changes, bool is2024,
+        MsfsPresetActivation? selection = null) =>
+        CommitLocal(changes, is2024, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            MsfsBindingProfile.EnsureGameClosed, selection);
+
+    internal static string? CommitLocal(IReadOnlyList<NativeBindingWrite> changes, bool is2024, string localData, Action checkTarget,
+        MsfsPresetActivation? selection = null)
+    {
+        if (changes.Count == 0 && selection is null)
+            return null;
+        checkTarget();
+        string package = is2024 ? "Microsoft.Limitless_8wekyb3d8bbwe" : "Microsoft.FlightSimulator_8wekyb3d8bbwe";
+        string installation = Path.Combine(localData, "Packages", package);
+        string data = Path.Combine(installation, "SystemAppData");
+        string wgs = Path.Combine(data, "wgs");
+        RejectLink(installation);
+        RejectLink(data);
+        RejectLink(wgs);
+        string? context = changes.Count == 0 ? selection!.Account :
+            Directory.GetParent(Path.GetFullPath(changes[0].Path))?.Parent?.FullName;
+        if (context is null || !IgnoreCase.Equals(Path.GetDirectoryName(context), wgs) || !IsContext(context))
+            throw Unsupported();
+        if (selection is not null && (!is2024 || !IgnoreCase.Equals(context, selection.Account)))
+            throw Unsupported();
+        var store = new MsfsCloudBindingWrites(context);
+        if (!IgnoreCase.Equals(store.package, package))
+            throw Unsupported();
+        string backup = Path.Combine(localData, "VisualControlsBinder", "Backups", is2024 ? "MSFS2024" : "MSFS2020",
+            Guid.NewGuid().ToString("N"));
+        return store.Save(changes, backup, checkTarget, selection);
+    }
+
+    private string? Save(IReadOnlyList<NativeBindingWrite> changes, string backup, Action checkTarget,
+        MsfsPresetActivation? selection)
+    {
+        if (flags is not (2 or 3))
+            throw new IOException("Finish Flight Simulator save sync and resolve any conflicts before applying bindings.");
+        var updated = originalIndex.ToArray();
+        var writes = new List<NativeBindingWrite>();
+        var originals = new Dictionary<string, byte[]>(IgnoreCase);
+        var targets = new HashSet<string>(IgnoreCase);
+        var names = containers.Select(item => item.Name).ToHashSet(IgnoreCase);
+        var additions = new List<(string Name, Guid Directory, int Length)>();
+        long now = Math.Max(DateTime.UtcNow.ToFileTimeUtc(), checked(timestamp + 1));
+        long total = totalSize;
+        foreach (var change in changes)
+        {
+            var path = Path.GetFullPath(change.Path);
+            if (change is NewPreset created)
+            {
+                if (!originalIndex.AsSpan().SequenceEqual(created.IndexSnapshot))
+                    throw Stale();
+                string dir = Path.GetDirectoryName(path)!;
+                if (!IgnoreCase.Equals(Path.GetDirectoryName(dir), root) || !targets.Add(dir) ||
+                    !Guid.TryParseExact(Path.GetFileName(dir), "N", out var id) || id == Guid.Empty ||
+                    !Guid.TryParseExact(Path.GetFileName(path), "N", out var blob) || blob == Guid.Empty ||
+                    created.Content.Length is 0 or > MaxBytes || Directory.Exists(dir) || File.Exists(dir))
+                    throw Unsupported();
+                string name;
+                do { name = NewName(); } while (!names.Add(name));
+                // As with a first save in the game, only the local data blob
+                // has an ID until the first successful sync.
+                byte[] first = new byte[ManifestLength];
+                BinaryPrimitives.WriteInt32LittleEndian(first, 4);
+                BinaryPrimitives.WriteInt32LittleEndian(first.AsSpan(4), 1);
+                Encoding.Unicode.GetBytes("data", first.AsSpan(8));
+                blob.TryWriteBytes(first.AsSpan(152));
+                writes.Add(new(path, null, created.Content));
+                writes.Add(new(Path.Combine(dir, "container.1"), null, first));
+                additions.Add((name, id, created.Content.Length));
+                total += created.Content.Length;
+                continue;
+            }
+            var entry = entries.SingleOrDefault(item => IgnoreCase.Equals(item.Directory, Path.GetDirectoryName(path)));
+            if (entry is null || !targets.Add(path) || change.Original is null ||
+                entry.Size != change.Original.Length || change.Content.Length > MaxBytes ||
+                (entry.State, entry.Tagged) is not ((1 or 2, true) or (5, false)))
+                throw Unsupported();
+            var active = Active(entry);
+            if (!IgnoreCase.Equals(active.Path, path))
+                throw Stale();
+            var cloud = new Guid(active.Manifest.AsSpan(136, 16));
+            if (entry.Tagged == (cloud == Guid.Empty) ||
+                entry.State == 1 && cloud != Guid.ParseExact(Path.GetFileName(path), "N"))
+                throw Stale();
+            if (change.Content.AsSpan().SequenceEqual(change.Original))
+                continue;
+
+            originals.Add(path, change.Original);
+            originals.Add(entry.Manifest, active.Manifest);
+            var next = Guid.NewGuid();
+            var manifest = active.Manifest.ToArray();
+            next.TryWriteBytes(manifest.AsSpan(152));
+            int generation = entry.Generation;
+            string destination;
+            do
+            {
+                generation = generation % 255 + 1;
+                if (generation == entry.Generation)
+                    throw new IOException("No free Flight Simulator profile generation is available. Finish syncing and try again.");
+                destination = Path.Combine(entry.Directory, $"container.{generation}");
+            } while (File.Exists(destination));
+
+            writes.Add(new(Path.Combine(entry.Directory, next.ToString("N")), null, change.Content));
+            writes.Add(new(destination, null, manifest));
+            total += change.Content.Length - entry.Size;
+            // Preserve the server's version tag and cloud blob ID until it confirms upload.
+            int offset = entry.Offset;
+            updated[offset] = (byte)generation;
+            BinaryPrimitives.WriteInt32LittleEndian(updated.AsSpan(offset + 1), entry.Tagged ? 2 : 5);
+            long modified = Math.Max(now / 10000 * 10000, checked(entry.Time + 10000));
+            BinaryPrimitives.WriteInt64LittleEndian(updated.AsSpan(offset + 21), modified);
+            BinaryPrimitives.WriteInt64LittleEndian(updated.AsSpan(offset + 37), change.Content.Length);
+            now = Math.Max(now, modified);
+        }
+        if (selection is not null)
+        {
+            string ContainerName(MsfsPresetActivation.Target target)
+            {
+                var entry = entries.SingleOrDefault(e => IgnoreCase.Equals(e.Directory, target.Folder));
+                if (entry is null)
+                    return additions.SingleOrDefault(a => IgnoreCase.Equals(Path.Combine(root, a.Directory.ToString("N")), target.Folder))
+                        .Name ?? throw Stale();
+                var path = Active(entry).Path;
+                var profile = MsfsBindingProfile.Load(path);
+                if (!IgnoreCase.Equals(path, target.Path) || !profile.IsShared ||
+                    profile.Instance != target.ProfileInstance || profile.Category != target.Category)
+                    throw Stale();
+                return entry.Name;
+            }
+            selection.ValidateFiles(ContainerName);
+        }
+        if (writes.Count == 0)
+            return null;
+        if (total > quota)
+            throw new IOException("Flight Simulator's save storage is full.");
+        BinaryPrimitives.WriteInt64LittleEndian(updated.AsSpan(timestampOffset), now);
+        BinaryPrimitives.WriteUInt32LittleEndian(updated.AsSpan(timestampOffset + 8), flags & ~1u);
+        if (additions.Count > 0)
+            updated = AddContainers(updated, additions, now);
+        writes.Add(new(Index, originalIndex, updated));
+
+        // Keep the old files locked while publishing. The shared writer rechecks
+        // the original index immediately before switching both presets at once.
+        var held = new List<FileStream>();
+        try
+        {
+            foreach (var (path, original) in originals)
+            {
+                var stream = File.OpenRead(path);
+                held.Add(stream);
+                if (stream.Length != original.Length || !ReadFile(path, MaxBytes).AsSpan().SequenceEqual(original))
+                    throw Stale();
+            }
+            var copies = originals.Append(new(Index, originalIndex)).Select(pair =>
+                new NativeBindingWrite(Path.Combine(backup, Path.GetRelativePath(root, pair.Key)), null, pair.Value)).ToArray();
+            NativeBindingWrites.Commit(copies, checkTarget, createBackups: false);
+            NativeBindingWrites.Commit(writes, checkTarget, createBackups: false);
+            if (writes.Any(item => !ReadFile(item.Path, MaxBytes).AsSpan().SequenceEqual(item.Content)))
+                throw new IOException($"Flight Simulator's save changed during verification. Recovery files are in {backup}.");
+        }
         finally
         {
-            Marshal.FreeHGlobal(fileInfo);
-            Marshal.FreeHGlobal(filename);
+            foreach (var file in held)
+                file.Dispose();
+        }
+        ArchivePreviousGeneration(updated, originals, backup);
+        return backup;
+    }
+
+    private byte[] AddContainers(byte[] updated, List<(string Name, Guid Directory, int Length)> additions, long now)
+    {
+        if (containers.Count + additions.Count > 65536)
+            throw Unsupported();
+        // Preserve every existing entry byte-for-byte, including unrelated saves
+        // and tombstones. Only insert new names at their alphabetical positions.
+        using var result = new MemoryStream();
+        using var writer = new BinaryWriter(result, Encoding.Unicode, leaveOpen: true);
+        int cursor = 0, current = 0;
+        foreach (var (name, directory, length) in additions.OrderBy(item => item.Name, IgnoreCase))
+        {
+            while (current < containers.Count && IgnoreCase.Compare(containers[current].Name, name) < 0)
+                current++;
+            int position = current == containers.Count ? updated.Length : containers[current].Start;
+            writer.Write(updated, cursor, position - cursor);
+            cursor = position;
+            for (int field = 0; field < 2; field++)
+            {
+                writer.Write(name.Length);
+                writer.Write(Encoding.Unicode.GetBytes(name));
+            }
+            writer.Write(0); // no server version tag
+            writer.Write((byte)1);
+            writer.Write(5); // new, pending upload
+            writer.Write(directory.ToByteArray());
+            writer.Write(now / 10000 * 10000);
+            writer.Write(0L);
+            writer.Write((long)length);
+        }
+        writer.Write(updated, cursor, updated.Length - cursor);
+        if (result.Length > MaxBytes)
+            throw Unsupported();
+        var index = result.ToArray();
+        BinaryPrimitives.WriteInt32LittleEndian(index.AsSpan(4), containers.Count + additions.Count);
+        return index;
+    }
+
+    private void ArchivePreviousGeneration(byte[] published, Dictionary<string, byte[]> originals, string backup)
+    {
+        // A rotating manifest number must be reusable. Only retire the generation
+        // we replaced, and only while the verified index is still current.
+        try
+        {
+            using var index = File.OpenRead(Index);
+            if (!ReadFile(Index, MaxBytes).AsSpan().SequenceEqual(published))
+                return;
+            foreach (var (path, bytes) in originals)
+            {
+                string copy = Path.Combine(backup, Path.GetRelativePath(root, path));
+                if (ReadFile(path, MaxBytes).AsSpan().SequenceEqual(bytes) &&
+                    ReadFile(copy, MaxBytes).AsSpan().SequenceEqual(bytes))
+                    File.Move(path, copy, overwrite: true);
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            // Sync may have started. The backup is complete and the active index
+            // already points to the new files. Leave any busy originals alone.
+            System.Diagnostics.Trace.TraceWarning("Flight Simulator retained a prior save generation: {0}", error.Message);
         }
     }
 
-    private sealed record SaveContext(string Root, Guid Scid);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct TrustFile
-    {
-        public uint Size;
-        public IntPtr Path, Handle, Subject;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct TrustData
-    {
-        public uint Size;
-        public IntPtr PolicyData, SipData;
-        public uint UiChoice, RevocationChecks, UnionChoice;
-        public IntPtr File;
-        public uint StateAction;
-        public IntPtr StateData, Url;
-        public uint ProviderFlags, UiContext;
-        public IntPtr SignatureSettings;
-    }
-
-    [DllImport("wintrust.dll", ExactSpelling = true)]
-    private static extern int WinVerifyTrust(IntPtr window, ref Guid policy, ref TrustData data);
+    private static IOException Stale() =>
+        new("A Flight Simulator profile changed or is still syncing. Reload the controls before applying bindings.");
 }

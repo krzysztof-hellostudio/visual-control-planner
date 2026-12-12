@@ -4,7 +4,7 @@
 
 1. Setup opens on first launch. You can also use **Plan → New plan…**. Choose your game and select **Physical controllers** or **Virtual joystick (vJoy)**. VCP offers driver setup if you choose vJoy and the drivers are missing.
 2. Add detected controllers during setup or use **Add controllers…** to open the library. You can add multiple copies of a model and choose the grip, base, or panels when prompted. VCP pairs unambiguous matches automatically. Use **Pair…** on a controller card to pick a device yourself.
-3. Select a control in the hardware viewer, then choose a game action and click **Assign selected action**. Use **Detect input** to learn one input, **Learn all inputs** to step through the controller, or **…** for manual entry. Drag the background sideways to change viewing angles.
+3. Select a control in the hardware viewer, then choose a game action and click **Assign selected action**. Use **Detect input** to learn one input, **Learn all inputs** to step through the controller, or **…** for manual entry. Dimmed actions need a different input or output. Switching controls keeps your place in the list. Drag the background sideways to change viewing angles.
 4. For physical controllers, connect the devices and choose **Apply to game**. For vJoy, use **Auto-map…** above **vJoy settings…** to set up outputs, then select **ACTIVATE** to start remapping and apply supported game bindings. Use **Apply to game** to write separately or **Binding location…** to check the destination.
 
 **Save plan** writes a `.vbind.json` file with local paths and controller pairings. VCP resumes your last working plan at startup, including unsaved edits.
@@ -13,17 +13,21 @@ Use **Plan → Save shareable copy…** to make a copy for someone else. It keep
 
 When opening a plan that contains network-share or Windows device paths, VCP asks whether to open a copy without saved paths or allow Windows to access those paths.
 
+On supported VKB Gunfighter SCG grips, VCP reads the button assigned to Shift1 on connection or when you click **Read selected controller mapping**. It marks that control as a hardware shift modifier even when the button sends no separate Windows input.
+
+VCP checks GitHub for a newer public release at startup. Select **Update available** to open the release page in your browser. Downloads and installation stay under your control. Offline planning works without a connection.
+
 ## vJoy
 
 - **Auto-map…** maps available axes, buttons, and detected hardware-shifted inputs. It keeps existing routes and reserves outputs when inputs still need learning. Use **vJoy settings… → Import Gremlin…** to bring routes from an existing Gremlin profile into the plan.
 - Use the vJoy selectors for one control, or open **Patch Bay** to wire inputs to outputs. Physical inputs use learned or reference numbers for sorting. Click a wire or input to select it, hold **Shift** to select a range or **Ctrl** to select individual items, and use **Delete** or **Remove route** to disconnect.
-- **Binding location…** shows where VCP will write assignments. **Apply to game** writes them separately from starting remapping. Use **Hide controllers** to choose which physical devices HidHide will hide while remapping.
+- **Binding location…** shows where VCP will write assignments. **Apply to game** writes them separately from starting remapping. Use **Hide controllers** to choose which physical devices HidHide will hide while remapping. VCP finds the game clients in the selected installation automatically. Use **Override…** for a specific executable or **Choose executable…** if detection fails.
 - To reserve an input as a modifier, choose **Hold to shift** or **Toggle shift**. **Gremlin Shift** shows the software layer and dims routes inherited from its base mode. **Hardware Shift** shows the layer reported by the controller. Give the software Shift control a separate output to override an inherited route.
 - **Custom controls** lets you find controls from the game executable, compare binding files, or edit the action list. The actions are saved with the plan.
 
 ## Diagrams and custom hardware
 
-**Binding Diagram** stays open and updates as you edit. The hardware views start expanded. Hats use directional callouts and layers have distinct colors. Select a controller or search for an action. **Unplaced inputs** shows saved inputs whose location VCP cannot identify.
+**Binding Diagram** stays open and updates as you edit. Choose a controller from the photo strip or search for an action. On busy layouts, click a number on the photo to highlight its card. Hover over the number or card for full names and assignments. Hats use directional callouts and layers have distinct colors. **Unplaced inputs** shows saved inputs whose location VCP cannot identify.
 
 Use **Controller tools → Custom controllers…** to lay out a device on a fine grid. Drag a panel or part edge to resize it, use **Rotate 90°** for adjustable parts, and copy and paste to retain size and rotation. Press **Delete** or **Backspace** to remove the selected part. Saved layouts appear in the local device library.
 
@@ -31,19 +35,37 @@ Use **Controller tools → Custom controllers…** to lay out a device on a fine
 
 ## Game profiles
 
+VCP looks for supported games in Steam libraries, registered installations and common game folders on local drives. It also checks Microsoft Store and Xbox app locations, EA and Origin folders, Epic manifests and GOG records for games available there. **Binding location…** lets you choose a different install or save. If you have more than one copy or account, check that the displayed preset belongs to the one you play.
+
+Keep the plan open while you play. When the game saves changes to a supported binding file, VCP refreshes the assignments even while minimized. In vJoy mode it updates the current plan when a changed action maps to a single known control. **Save plan** keeps those changes in the plan file. Pending edits in VCP stay separate. In physical mode the game profile remains the source of saved assignments. Some games write changes only when you exit.
+
+You can deactivate and reactivate vJoy routes while a game is running. A route can send a button or axis the game already recognizes. To change a Flight Simulator preset from VCP, exit the simulator and wait for sync before applying your bindings.
+
+### Match controller presets in Flight Simulator 2024
+
+Connect your physical controllers and select **Apply to game**. In vJoy mode, **Activate** also writes your bindings. VCP shows a setup guide the first time a preset needs matching. You can reopen it from **Binding location → Match presets**.
+
+1. In MSFS, select an airplane and open **Settings → Controls**. Select each device listed in the guide and choose the **General** and **Airplanes** presets shown for that device. If the guide says **Leave unchanged**, skip that category.
+2. Open the gear beside each preset you selected. For General, choose **Apply to all aircraft**. For Airplanes, choose **Apply to all airplanes**. Confirm each change.
+3. Leave **Specific** unchanged. After matching all controllers, choose **Save and Back**.
+
+VCP reuses these presets for later writes. If you change presets in MSFS or Windows identifies a controller as a new device, check the selections again. For Microsoft Store saves, VCP checks the saved selections and can give same-named vJoy presets distinct names while preserving their file IDs.
+
+VCP checks installed add-ons when loading the game catalog. Flight Simulator, DCS and IL-2 can supply additional controls through readable profiles and input definitions. Some add-ons expose their actions only in saved presets. Custom game catalogs can include readable definitions from mods and DLC. A listed action needs a matching writable binding in the game to support direct updates.
+
 | Game | Profile notes |
 | --- | --- |
 | DCS World | VCP scans installed aircraft, including mods, and finds the active Saved Games `.diff.lua` for each paired controller. Choose a different file per device or create one. VCP resolves commands from the install and saved profiles with DCS closed. DCS’s **Make HTML** report can supply identifiers for additional commands. |
-| Elite Dangerous | Select the `.binds` preset that contains the controller you want to edit. |
-| IL-2 Great Battles | VCP can update the Global `.actions` and `current.map` pair or an aircraft profile already assigned in IL-2. Create and assign new aircraft profiles in IL-2 first. |
-| IL-2 Cliffs of Dover Blitz | VCP edits `confUser.ini` or a saved control preset. Confirm the in-game joystick slot for presets that use numbered slots. |
-| Kerbal Space Program | Use the game’s settings file to discover actions and available bindings. |
-| Microsoft Flight Simulator | Direct edits use compatible controller XML profiles. Microsoft Store and Xbox profiles require Microsoft’s signed `xgamesaveutil.exe` from the Windows PC Game Development Kit. VCP backs up the save, updates the selected containers, and verifies the result with the simulator closed. |
-| Star Citizen | Select an exported controls XML. **Default**, **Tap**, **Double Tap**, and **Hold** are available for supported button actions. |
-| Star Wars: Squadrons | Select `ProfileOptions_profile_synced`. Register the physical device in the game first so the file contains the HOTAS slot. |
-| Star Wars: X-Wing and TIE Fighter series | VCP selects the writer for the Steam edition. Available mappings and button counts depend on the edition. |
-| SWG Legends and Restoration | VCP writes flight controls to the character’s `_space.inp`. Select the corresponding joystick in the SWG launcher. |
-| War Thunder | Use an exported `.blk` or the active `machine.blk` if it matches the game’s `last` copy. The preset needs a recognized device map. **Tap**, **Double Tap**, and **Hold** are available for button assignments. |
+| Elite Dangerous | VCP follows the active preset version. If different control sections use different presets, choose the `.binds` file for the section you want to update. |
+| IL-2 Great Battles | VCP reads `global.actions` without requiring the generated runtime map. It updates Global bindings or the profile assigned to the selected aircraft. Additional profiles can supply action names without importing their assignments. For an installed aircraft that inherits Global, VCP can copy Global into a separate profile and assign it to that aircraft. |
+| IL-2 Cliffs of Dover Blitz | VCP updates or creates `confUser.ini` and can edit a saved control preset. Confirm the in-game joystick slot for presets that use numbered slots. |
+| Kerbal Space Program | Use the game’s settings file. Joystick buttons 1–20 are supported. For identical device names or unusual axis layouts, use **Learn game bindings** with a sample from the game. |
+| Microsoft Flight Simulator | Close the simulator and let saves finish syncing. **Apply to game** matches each physical controller or vJoy by device ID. VCP can create missing presets in a Microsoft Store player save. With an existing Steam player save, select a saved preset for each device and category. If one is missing, save it in the sim first. In 2024, VCP writes General and aircraft category presets, such as Airplane. It leaves individual aircraft presets alone. Use **Landing Gear** for gear up and down. **Input Events (aircraft dependent)** save to General and work on aircraft that provide the event. Use **Binding location…** to choose between existing presets or accounts. If 2024 has a packages folder but no player save, VCP can install defaults for distinct product IDs. Multiple units of one model, including two vJoys, need a player save folder. Check the selected presets when you next launch the simulator. |
+| Star Citizen | Use the active controls file or select an exported controls XML. VCP can add new vJoy slots to the active file. Confirm existing slots if the game lists several identical devices. **Default**, **Tap**, **Double Tap**, and **Hold** are available for supported button actions. |
+| Star Wars: Squadrons | VCP looks in the Steam or EA settings folder in Documents. It updates or creates `ProfileOptions_profile_synced` and adds controllers to free HOTAS slots. Use one vJoy for game assignments. |
+| Star Wars: X-Wing and TIE Fighter series | VCP checks the selected edition in a Steam bundle or an individual GOG installation. Available mappings and button counts depend on the edition. |
+| SWG Legends and Restoration | VCP writes flight controls to the character’s `_space.inp`. If it is missing, VCP looks for the same character’s map or a readable default in the installation. Select the corresponding joystick in the SWG launcher. Ground controls use keyboard and mouse bindings. |
+| War Thunder | VCP can add devices and controls to an exported `.blk` or a compatible active `machine.blk`. The active file must match the game’s `last` copy. **Tap**, **Double Tap**, and **Hold** are available for button assignments. |
 
 ## Portable folder
 
@@ -53,4 +75,4 @@ Open `VisualControlPlanner.exe` and keep `Support` and `Install-Drivers.ps1` bes
 
 VCP has no telemetry or analytics. It stores your working plan, device library preferences, and custom layouts under `%LOCALAPPDATA%\VisualControlsBinder`. Native game profiles, Gremlin profiles, and recovery backups can contain account, character, or controller details. Keep those files private when sharing a plan.
 
-Microsoft Store and Xbox Flight Simulator exports invoke the installed Microsoft `xgamesaveutil.exe` tool when you choose that export. VCP stores the recovery copies under `%LOCALAPPDATA%\VisualControlsBinder\Backups`.
+VCP marks updated Microsoft Store Flight Simulator presets for the next game sync. It keeps local recovery copies under `%LOCALAPPDATA%\VisualControlsBinder\Backups`.

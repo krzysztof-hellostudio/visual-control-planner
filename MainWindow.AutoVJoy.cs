@@ -94,9 +94,16 @@ public partial class MainWindow
                 .Concat(settings.ReservedOutputs.Select(reservation => reservation.Output.DeviceId))
                 .Concat(routes.Select(route => route.Output.DeviceId)).ToHashSet();
             if (game.IsStarCitizen && usedDevices.Count > 1 && routes.Any(route => settings.StarCitizenVJoySlots?.ContainsKey(route.Output.DeviceId) != true))
-                preview.AppendLine("To write Star Citizen bindings for additional vJoy devices, confirm their joystick slots in the game binding profile.");
-            if (game.IsSwg && usedDevices.Count > 1)
-                preview.AppendLine("The SWG keymap can write bindings for one vJoy device. Extra devices have remapping routes only.");
+                preview.AppendLine("VCP can add new joystick slots to the active Star Citizen profile. Existing vJoy slots may need confirmation.");
+            if (usedDevices.Count > 1)
+            {
+                if (game.Kind == GameKind.Elite || game.ClassicEdition?.DosConfig is not null)
+                    preview.AppendLine("Keep one vJoy visible to the game when applying bindings. Other devices can still have remapping routes.");
+                else if (game.IsSwg || game.Kind == GameKind.Squadrons || game.ClassicEdition is not null && _profiles.AllianceUpgrade is null)
+                    preview.AppendLine("Use one vJoy for this game's bindings. Other devices can still have remapping routes.");
+                else if (game.IsKerbal)
+                    preview.AppendLine("Kerbal Space Program may need a sample binding to distinguish multiple vJoy devices.");
+            }
             preview.AppendLine();
             foreach (var route in routes)
                 preview.AppendLine($"{route.Input.Label} · {route.Input.Signal?.ToString() ?? "awaiting input"} → {route.Output}");
@@ -112,7 +119,7 @@ public partial class MainWindow
             int target = routes.Count > 0 && !routes.Any(route => route.Output.DeviceId == selected) ? routes[0].Output.DeviceId : selected;
             settings = PreserveGameBindingTargetBeforeAutoMap(game, settings, target);
             ApplyNativeAutoMap(game, plan, settings);
-            UpdateControl(revealAssignment: true);
+            UpdateControl();
             Notify($"Auto-map · {counts}.");
         }
         catch (Exception error) { Notify(error.Message); }
@@ -149,7 +156,18 @@ public partial class MainWindow
         }
     }
 
-    private static int GremlinButtonLimit(GameTarget game) => game.IsSwg ? 32 : 128;
+    internal int GremlinButtonLimit(GameTarget game)
+    {
+        if (game.IsKerbal)
+            return 20;
+        if (game.ClassicEdition is not { } edition)
+            return game.IsSwg ? 32 : 128;
+        if (edition.DosConfig is not null)
+            return 32;
+        if (edition.Id == "x-wing-alliance" && _profiles.AllianceUpgrade is { } hook)
+            return hook.ButtonCount;
+        return edition.BinaryConfig?.ButtonCount ?? 16;
+    }
 
     private sealed record AutoMapStartingDevice(int Id, int ButtonCount, int AxisCount)
     {

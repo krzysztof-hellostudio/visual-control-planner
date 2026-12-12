@@ -11,14 +11,16 @@ internal static class DcsInstall
         var vendorPaths = Editions
             .SelectMany(edition => GameInstallations.RegistryPaths($@"Software\Eagle Dynamics\{edition}", "Path"));
         var paths = vendorPaths.Concat(GameInstallations.RegisteredInstallPaths(Editions, ["DCS.exe", "DCS_updater.exe"]));
-        return paths.Select(InstallRoot).FirstOrDefault(folder => folder is not null);
+        return paths.Select(InstallRoot).FirstOrDefault(folder => folder is not null)
+            ?? Editions.SelectMany(name => new[] { Path.Combine("Eagle Dynamics", name), name })
+                .Select(name => GameInstallations.StandaloneGame(name, IsInstallation)).FirstOrDefault(IsInstallation);
     }
 
     public static bool IsInstallation(string folder) =>
         Directory.Exists(Path.Combine(folder, "Config", "Input")) &&
         (File.Exists(Path.Combine(folder, "bin", "DCS.exe")) || File.Exists(Path.Combine(folder, "bin-mt", "DCS.exe")));
 
-    private static string? InstallRoot(string path)
+    internal static string? InstallRoot(string path)
     {
         if (IsInstallation(path))
             return path;
@@ -27,6 +29,8 @@ internal static class DcsInstall
         if (folder is null)
             return null;
         folder = Path.TrimEndingDirectorySeparator(folder);
+        if (IsInstallation(folder))
+            return folder;
         if (!Path.GetFileName(folder).Equals("bin", StringComparison.OrdinalIgnoreCase) &&
             !Path.GetFileName(folder).Equals("bin-mt", StringComparison.OrdinalIgnoreCase))
             return null;

@@ -61,7 +61,9 @@ public partial class MainWindow
         if (_il2Aircraft.Available && _il2Aircraft.ProfilePath is { } assigned &&
             string.Equals(FlightProfilePath(game), assigned, StringComparison.OrdinalIgnoreCase))
             return null;
-        return "Create or select a custom key mapping profile for this aircraft in IL-2, then use that assigned profile.";
+        if (_il2Aircraft.Available && _il2Aircraft.ProfileId is null && !_plan.SourceProfiles.ContainsKey(ScopeOf(game)))
+            return null;
+        return "Choose the installed aircraft and its assigned IL-2 profile. Check any missing or conflicting custom files.";
     }
 
     private int? FindIl2Slot(Il2JoystickSlots slots, HardwareDefinition device)

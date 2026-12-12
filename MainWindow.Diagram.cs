@@ -28,7 +28,7 @@ public partial class MainWindow
 
         try
         {
-            var window = new BindingDiagramWindow(LoadPhoto) { Owner = this };
+            var window = new BindingDiagramWindow(LoadPhoto, LibraryPreview) { Owner = this };
             RefreshDiagram(window, game);
             window.Closed += DiagramClosed;
             window.Show();
@@ -154,9 +154,9 @@ public partial class MainWindow
         {
             foreach (var layout in hardware)
             {
-                if (ConnectedDevice(layout) is not { } controller || UniqueMsfsProfile(game, controller) is not { } profile)
+                if (ConnectedDevice(layout) is not { } controller)
                     continue;
-                foreach (var binding in profile.Bindings)
+                foreach (var binding in VisibleMsfsProfiles(game, controller).SelectMany(profile => profile.Bindings).Distinct())
                 {
                     var signal = InputSignal.Parse(binding.Input);
                     yield return new NativeDiagramBinding(layout.Id, binding.Input, signal?.ToString() ?? binding.Input,
@@ -211,12 +211,14 @@ public partial class MainWindow
                 bool axis = binding.Map == "axes";
                 int index = offset >= 0 && int.TryParse(binding.Input.AsSpan(offset + 1), out int parsed) ? parsed : -1;
                 var source = index < 0 ? null : Single(thunder.Devices.Where(device => axis
-                    ? device.DirectInputAxis(index) is not null
+                    ? device.ContainsAxis(index)
                     : device.ButtonsOffset >= 0 && index >= device.ButtonsOffset && index - device.ButtonsOffset < device.ButtonsCount));
                 var device = source is null ? null : Single(hardware.Where(item =>
                     ControllerProductIds(item) == (source.VendorId, source.ProductId)));
-                var signal = source is null ? null : axis && source.DirectInputAxis(index) is { } axisIndex
-                    ? InputSignal.Axis(axisIndex) : InputSignal.Button(index - source.ButtonsOffset + 1);
+                var layout = device is null ? null : WarThunderController(ConnectedDevice(device));
+                var signal = source is null ? null : layout is not null ? layout.Decode(source, index, axis) :
+                    axis ? source.DirectInputAxis(index) is { } axisIndex ? InputSignal.Axis(axisIndex) : null
+                    : index - source.ButtonsOffset < 128 ? InputSignal.Button(index - source.ButtonsOffset + 1) : null;
                 yield return new NativeDiagramBinding(device?.Id, signal?.Token, binding.Input,
                     Resolve(binding.Map, binding.Action, binding.Map == "axes"), binding.Activation);
             }

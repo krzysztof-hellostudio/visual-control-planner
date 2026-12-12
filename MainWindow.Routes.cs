@@ -74,9 +74,12 @@ public partial class MainWindow
         if (game.Kind == GameKind.CliffsOfDover)
             return CliffsProfilePath(game);
         if (game.IsMsfs)
-            return _plan.SourceProfiles.GetValueOrDefault(MsfsBindingProfileKey(game)) ??
+        {
+            var selected = _plan.SourceProfiles.GetValueOrDefault(MsfsBindingProfileKey(game));
+            return _profiles.Msfs.FirstOrDefault(profile => profile.IsSelected(selected))?.Path ??
                 (_hardware is { } hardware && ConnectedDevice(hardware) is { } controller
                     ? UniqueMsfsProfile(game, controller)?.Path : null) ?? "";
+        }
         return FlightProfilePath(game) ?? "";
     }
 
@@ -173,7 +176,7 @@ public partial class MainWindow
             _hardware is null || OutputFor(game) != OutputMode.DirectToGame)
             return;
         _plan.NativeJoysticks[game.Id] = _hardware.Id;
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
     }
 
     private void VJoyDeviceChanged(object sender, SelectionChangedEventArgs e)
@@ -184,7 +187,7 @@ public partial class MainWindow
         var existing = VisualRouteSelection(game, address);
         if (existing?.DeviceId != choice.Id)
             SetVirtualRouteForPhysicalInput(game, address, choice.Id, null);
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
     }
 
     private void VJoyInputChanged(object sender, SelectionChangedEventArgs e)
@@ -193,7 +196,7 @@ public partial class MainWindow
             VJoyInputPicker.SelectedItem is not GremlinOutput output)
             return;
         SetVirtualRouteForPhysicalInput(game, address, output.DeviceId, output);
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
         Notify($"{_control?.Name} · {output}");
     }
 

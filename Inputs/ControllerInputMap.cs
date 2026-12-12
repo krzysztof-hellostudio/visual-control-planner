@@ -5,6 +5,9 @@ using VisualControlsBinder.Planner;
 
 namespace VisualControlsBinder.Inputs;
 
+internal sealed record ControllerProfileInputs(Dictionary<ControlAddress, InputSignal> Signals,
+    Dictionary<string, bool> HardwareShifts);
+
 internal static class ControllerInputMap
 {
     private const byte Cm3Normal = 0;
@@ -49,20 +52,21 @@ internal static class ControllerInputMap
         _ => false
     };
 
-    public static Dictionary<ControlAddress, InputSignal> Read(HardwareDefinition layout, JoystickDevice device)
+    public static ControllerProfileInputs Read(HardwareDefinition layout, JoystickDevice device)
     {
         if (!Supports(layout, device))
             throw new NotSupportedException("Use Input Configurator for this controller layout.");
-        return layout.ModelId == "virpil-cm3" ? DecodeCm3(layout.Id, ControllerProfileReader.ReadVirpil(device)) :
+        return layout.ModelId == "virpil-cm3" ? new(DecodeCm3(layout.Id, ControllerProfileReader.ReadVirpil(device)), []) :
             DecodeScg(layout.Id, ControllerProfileReader.ReadVkb(device));
     }
 
-    internal static Dictionary<ControlAddress, InputSignal> DecodeScg(string slot, byte[] block)
+    internal static ControllerProfileInputs DecodeScg(string slot, byte[] block)
     {
         if (block.Length != 1024 || block[2] != 0x0c || block[3] != 0xff ||
             BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(8)) is not (0x2025 or 0x2196))
             throw new NotSupportedException("This Gunfighter firmware layout is unsupported. Use Input Configurator.");
         var result = new Dictionary<ControlAddress, InputSignal>();
+        var roles = new Dictionary<string, bool>(StringComparer.Ordinal);
         if ((block[0x0e] & 0xc0) == 0 && (block[0x13] & 0x20) == 0)
         {
             // High-bit entries are button mappings. Their low bits can look like a Shift1 function.
@@ -72,6 +76,12 @@ internal static class ControllerInputMap
                 int physical = 0x10c + (line - 1) * 2;
                 byte function = block[physical];
                 byte parameter = block[physical + 1];
+                // Shift1 may be hardware-only and therefore absent from the logical button table.
+                // High-bit entries are alternate-line pointers, never modifier functions.
+                if ((function & 0xf9) == 0x49)
+                    roles.Add(control, true);
+                else if (function >= 0x80 || function == 0x48 || function is >= 0x38 and <= 0x3b)
+                    roles.Add(control, false);
                 if (function is >= 0x38 and <= 0x3b && parameter < 4)
                 {
                     result.Add(new(slot, control, "Normal"), InputSignal.Hat(parameter + 1, HatDirections[function - 0x38]));
@@ -90,7 +100,7 @@ internal static class ControllerInputMap
         AddScgAxis(result, block, slot, "stick-x", 0);
         AddScgAxis(result, block, slot, "stick-y", 1);
         AddScgAxis(result, block, slot, "twist", 4);
-        return result;
+        return new(result, roles);
     }
 
     private static InputSignal? ScgLogicalButton(byte[] block, int line)

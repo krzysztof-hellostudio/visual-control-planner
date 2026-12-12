@@ -108,7 +108,7 @@ public partial class MainWindow
     {
         _plan.SetDcsProfile(module.Id, hardware.Id, path);
         _dcsProfiles.Clear();
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
         Notify(path is null ? $"Using the active DCS profile for {hardware.Name}."
             : $"Loaded {Path.GetFileName(path)} for {hardware.Name}.");
     }

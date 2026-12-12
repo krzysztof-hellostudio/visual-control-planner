@@ -29,7 +29,7 @@ public partial class MainWindow
     {
         bool direct = OutputFor(game) == OutputMode.DirectToGame;
         var source = direct ? CurrentProfilePath(game) : RoutedGameProfilePath(game);
-        string? selectedName = Path.GetFileName(source);
+        string? selectedName = game.IsMsfs ? _profiles.Msfs.FirstOrDefault(p => p.IsSelected(source))?.DisplayName : Path.GetFileName(source);
         var menu = new ContextMenu
         {
             Placement = PlacementMode.Bottom, PlacementTarget = button, MinWidth = 245
@@ -64,6 +64,9 @@ public partial class MainWindow
         }
         if (!direct || game.ClassicEdition is not null)
             return menu;
+        if (game.Kind == GameKind.Msfs2024)
+            AddItem("Match presets…", (_, _) => ShowMsfsPresetGuide(_msfsGuideTargets),
+                help: "See which presets to select for your controllers and how to apply them to all airplanes.");
         AddSeparator();
         bool template = UsesDirectProfileTemplate(game) && !game.IsStarCitizen;
         AddItem(template ? "New profile from template…" : "New profile…",
@@ -121,7 +124,7 @@ public partial class MainWindow
         if (DcsSelectionReason(game) is { } dcs)
             return dcs;
         if (IsDirectIl2Aircraft(game))
-            return "Create and assign an aircraft key mapping profile in IL-2. VCP can create a copy of the Global pair.";
+            return "VCP creates a separate aircraft profile from Global when you apply bindings.";
         return game.Kind switch
         {
             GameKind.Dcs when File.Exists(source) => "Use Duplicate selected profile for this controller's existing profile.",
@@ -129,8 +132,8 @@ public partial class MainWindow
             GameKind.Dcs when _hardware is not { } hardware || ConnectedDevice(hardware) is null =>
                 "Connect the controller so DCS can identify the active profile filename.",
             GameKind.Swg => "Save controls in SWG to create the character's keymaps.",
-            GameKind.Squadrons => "Save controls in Squadrons to create its settings file.",
-            GameKind.Msfs2020 or GameKind.Msfs2024 => "Create the controller preset in Microsoft Flight Simulator.",
+            GameKind.Squadrons => "VCP creates the Squadrons controls file when you apply bindings.",
+            GameKind.Msfs2020 or GameKind.Msfs2024 => "VCP creates missing controller presets when you apply bindings.",
             _ => null
         };
     }
@@ -180,6 +183,7 @@ public partial class MainWindow
             Notify(game.Kind switch
             {
                 GameKind.Swg => $"Selected a copy of the SWG keymap files in {Path.GetDirectoryName(path)}.",
+                GameKind.Il2 when !Il2Game.NeedsCompanion(path) => $"Selected {name}. IL-2 still uses its active profile.",
                 GameKind.Il2 => $"Selected {name} and {Path.GetFileName(Il2Profile.CompanionPath(path))}. IL-2 still uses its active file pair.",
                 _ => $"{(duplicate ? "Duplicated" : "Created")} and selected {name}."
             });
@@ -261,6 +265,7 @@ public partial class MainWindow
     private string? DuplicateDirectMsfs(GameTarget game, string source)
     {
         var profile = MsfsBindingProfile.Load(source);
+        profile.RequireShared();
         var destination = PickNewProfilePath("Duplicate the local Flight Simulator controller profile", "Controller XML (*.xml)|*.xml",
             Path.GetFileNameWithoutExtension(source) + " - copy.xml", NativeProfileDirectory(game, source));
         if (destination is null)

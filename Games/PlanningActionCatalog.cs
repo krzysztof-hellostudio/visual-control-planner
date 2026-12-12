@@ -5,7 +5,13 @@ namespace VisualControlsBinder.Games;
 
 internal static class PlanningActionCatalog
 {
-    private static readonly Lazy<Dictionary<string, GameAction[]>> Games = new(() => Read<Dictionary<string, GameAction[]>>("Games"));
+    private static readonly Lazy<Dictionary<string, GameAction[]>> Games = new(() =>
+    {
+        var games = Read<Dictionary<string, GameAction[]>>("Games");
+        games["msfs-2024"] = games["msfs-2024"].Select(MsfsGame.SharedAction)
+            .DistinctBy(action => (action.Map, action.Id)).ToArray();
+        return games;
+    });
     private static readonly Lazy<Il2Aircraft[]> Aircraft = new(() => Read<Il2Aircraft[]>("Il2Aircraft"));
 
     internal static IReadOnlyList<GameAction> ForGame(string id) => Games.Value.GetValueOrDefault(id) ?? [];

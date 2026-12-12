@@ -17,22 +17,22 @@ internal sealed partial class CliffsBindingProfile
     private static readonly StringComparer IgnoreCase = StringComparer.OrdinalIgnoreCase;
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private static readonly uint[] FingerprintTable = BuildFingerprintTable();
-    private readonly byte[] _original;
+    private readonly byte[]? _original;
     private readonly byte[] _preamble;
     private readonly Encoding _encoding;
     private readonly List<IniLine> _lines;
     private readonly string _newLine;
 
-    private CliffsBindingProfile(string path, byte[] bytes)
+    private CliffsBindingProfile(string path, byte[] bytes, bool creating = false)
     {
         Path = path;
-        _original = bytes;
+        _original = creating ? null : bytes;
         var (encoding, preamble) = ReadEncoding(bytes);
         _encoding = encoding;
         _preamble = preamble;
         _lines = ReadLines(encoding.GetString(bytes, preamble.Length, bytes.Length - preamble.Length));
         _newLine = _lines.FirstOrDefault(line => line.End.Length != 0)?.End ?? Environment.NewLine;
-        if (!_lines.Any(line => SectionName(line.Text) is { } name && SectionMap(name) is not null))
+        if (!creating && !_lines.Any(line => SectionName(line.Text) is { } name && SectionMap(name) is not null))
             throw new InvalidDataException("Choose a Cliffs of Dover confUser.ini or a saved Controls INI.");
     }
 
@@ -43,6 +43,18 @@ internal sealed partial class CliffsBindingProfile
 
     public IReadOnlyList<string> DeviceSlots => ReadBindings().Select(row => row.Slot)
         .Distinct(IgnoreCase).Order(IgnoreCase).ToArray();
+
+    internal static CliffsBindingProfile OpenForWrite(string install, string target)
+    {
+        if (File.Exists(target))
+            return Load(target);
+        string stock = CliffsOfDoverGame.StockProfilePath(install);
+        if (File.Exists(stock))
+            return Load(stock);
+        if (!File.Exists(CliffsInstalledControls.GameAssembly(install)))
+            throw new InvalidOperationException("Choose the installed Cliffs of Dover folder or a controls INI.");
+        return new CliffsBindingProfile(System.IO.Path.GetFullPath(target), [], creating: true);
+    }
 
     public static CliffsBindingProfile Load(string path)
     {

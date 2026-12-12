@@ -4,7 +4,7 @@ using System.Text;
 
 namespace VisualControlsBinder.Games;
 
-internal sealed record NativeBindingWrite(string Path, byte[]? Original, byte[] Content);
+internal record NativeBindingWrite(string Path, byte[]? Original, byte[] Content);
 
 internal static class NativeBindingWrites
 {

@@ -12,15 +12,26 @@ internal sealed partial class MsfsCatalogSources
     private readonly string[] _contentFolders;
     private readonly string[] _packageFolders;
     private readonly string[] _installedPackagesFolders;
+    private readonly string[] _addOnFolders;
     private readonly bool _is2024;
+    private readonly MsfsGame.Storefront _store;
 
     public MsfsCatalogSources(string folder, bool is2024)
     {
         _is2024 = is2024;
         string selected = string.IsNullOrWhiteSpace(folder) ? MsfsGame.DefaultFolder(is2024) : Path.GetFullPath(folder);
+        _store = MsfsGame.StoreOf(selected, is2024);
         _installedPackagesFolders = ConfiguredPackagesFolders(selected).Distinct(IgnoreCase).ToArray();
-        _contentFolders = ContentFolders(selected).Distinct(IgnoreCase).Where(Directory.Exists).ToArray();
+        _contentFolders = GameExecutables.MsfsContentFolders(selected, is2024).Distinct(IgnoreCase).Where(Directory.Exists).ToArray();
         _packageFolders = PackageFolders(selected).Distinct(IgnoreCase).Where(Directory.Exists).ToArray();
+        string settings = MsfsGame.SettingsFolder(selected, is2024);
+        var roots = _installedPackagesFolders.Concat(SettingsFolders(selected).Select(path => Path.Combine(path, "Packages")))
+            .Append(selected).Append(settings).Distinct(IgnoreCase);
+        string[] locations = is2024 ? ["Community2024", "Community", "StreamedPackages"] : ["Community"];
+        var addOns = roots.SelectMany(root => locations.Concat(OfficialLocations()).Select(name => Path.Combine(root, name)));
+        if (is2024 && _store == MsfsGame.Storefront.Microsoft)
+            addOns = addOns.Append(Path.Combine(settings, "LocalState", "StreamedPackages"));
+        _addOnFolders = addOns.Concat(_packageFolders).Where(Directory.Exists).Distinct(IgnoreCase).ToArray();
     }
 
     public IEnumerable<string> StockProfiles()
@@ -51,26 +62,6 @@ internal sealed partial class MsfsCatalogSources
         return result;
     }
 
-    private IEnumerable<string> ContentFolders(string selected)
-    {
-        yield return selected;
-        yield return Path.Combine(selected, "Content");
-
-        string storeName = _is2024 ? "Microsoft Flight Simulator 2024" : "Microsoft Flight Simulator";
-        foreach (var drive in DriveInfo.GetDrives().Where(drive => drive.DriveType == DriveType.Fixed))
-            yield return Path.Combine(drive.RootDirectory.FullName, "XboxGames", storeName, "Content");
-
-        foreach (string library in GameInstallations.SteamLibraries())
-        {
-            foreach (string steamName in _is2024 ? new[] { "Limitless", "MSFS2024" } : ["MicrosoftFlightSimulator"])
-            {
-                string installation = Path.Combine(library, "steamapps", "common", steamName);
-                yield return installation;
-                yield return Path.Combine(installation, "Content");
-            }
-        }
-    }
-
     private IEnumerable<string> PackageFolders(string selected)
     {
         foreach (string content in _contentFolders)
@@ -87,22 +78,21 @@ internal sealed partial class MsfsCatalogSources
     private IEnumerable<string> ConfiguredPackagesFolders(string selected)
     {
         foreach (string location in SettingsFolders(selected))
-        {
-            if (ReadSmallFile(Path.Combine(location, "UserCfg.opt"), MaxSettingsBytes) is not { } options)
-                continue;
-            var match = InstalledPackagesPath().Match(options);
-            string configured = match.Groups["path"].Value;
-            if (Path.IsPathFullyQualified(configured))
-                yield return Path.GetFullPath(configured);
-        }
+            if (ConfiguredPackages(location) is { } path)
+                yield return path;
+    }
+
+    private static string? ConfiguredPackages(string location)
+    {
+        if (ReadSmallFile(Path.Combine(location, "UserCfg.opt"), MaxSettingsBytes) is not { } options)
+            return null;
+        string configured = InstalledPackagesPath().Match(options).Groups["path"].Value;
+        return Path.IsPathFullyQualified(configured) ? Path.GetFullPath(configured) : null;
     }
 
     private IEnumerable<string> SettingsFolders(string selected)
     {
-        string steamSettings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            _is2024 ? "Microsoft Flight Simulator 2024" : "Microsoft Flight Simulator");
-        bool selectedSteamInstall = selected.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Contains("steamapps", IgnoreCase);
-        string fallback = selectedSteamInstall ? steamSettings : MsfsGame.DefaultFolder(_is2024);
+        string fallback = MsfsGame.SettingsFolder(selected, _is2024);
         foreach (string root in new[] { selected, fallback }.Distinct(IgnoreCase))
         {
             yield return root;
@@ -110,9 +100,72 @@ internal sealed partial class MsfsCatalogSources
         }
     }
 
-    private string[] OfficialLocations() => _is2024
-        ? [Path.Combine("Official2024", "OneStore"), Path.Combine("Official2024", "Steam")]
-        : [Path.Combine("Official", "OneStore"), Path.Combine("Official", "Steam")];
+    private IEnumerable<string> OfficialLocations()
+    {
+        string[] groups = _is2024 ? ["Official2024", "Official2020", "Official"] : ["Official"];
+        foreach (string group in groups)
+        {
+            if (_store != MsfsGame.Storefront.Steam)
+                yield return Path.Combine(group, "OneStore");
+            if (_store != MsfsGame.Storefront.Microsoft)
+                yield return Path.Combine(group, "Steam");
+        }
+    }
+
+    internal IEnumerable<(string Folder, string[] Files)> AddOnControls()
+    {
+        var options = new EnumerationOptions { IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.System | FileAttributes.Offline };
+        var recursive = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true,
+            MaxRecursionDepth = 10, AttributesToSkip = options.AttributesToSkip };
+        var seen = new HashSet<string>(IgnoreCase);
+        foreach (string root in _addOnFolders)
+        {
+            string[] packages;
+            try { packages = Directory.EnumerateDirectories(root, "*", options).ToArray(); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { continue; }
+            foreach (string folder in packages)
+            {
+                string package = Path.GetFileName(folder);
+                if (!seen.Add(folder) || package.StartsWith("visual-control-planner-", StringComparison.OrdinalIgnoreCase) ||
+                    package is "asobo-input-profiles-pc" or "fs-input-profiles")
+                    continue;
+                string[] files;
+                try
+                {
+                    // Look for native definitions only. Do not load executable add-on code
+                    // or request downloads of streamed content that is not on this PC.
+                    files = Directory.EnumerateFiles(folder, "*", recursive)
+                        .Where(path => IsControlSource(Path.GetRelativePath(folder, path)))
+                        .OrderBy(path => Path.GetExtension(path).Equals(".actiondb", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                        .ThenBy(path => path, IgnoreCase).Take(512).ToArray();
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { continue; }
+                if (files.Length > 0)
+                    yield return (folder, files);
+            }
+        }
+
+        static bool IsControlSource(string relative)
+        {
+            string extension = Path.GetExtension(relative);
+            if (IgnoreCase.Equals(extension, ".actiondb") || IgnoreCase.Equals(extension, ".inputprofile"))
+                return true;
+            if (!IgnoreCase.Equals(extension, ".xml"))
+                return false;
+            return !relative.Contains(Path.DirectorySeparatorChar) ||
+                new[] { "input", "actiondb", "simobjects", "modelbehavior", "simattachments" }
+                    .Any(word => relative.Contains(word, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    internal static Dictionary<string, string> AddOnLabels(string folder)
+    {
+        var labels = new Dictionary<string, string>(IgnoreCase);
+        ReadStrings(Path.Combine(folder, "en-US.locPak"), labels);
+        ReadStrings(Path.Combine(folder, "content", "en-US.locPak"), labels);
+        return labels;
+    }
 
     private static IEnumerable<string> ProfileXml(string folder, int depth) =>
         MsfsGame.Files(folder, depth, "*.xml");

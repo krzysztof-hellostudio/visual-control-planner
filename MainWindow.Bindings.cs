@@ -47,7 +47,20 @@ public partial class MainWindow
         await LoadGame();
     }
 
-    private string GameFolder(GameTarget game) => _plan.GameFolders.GetValueOrDefault(game.Id, game.Folder);
+    private string GameFolder(GameTarget game)
+    {
+        if (game.Kind == GameKind.Squadrons && _plan.SourceProfiles.GetValueOrDefault(game.Id) is { } profile &&
+            File.Exists(profile) && Path.GetDirectoryName(profile) is { } settings)
+            return settings;
+        if (game.IsMsfs)
+            return MsfsPlanFolder(_plan, game);
+        if (!_plan.GameFolders.TryGetValue(game.Id, out var selected))
+            return game.Folder;
+        // Keep explicit account/store and custom game choices. A portable plan's
+        // old install path can be absent on a PC with a different launcher.
+        return game.Kind is GameKind.CustomVJoy or GameKind.Discovered || Directory.Exists(selected) ||
+            !Directory.Exists(game.Folder) ? selected : game.Folder;
+    }
 
     private string CatalogFolder(GameTarget game)
     {
@@ -83,11 +96,14 @@ public partial class MainWindow
         var target = SelectedGame;
         if (target is null)
             return;
+        StopGameBindingWatch();
         int request = ++_catalogRequest;
         var plan = _plan;
         var folder = CatalogFolder(target);
         var output = OutputFor(target);
         var bundled = PlanningActionCatalog.ForGame(target.Id);
+        _msfsVJoyBindings.Clear();
+        _msfsVJoyPresets.Clear();
         _readingDiagramSources = true;
         StopLearning();
         _actions = [];
@@ -107,7 +123,12 @@ public partial class MainWindow
             : null;
         UpdateProfileButton(target);
         Notify($"Reading {target.Name} controls…");
-        RenderActionList();
+        ActionPicker.IsEnabled = false;
+        if (_listedGame != target.Id)
+        {
+            _actionRows = [];
+            ActionPicker.ItemsSource = null;
+        }
         UpdateControl();
 
         try
@@ -164,7 +185,8 @@ public partial class MainWindow
                     _profiles = _profiles with { Rewired = rewired };
                 }
             }
-            else if (target.IsStarCitizen || (output == OutputMode.DirectToGame && target.Kind != GameKind.Dcs))
+            else if (target.IsStarCitizen || target.IsMsfs || (target.Kind != GameKind.Dcs &&
+                (output == OutputMode.DirectToGame || UsesDeviceProfileWriter(target))))
             {
                 var source = target.Kind switch
                 {
@@ -183,6 +205,7 @@ public partial class MainWindow
                 if (!IsCurrentGameRequest(plan, target, request))
                     return;
                 _profiles = loaded;
+                RefreshMsfsBindings(target);
             }
             var aircraftStatus = Il2AircraftStatus(target);
             string? keymapStatus = target.IsSwg && _profiles.SwgCatalog?.SourceFiles.Count == 0
@@ -220,12 +243,14 @@ public partial class MainWindow
         if (output == OutputMode.VcpNative && !_exportInProgress)
             StageLegacyProfileBindings(target);
         _readingDiagramSources = false;
+        WatchGameBindings(target);
         if (target.IsKerbal)
             SelectOutput(target);
         UpdateProfileButton(target);
         RefreshNativePlay();
         RenderActionList();
-        UpdateControl(revealAssignment: true);
+        ActionPicker.IsEnabled = true;
+        UpdateControl();
     }
 
     private static bool MissingGameInstallation(GameTarget game, string folder) => game.Kind switch
@@ -285,6 +310,12 @@ public partial class MainWindow
             ChooseDcsDeviceProfile(sender, e);
             return;
         }
+        try { await ChooseControllerFile(game); }
+        catch (Exception error) { Notify(error.Message); }
+    }
+
+    private async Task ChooseControllerFile(GameTarget game)
+    {
         if (game.Kind == GameKind.Squadrons)
         {
             await ChooseSquadronsProfile(game);
@@ -403,10 +434,10 @@ public partial class MainWindow
         if (_updatingControls)
             return;
         StopLearning();
-        UpdateControl(revealAssignment: true);
+        UpdateControl();
     }
 
-    private void UpdateControl(bool revealAssignment = false)
+    private void UpdateControl()
     {
         RefreshDcsProfile();
         ReadSavedGremlinShift();
@@ -438,9 +469,7 @@ public partial class MainWindow
         RefreshInputRole(address, physicalSignal ?? hint);
         RefreshBindingActivations(address, signal ?? hint);
         RefreshAssignments(address, signal ?? hint, routes);
-        if (revealAssignment)
-            RevealAssignedAction();
-        RenderActionList();
+        UpdateActionCompatibility(routes, hardwareShift || offPosition || IsGremlinModifier(address));
         RefreshGuidedLearnControls();
         RefreshControlPad();
         UpdateSetupGuide();
@@ -614,7 +643,7 @@ public partial class MainWindow
         if (sender is Button { Tag: BindingActivation activation })
         {
             _bindingActivation = activation;
-            UpdateControl(revealAssignment: true);
+            UpdateControl();
         }
     }
 
@@ -635,9 +664,9 @@ public partial class MainWindow
         if (SelectedGame is { ClassicEdition: not null } classic &&
             _plan.NativeJoysticks.GetValueOrDefault(classic.Id) == device.Id)
             return _profiles.ClassicStarWarsBindings.Where(binding => binding.Input == signal.Token);
-        if (_profiles.Msfs.Length > 0 && SelectedGame is { IsMsfs: true } msfs && ConnectedDevice(device) is { } msfsDevice &&
-            UniqueMsfsProfile(msfs, msfsDevice) is { } msfsProfile)
-            return msfsProfile.Bindings.Where(binding => binding.Input == signal.Token);
+        if (_profiles.Msfs.Length > 0 && SelectedGame is { IsMsfs: true } msfs && ConnectedDevice(device) is { } msfsDevice)
+            return VisibleMsfsProfiles(msfs, msfsDevice).SelectMany(profile => profile.Bindings)
+                .Where(binding => binding.Input == signal.Token).Distinct();
         if (_profiles.Cliffs is { } cliffs && ConnectedDevice(device) is { } cliffsDevice &&
             GetCliffsSlot(cliffs, cliffsDevice) is { } cliffsSlot &&
             CliffsBindingProfile.EncodeInput(cliffsSlot, signal) is { } cliffsInput)
@@ -665,15 +694,19 @@ public partial class MainWindow
                 binding.Device.Equals(model, StringComparison.OrdinalIgnoreCase))
                 .Select(binding => new GameBinding("Controls", binding.Action, signal.Token));
         }
-        if (_profiles.WarThunder is { } thunder && signal.Kind is "axis" or "button")
+        if (_profiles.WarThunder is { } thunder && signal.Kind is "axis" or "button" or "hat")
         {
             var (vendor, product) = ControllerProductIds(device);
             if (thunder.FindDevice(vendor, product) is not { } mapped)
                 return [];
-            string? key = signal.Kind == "axis" && mapped.AxesCount == 8 && mapped.AxesOffset >= 0
-                ? $"axisId:{mapped.NativeDirectInputAxis(signal.Index)}"
-                : signal.Kind == "button" && signal.Index <= mapped.ButtonsCount && mapped.ButtonsOffset >= 0
-                    ? $"joyButton:{mapped.NativeButton(signal.Index)}" : null;
+            var layout = WarThunderController(ConnectedDevice(device));
+            int? nativeSlot = layout?.Slot(mapped, signal) ?? (layout is null && signal.Kind == "button" ? signal.Index : null);
+            if (nativeSlot is null)
+                return [];
+            string? key = signal.Kind == "axis" && mapped.AxesOffset >= 0
+                ? $"axisId:{mapped.NativeAxisSlot(nativeSlot.Value)}"
+                : nativeSlot <= mapped.ButtonsCount && mapped.ButtonsOffset >= 0
+                    ? $"joyButton:{mapped.NativeButton(nativeSlot.Value)}" : null;
             return thunder.ReadBindings(WarThunderKnownAxisIds()).Where(binding => binding.Input.Equals(key, StringComparison.Ordinal))
                 .Select(binding => binding with { Input = signal.Token });
         }
@@ -682,30 +715,56 @@ public partial class MainWindow
 
     private void ActionSearchChanged(object sender, TextChangedEventArgs e) => RenderActionList();
 
+    private ActionRow[] _actionRows = [];
+    private string? _listedGame;
+    private string? _listedSearch;
+    private (bool Buttons, bool Axes) _compatibleInputs = (true, true);
+
     private void RenderActionList()
     {
-        if (ActionPicker is null || ActionSearch is null)
+        if (ActionPicker is null || ActionSearch is null || _readingDiagramSources)
             return;
-        bool reveal = _selectAssignedAction;
-        var selected = reveal ? _assignedAction : (ActionPicker.SelectedItem as ActionRow)?.Action;
-        _selectAssignedAction = false;
         var search = ActionSearch.Text.Trim();
-        IEnumerable<GameAction> matching = _actions;
-        if (_control is not null)
-        {
-            bool axis = _control.Kind.Equals("axis", StringComparison.OrdinalIgnoreCase);
-            matching = matching.Where(action => action.IsAxis == axis);
-        }
-        if (search.Length > 0)
-            matching = matching.Where(action => MatchesActionSearch(action, search));
-        var rows = matching.Select(action => new ActionRow(action)).ToArray();
-        var view = new ListCollectionView(rows);
+        var matching = search.Length == 0 ? _actions : _actions.Where(action => MatchesActionSearch(action, search));
+        var game = SelectedGame;
+        // Replacing the grouped view resets WPF's scroll position, even if all
+        // of the rows are identical. Only the catalog or a search can change it.
+        if (_listedGame == game?.Id && _listedSearch == search && ActionPicker.ItemsSource is not null &&
+            _actionRows.Select(row => row.Action).SequenceEqual(matching))
+            return;
+        var selected = _listedGame == game?.Id ? (ActionPicker.SelectedItem as ActionRow)?.Action : null;
+        _listedGame = game?.Id;
+        _listedSearch = search;
+        _actionRows = matching.Select(action => new ActionRow(action, game?.IsSwg == true)).ToArray();
+        foreach (var row in _actionRows)
+            row.SetCompatibility(_compatibleInputs);
+        var view = new ListCollectionView(_actionRows);
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ActionRow.Group)));
         ActionPicker.ItemsSource = view;
-        var selectedRow = selected is null ? null : rows.FirstOrDefault(row => SameAction(row.Action, selected));
-        ActionPicker.SelectedItem = selectedRow;
-        if (reveal && selectedRow is not null)
-            Dispatcher.InvokeAsync(() => ScrollAssignedActionIntoView(selectedRow), DispatcherPriority.Loaded);
+        ActionPicker.SelectedItem = selected is null ? null : _actionRows.FirstOrDefault(row => SameAction(row.Action, selected));
+        UpdateAssignButton();
+    }
+
+    private void UpdateActionCompatibility(IReadOnlyList<GremlinRouteView> routes, bool reserved)
+    {
+        bool axes = _control?.Kind.Equals("axis", StringComparison.OrdinalIgnoreCase) == true;
+        bool buttons = !axes;
+        if (_control is null)
+            buttons = axes = true;
+        else if (reserved)
+            buttons = axes = false;
+        else if (routes.Any(route => route.Target.Output is not null))
+        {
+            // A transform can make a physical axis send buttons or a button drive an axis.
+            buttons = routes.Any(route => route.Target.Output?.Kind == "button");
+            axes = routes.Any(route => route.Target.Output?.Kind == "axis");
+        }
+        if (_compatibleInputs != (buttons, axes))
+        {
+            _compatibleInputs = (buttons, axes);
+            foreach (var row in _actionRows)
+                row.SetCompatibility(_compatibleInputs);
+        }
         UpdateAssignButton();
     }
 
@@ -713,13 +772,14 @@ public partial class MainWindow
     private void UpdateAssignButton()
     {
         if (AssignButton is not null)
-            AssignButton.IsEnabled = CurrentAddress is { } address && !IsGremlinModifier(address) &&
-                _plan.GetPhysicalSignal(PhysicalAddress(address, _hardware))?.IsButtonOffPosition != true &&
-                ActionPicker.SelectedItem is ActionRow;
+            AssignButton.IsEnabled = !_readingDiagramSources && CurrentAddress is not null &&
+                ActionPicker.SelectedItem is ActionRow { Compatible: true };
         if (WarThunderAxisSettingsButton is not null)
-            WarThunderAxisSettingsButton.Visibility = SelectedGame?.Kind == GameKind.WarThunder &&
-                ActionPicker.SelectedItem is ActionRow { Action: var action } && WarThunderAxisId(action) is not null
-                ? Visibility.Visible : Visibility.Collapsed;
+        {
+            WarThunderAxisSettingsButton.Visibility = SelectedGame?.Kind == GameKind.WarThunder ? Visibility.Visible : Visibility.Collapsed;
+            WarThunderAxisSettingsButton.IsEnabled = !_readingDiagramSources &&
+                ActionPicker.SelectedItem is ActionRow { Action: var action } && WarThunderAxisId(action) is not null;
+        }
     }
 
     private void AssignmentSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -730,25 +790,15 @@ public partial class MainWindow
             ? "Edit this binding in the base layer, or route this Shift control to its own vJoy input."
             : row is null ? "Select an assigned action to remove it from this control."
             : "Remove the selected action from this control when the plan’s bindings are applied.";
-        if (row is not null)
-        {
-            RevealAssignedAction(row.Action);
-            RenderActionList();
-        }
     }
     private void ActionDoubleClicked(object sender, MouseButtonEventArgs e) => StageAction();
     private void AddAssignment(object sender, RoutedEventArgs e) => StageAction();
 
     private void StageAction()
     {
-        if (_startingNative || _exportInProgress || SelectedGame is not { } game || CurrentAddress is not { } address || IsGremlinModifier(address) ||
-            ActionPicker.SelectedItem is not ActionRow { Action: var action })
+        if (_startingNative || _exportInProgress || _readingDiagramSources || SelectedGame is not { } game ||
+            CurrentAddress is not { } address || ActionPicker.SelectedItem is not ActionRow { Compatible: true, Action: var action })
             return;
-        if (_plan.GetPhysicalSignal(PhysicalAddress(address, _hardware)) is { IsButtonOffPosition: true } position)
-        {
-            Notify($"{_control?.Name} · {position}");
-            return;
-        }
         if ((AssignmentPicker.ItemsSource as IEnumerable<AssignmentRow>)?.Any(row =>
             SameAction(row.Action, action) && (row.Edit is { RemoveInput: null } || row.Original is not null)) == true)
         {
@@ -832,7 +882,7 @@ public partial class MainWindow
         {
             var physical = PhysicalAddress(address, _hardware);
             RememberPhysicalInput(physical, signal);
-            UpdateControl(revealAssignment: true);
+            UpdateControl();
             Notify($"{_control.Name} · {signal}");
         }
     }
@@ -946,7 +996,7 @@ public partial class MainWindow
             RememberPhysicalInput(physical, signal);
             Notify($"Learned {signal} · {address.Layer}");
         }
-        UpdateControl(revealAssignment: signal is not null);
+        UpdateControl();
     }
 
     private void StopLearning()
@@ -982,8 +1032,24 @@ public partial class MainWindow
         return ((int)(value & 0xffff), (int)(value >> 16));
     }
 
-    private sealed record ActionRow(GameAction Action)
+    private sealed class ActionRow(GameAction action, bool swg = false) : INotifyPropertyChanged
     {
+        public GameAction Action { get; } = action;
+        public bool Compatible { get; private set; } = true;
+        public string UnavailableHint => Action.Map == "Ground" && swg
+            ? "SWG ground controls use keyboard shortcuts. Set up a keyboard route in vJoy settings."
+            : Action.IsAxis ? "Choose an axis or a vJoy axis output." : "Choose a button or a vJoy button output.";
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public void SetCompatibility((bool Buttons, bool Axes) inputs)
+        {
+            bool compatible = !(swg && Action.Map == "Ground") && (Action.IsAxis ? inputs.Axes : inputs.Buttons);
+            if (Compatible == compatible)
+                return;
+            Compatible = compatible;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Compatible)));
+        }
+
         public string Name => Action.Name;
         public string Group => string.Join(" / ", new[] { Action.Category, Action.Section }
             .Where(part => !string.IsNullOrWhiteSpace(part)).Distinct()).ToUpperInvariant();

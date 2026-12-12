@@ -32,6 +32,12 @@ public partial class MainWindow
         catch (Exception error) { Notify($"Controller detection failed. {error.Message}"); }
         var layouts = PlannedLayouts();
         ControllerPlanInputs.PairAvailable(_plan, layouts, _connected);
+        if (SelectedGame is { } game)
+        {
+            if (game.IsMsfs)
+                RefreshMsfsBindings(game);
+            TrackNewGameOutputs(game);
+        }
         RenderDeviceList();
         RefreshNativePlay();
         QueuePairedControllerReads(layouts);
@@ -42,6 +48,7 @@ public partial class MainWindow
     private IReadOnlyList<JoystickDevice> RefreshConnectedDevices()
     {
         _rewiredInputLayouts.Clear();
+        _warThunderLayouts.Clear();
         _connected = [];
         _cliffsDeviceNames.Clear();
         _input ??= new DirectInputReader();

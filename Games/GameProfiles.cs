@@ -44,7 +44,8 @@ internal sealed record GameProfiles
         if (kind == GameKind.Swg && SwgCatalog is { SourceFiles.Count: > 0 } swg)
             return this with { SwgNative = SwgNativeProfile.Load(swg.SourceFiles) };
         if (kind is GameKind.Msfs2020 or GameKind.Msfs2024)
-            return this with { Msfs = ReadMsfsProfiles(folder, kind == GameKind.Msfs2024, path) };
+            return this with { Msfs = ReadMsfsProfiles(folder, kind == GameKind.Msfs2024, path)
+                .Where(profile => profile.IsShared).ToArray() };
         if (path is null || !File.Exists(path))
             return this;
 
@@ -64,7 +65,8 @@ internal sealed record GameProfiles
             case GameKind.Il2:
                 return this with
                 {
-                    Il2Bindings = globalIl2 ? Il2Profile.Load(path).Bindings : Il2Game.LoadBindings(path),
+                    Il2Bindings = globalIl2 && Il2Game.NeedsCompanion(path)
+                        ? Il2Profile.Load(path).Bindings : Il2Game.LoadBindings(path),
                     Il2Slots = Il2JoystickSlots.Load(folder)
                 };
             default:
@@ -72,9 +74,12 @@ internal sealed record GameProfiles
         }
     }
 
-    private static MsfsBindingProfile[] ReadMsfsProfiles(string folder, bool is2024, string? selected)
+    internal static MsfsBindingProfile[] ReadMsfsProfiles(string folder, bool is2024, string? selected,
+        bool requireReadable = false)
     {
-        var paths = new[] { selected }.OfType<string>().Concat(MsfsGame.FindProfiles(folder, is2024))
+        selected = MsfsCloudBindingWrites.ResolveSelection(selected);
+        var paths = new[] { selected }.OfType<string>()
+            .Concat(MsfsGame.ProfileCandidates(folder, is2024, selected, requireReadable))
             .Distinct(StringComparer.OrdinalIgnoreCase);
         var profiles = new List<MsfsBindingProfile>();
         foreach (string path in paths)
@@ -82,6 +87,8 @@ internal sealed record GameProfiles
             try { profiles.Add(MsfsBindingProfile.Load(path)); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or XmlException)
             {
+                if (requireReadable && (MsfsBindingProfile.IsCloudPath(path) || MsfsGame.SteamRemote(path, is2024) is not null))
+                    throw new InvalidDataException("A Flight Simulator controller preset could not be read. Finish syncing the game before applying bindings. No presets were changed.", error);
                 if (path == selected)
                     throw;
             }

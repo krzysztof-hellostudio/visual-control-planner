@@ -44,24 +44,49 @@ internal static class SquadronsGame
         ["PowerTransferMenuSelect"] = "Shield/Power Menu Select", ["ConversationSkip"] = "Skip Conversation"
     };
 
-    private static string SettingsRoot => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-    private static string[] SettingsFolders() =>
-    [
-        Path.Combine(SettingsRoot, "STAR WARS Squadrons Steam", "settings"),
-        Path.Combine(SettingsRoot, "STAR WARS Squadrons", "settings")
-    ];
+    public static string DefaultSettingsFolder => SettingsFolderForInstall(null);
 
-    public static string DefaultSettingsFolder
+    internal static string SettingsFolderForInstall(string? installFolder) =>
+        ResolveSettingsFolder(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            installFolder, GameInstallations.SquadronsFolders());
+
+    internal static string ResolveSettingsFolder(string documents, string? selected, IEnumerable<string> installations)
     {
-        get
+        string steam = Path.Combine(documents, "STAR WARS Squadrons Steam", "settings");
+        string standard = Path.Combine(documents, "STAR WARS Squadrons", "settings");
+        string ForGame(string folder)
         {
-            var folders = SettingsFolders();
-            return folders.FirstOrDefault(folder => File.Exists(Path.Combine(folder, ProfileName)))
-                ?? folders.FirstOrDefault(Directory.Exists) ?? folders[0];
+            var common = Directory.GetParent(folder);
+            return common?.Name.Equals("common", StringComparison.OrdinalIgnoreCase) == true &&
+                common.Parent?.Name.Equals("steamapps", StringComparison.OrdinalIgnoreCase) == true
+                ? steam : standard;
         }
+
+        if (GameInstallations.NormalizePath(selected) is { } path)
+        {
+            if (File.Exists(Path.Combine(path, ProfileName)) ||
+                path.Equals(steam, StringComparison.OrdinalIgnoreCase) || path.Equals(standard, StringComparison.OrdinalIgnoreCase))
+                return path;
+            if (File.Exists(Path.Combine(path, "starwarssquadrons.exe")))
+                return ForGame(path);
+        }
+
+        // A save can outlive its installation. Prefer a verified client and,
+        // when both are installed, the one that already has a save.
+        var locations = installations.Select(ForGame).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        bool HasSave(string path) => File.Exists(Path.Combine(path, ProfileName));
+        if (locations.Length > 0)
+            return locations.FirstOrDefault(HasSave) ?? locations[0];
+        if (HasSave(steam) != HasSave(standard))
+            return HasSave(steam) ? steam : standard;
+        return !Directory.Exists(steam) && Directory.Exists(standard) ? standard : steam;
     }
 
-    public static string? FindProfile() => SettingsFolders().Select(folder => Path.Combine(folder, ProfileName)).FirstOrDefault(File.Exists);
+    public static string? FindProfile(string? installFolder = null)
+    {
+        string path = Path.Combine(SettingsFolderForInstall(installFolder), ProfileName);
+        return File.Exists(path) ? path : null;
+    }
 
     public static IReadOnlyList<GameAction> LoadActions(string? path)
     {

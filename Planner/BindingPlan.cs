@@ -10,7 +10,11 @@ namespace VisualControlsBinder.Planner;
 
 internal sealed record ControlAddress(string Device, string Control, string Layer);
 internal sealed record LearnedControl(ControlAddress Address, string Token);
-internal sealed record HardwareShiftControl(string Device, string Control);
+internal sealed record HardwareShiftControl(string Device, string Control)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Detected { get; init; }
+}
 internal sealed record BindingEdit(string Game, ControlAddress Address, GameAction Action, string? RemoveInput = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -299,22 +303,25 @@ internal sealed class BindingPlan
     }
 
     public bool IsHardwareShift(ControlAddress address) =>
-        HardwareShiftControls?.Contains(new HardwareShiftControl(address.Device, address.Control)) == true;
+        HardwareShiftControls?.Any(item => item.Device == address.Device && item.Control == address.Control) == true;
 
-    public void SetHardwareShift(ControlAddress address, bool enabled)
+    public void SetHardwareShift(ControlAddress address, bool enabled, bool detected = false)
     {
-        var marker = new HardwareShiftControl(address.Device, address.Control);
+        var existing = HardwareShiftControls?.FirstOrDefault(item => item.Device == address.Device && item.Control == address.Control);
+        if (detected && existing is { Detected: false })
+            return;
+        if (existing is not null)
+        {
+            if (enabled && existing.Detected == detected)
+                return;
+            HardwareShiftControls!.Remove(existing);
+            if (HardwareShiftControls.Count == 0)
+                HardwareShiftControls = null;
+        }
         if (enabled)
         {
             HardwareShiftControls ??= [];
-            if (!HardwareShiftControls.Contains(marker))
-                HardwareShiftControls.Add(marker);
-        }
-        else
-        {
-            HardwareShiftControls?.Remove(marker);
-            if (HardwareShiftControls?.Count == 0)
-                HardwareShiftControls = null;
+            HardwareShiftControls.Add(new HardwareShiftControl(address.Device, address.Control) { Detected = detected });
         }
     }
 
@@ -391,7 +398,7 @@ internal sealed class BindingPlan
             throw new InvalidDataException("This plan contains an invalid unlearned control.");
         if (plan.HardwareShiftControls is { } hardwareShifts &&
             (hardwareShifts.Any(item => item is null || string.IsNullOrWhiteSpace(item.Device) || string.IsNullOrWhiteSpace(item.Control)) ||
-             hardwareShifts.Distinct().Count() != hardwareShifts.Count))
+             hardwareShifts.DistinctBy(marker => (marker.Device, marker.Control)).Count() != hardwareShifts.Count))
             throw new InvalidDataException("This plan contains an invalid hardware shift control.");
         if (plan.WarThunderAxes is { } axisEdits &&
             (axisEdits.Any(edit => edit is null || !edit.IsValid()) ||
@@ -443,8 +450,18 @@ internal sealed class BindingPlan
             throw new InvalidDataException("This plan contains an invalid DCS profile selection.");
         if (plan.NativeRuntime?.Any(item => string.IsNullOrWhiteSpace(item.Key) || item.Value is null || !item.Value.IsValid()) == true)
             throw new InvalidDataException("This plan contains an invalid native runtime setup.");
+        // Both uncommitted assignments and previously applied vJoy routes
+        // may come from an older plan with model-specific input events.
+        for (int i = 0; i < plan.Edits.Count; i++)
+            if (plan.Edits[i].Game == "msfs-2024")
+                plan.Edits[i] = SharedMsfsEdit(plan.Edits[i]);
+        if (plan.NativeRuntime?.TryGetValue("msfs-2024", out var msfs) == true)
+            plan.NativeRuntime["msfs-2024"] = msfs with { GameBindings = msfs.GameBindings.Select(SharedMsfsEdit).ToArray() };
         plan.Version = plan.NativeRuntime is null ? 3 : NativePlanVersion;
         return plan;
+
+        static BindingEdit SharedMsfsEdit(BindingEdit edit) =>
+            edit with { Action = MsfsGame.SharedAction(edit.Action) };
     }
 
     private static bool ValidDevice(PlannedDevice device) => !string.IsNullOrWhiteSpace(device.LayoutId)
@@ -494,7 +511,8 @@ internal sealed record GameTarget(string Id, string Name, string Folder, GameKin
         new("star-wars-squadrons", "Star Wars: Squadrons", SquadronsGame.DefaultSettingsFolder, GameKind.Squadrons),
         new("msfs-2020", "Microsoft Flight Simulator 2020", MsfsGame.DefaultFolder(false), GameKind.Msfs2020),
         new("msfs-2024", "Microsoft Flight Simulator 2024", MsfsGame.DefaultFolder(true), GameKind.Msfs2024),
-        new("kerbal-space-program", "Kerbal Space Program", GameInstallations.SteamGame("Kerbal Space Program"), GameKind.KerbalSpaceProgram),
+        new("kerbal-space-program", "Kerbal Space Program", GameInstallations.SteamGame("Kerbal Space Program", "220200",
+            StandaloneFlightSimInstalls.IsKerbal, StandaloneFlightSimInstalls.FindKerbal), GameKind.KerbalSpaceProgram),
         .. ClassicStarWarsGame.Editions.Select(edition => new GameTarget(edition.Id, edition.Name,
             edition.InstallFolder, GameKind.ClassicStarWars)),
         new("custom-vjoy", "Custom controls", "", GameKind.CustomVJoy)

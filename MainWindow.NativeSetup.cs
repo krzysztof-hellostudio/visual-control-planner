@@ -67,7 +67,7 @@ public partial class MainWindow
             bool paused = false;
             if (needsChange)
             {
-                EnsureNativeGameClosed(NativeGameExecutable(game, updated));
+                EnsureNativeGameClosed(game, updated);
                 _startingNative = applying = true;
                 UpdateNativePlayButton();
                 paused = _nativeEngine?.IsRunning == true;
@@ -87,7 +87,7 @@ public partial class MainWindow
             });
             InvalidateRoutedGameBindings();
             RefreshNativePlay();
-            UpdateControl(revealAssignment: true);
+            UpdateControl();
             QueueDiagramRefresh();
 
             string status = !current.Installed ? "Saved to the plan. Install vJoy to apply these settings in Windows."
@@ -138,14 +138,13 @@ public partial class MainWindow
         }
     }
 
-    private void OpenHidHideSettings(object sender, RoutedEventArgs e)
+    private async void OpenHidHideSettings(object sender, RoutedEventArgs e)
     {
         if (SelectedGame is not { } game || _startingNative)
             return;
         var migration = MigrateLegacyRouting(game);
         if (migration is not null)
             ShowNativeMessage(migration);
-        var settings = NativeSettings(game);
         var issues = new List<string>();
         DriverHidHideState state;
         IReadOnlyList<DriverHidHideDevice> devices;
@@ -163,7 +162,15 @@ public partial class MainWindow
         }
         try
         {
-            string? detected = NativeGameExecutable(game, settings with { GameExecutable = null });
+            var plan = _plan;
+            var folder = GameFolder(game);
+            int request = _catalogRequest;
+            HidHideSettingsButton.IsEnabled = false;
+            var source = NativeSettings(game).CustomActionOrigin?.Executable;
+            var detected = await Task.Run(() => GameExecutables.Resolve(game, folder, source: source));
+            if (_closed || _startingNative || !IsCurrentGameRequest(plan, game, request))
+                return;
+            var settings = NativeSettings(game);
             var slots = NativeDeviceNames(game);
             var pairings = slots.Keys.Select(slot => (Slot: slot, Pair: NativeDevicePairing(settings, slot)))
                 .Where(item => item.Pair is not null).ToDictionary(item => item.Slot, item => item.Pair!.InstanceId, StringComparer.Ordinal);
@@ -172,6 +179,7 @@ public partial class MainWindow
                 ApplyNativeEditorChanges(game, updated);
         }
         catch (Exception error) { ShowNativeMessage(error.Message); }
+        finally { HidHideSettingsButton.IsEnabled = true; }
     }
 
     private const string ApplyVJoyBindingsHelp = "Write this plan’s vJoy assignments to the game now, with or without remapping running.";
@@ -200,22 +208,41 @@ public partial class MainWindow
 
         var panel = new StackPanel();
         Func<Task>? change = null;
-        string? profile = game.IsMsfs ? _plan.SourceProfiles.GetValueOrDefault(MsfsBindingProfileKey(game))
-            : RoutedGameProfilePath(game);
-        AddSetting(game.IsMsfs ? "Device preset" : "Binding destination",
-            profile ?? (game.IsMsfs ? "Automatically select the vJoy preset" : "Automatically find the game's binding file"),
-            game.IsMsfs ? "Change preset…" : "Choose file…",
-            "Choose which saved game controls VCP updates with your plan’s vJoy assignments.",
-            game.IsMsfs ? () => ChooseMsfsBindingProfile(game) :
-            UsesDeviceProfileWriter(game) ? null : () => PickRoutedGameProfile(game));
-        var folder = GameFolder(game);
-        AddSetting("Game location", Directory.Exists(folder) ? folder : "Automatically look for the game",
-            "Browse…", "Point VCP at the installation so it can find the game’s controls and binding files.",
-            () => ChooseGameFolder(owner, game));
-
         try
         {
-            if (ReviewWindow.Show(owner, "Game binding location", panel, "Done", 650, 285) && change is not null)
+            bool chooseFile = game.Kind is GameKind.Elite or GameKind.CliffsOfDover or GameKind.Squadrons ||
+                game.Kind == GameKind.Il2 && _il2Aircraft.IsGlobal;
+            string? profile = game.IsMsfs ? _plan.SourceProfiles.GetValueOrDefault(MsfsBindingProfileKey(game))
+                : chooseFile ? CurrentProfilePath(game) : RoutedGameProfilePath(game);
+            if (string.IsNullOrWhiteSpace(profile))
+                profile = null;
+            string? presets = game.IsMsfs && _msfsVJoyPresets.Count > 0
+                ? string.Join("   ·   ", _msfsVJoyPresets.OrderBy(item => item.Key).Select(item => $"vJoy {item.Key} → {item.Value}"))
+                : null;
+            AddSetting(game.IsMsfs ? "Device presets" : "Binding destination",
+                presets ?? (game.IsMsfs ? _profiles.Msfs.FirstOrDefault(item => item.IsSelected(profile))?.DisplayName : profile)
+                    ?? (game.IsMsfs ? "Find or create each vJoy preset automatically" : "Automatically find the game's binding file"),
+                game.IsMsfs ? "Change preset…" : "Choose file…",
+                "Choose which saved game controls VCP updates with your plan’s vJoy assignments.",
+                game.IsMsfs || chooseFile ? () => ChooseControllerFile(game) :
+                UsesDeviceProfileWriter(game) ? null : () => PickRoutedGameProfile(game));
+            if (game.Kind != GameKind.Squadrons)
+            {
+                var folder = GameFolder(game);
+                AddSetting("Game location", Directory.Exists(folder) ? folder : "Automatically look for the game",
+                    "Browse…", "Point VCP at the installation so it can find the game’s controls and binding files.",
+                    () => ChooseGameFolder(owner, game));
+            }
+
+            bool showGuide = game.Kind == GameKind.Msfs2024 && UsesVirtualRoutes(game);
+            if (showGuide)
+                AddSetting("MSFS 2024 setup", "Match the presets to each vJoy once in the simulator.", "Match presets…",
+                    "See which presets to choose and how to apply them to every airplane.", () =>
+                    {
+                        ShowMsfsPresetGuide(_msfsGuideTargets);
+                        return Task.CompletedTask;
+                    });
+            if (ReviewWindow.Show(owner, "Game binding location", panel, "Done", 650, showGuide ? 350 : 285) && change is not null)
                 await change();
         }
         catch (Exception error) { ShowNativeMessage(error.Message); }
@@ -382,23 +409,33 @@ public partial class MainWindow
 
 
 
+    private static async Task CommitDeviceProfileWrites(RoutedGameExport export)
+    {
+        if (export.MsfsCloudVersion is { } version)
+        {
+            export.EnsureClosed?.Invoke();
+            await Task.Run(() => MsfsCloudBindingWrites.Commit(export.Writes, version, export.PresetActivation));
+        }
+        else
+            NativeBindingWrites.Commit(export.Writes, export.EnsureClosed);
+    }
+
     private async Task CommitNativeGameExport(string scope, RoutedGameExport export,
         IReadOnlyList<BindingEdit> edits, NativePlanSettings settings)
     {
-        if (export.Writes.Count > 0)
-        {
-            if (export.MsfsCloudVersion is { } version)
-            {
-                export.EnsureClosed?.Invoke();
-                await Task.Run(() => MsfsCloudBindingWrites.Commit(export.Writes, version));
-            }
-            else
-                NativeBindingWrites.Commit(export.Writes, export.EnsureClosed);
-        }
+        var plan = _plan;
+        if (export.Writes.Count > 0 || export.PresetActivation is not null)
+            await CommitDeviceProfileWrites(export);
         if (export.ProfilePath is not null)
-            _plan.SetRoutedProfile(scope, "", export.ProfilePath);
-        _plan.Edits.RemoveAll(edit => edit.Game == scope && edits.Contains(edit));
-        _plan.SetNativeSettings(scope, settings with { GameBindings = export.ProfilePath is null ? edits.Where(edit => edit.RemoveInput is null).ToArray() : edits });
+            plan.SetRoutedProfile(scope, "", export.ProfilePath);
+        plan.Edits.RemoveAll(edit => edit.Game == scope && edits.Contains(edit));
+        plan.SetNativeSettings(scope, plan.NativeSettings(scope) with
+        {
+            StarCitizenVJoySlots = export.StarCitizenSlots ?? settings.StarCitizenVJoySlots,
+            GameBindings = export.ProfilePath is null ? edits.Where(edit => edit.RemoveInput is null).ToArray() : edits
+        });
+        if (!ReferenceEquals(plan, _plan))
+            return;
         InvalidateRoutedGameBindings();
         RefreshNativePlay();
     }

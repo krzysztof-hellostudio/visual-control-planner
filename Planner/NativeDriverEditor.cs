@@ -74,7 +74,7 @@ internal static class NativeDriverEditor
     public static NativePlanSettings? EditVisibility(Window owner, NativePlanSettings settings,
         IReadOnlyDictionary<string, string> slots, IReadOnlyDictionary<string, Guid> pairings,
         IReadOnlyList<DriverHidHideDevice> devices, DriverHidHideState current,
-        string? detectedGameExecutable = null, string? liveStatusMessage = null)
+        IReadOnlyList<string> detectedGameExecutables, string? liveStatusMessage = null)
     {
         var window = EditorWindow(owner, "HidHide Settings", 760);
         window.MinWidth = 560;
@@ -82,32 +82,47 @@ internal static class NativeDriverEditor
         body.Children.Add(Label(liveStatusMessage ?? (current.Available
             ? current.Active ? "HidHide is active in Windows." : "HidHide is installed and currently inactive."
             : "HidHide is unavailable. You can still choose which controllers this plan should hide.")));
-        body.Children.Add(Label("Check the physical controllers you want to hide from the game when you activate this plan. " +
-            "To show only vJoy from this setup, check every controller you route through vJoy."));
+        body.Children.Add(Label(current.Available && !current.Inverse
+            ? "HidHide will hide checked controllers from all programs except its allowed apps. VCP keeps access while the plan is active."
+            : "Check the physical controllers you want to hide from the game when you activate this plan. " +
+              "To show only vJoy from this setup, check every controller you route through vJoy."));
 
         string? chosenExecutable = settings.GameExecutable;
+        // Importing a file-based game can already have supplied its executable.
+        // Returning to automatic detection must keep that binding source intact.
+        var source = settings.CustomActionOrigin?.Executable;
+        if (string.Equals(source, chosenExecutable, StringComparison.OrdinalIgnoreCase))
+            chosenExecutable = null;
+        if (detectedGameExecutables.Count > 0 && !File.Exists(chosenExecutable))
+            chosenExecutable = null;
         var target = new StackPanel();
-        target.Children.Add(new TextBlock { Text = "Game executable", FontSize = 16, FontWeight = FontWeights.SemiBold });
-        target.Children.Add(Label("Choose the program these settings apply to."));
+        var heading = new TextBlock { FontSize = 16, FontWeight = FontWeights.SemiBold };
+        target.Children.Add(heading);
         var targetPath = Secondary("");
         targetPath.Margin = new Thickness(0, 0, 0, 8);
         AutomationProperties.SetLiveSetting(targetPath, AutomationLiveSetting.Polite);
         target.Children.Add(targetPath);
         var targetActions = new WrapPanel();
-        var browse = new Button { Content = "Choose executable…", Margin = new Thickness(0, 0, 8, 4),
-            ToolTip = "Choose the game’s program if VCP cannot find it automatically." };
+        var browse = new Button { Margin = new Thickness(0, 0, 8, 4) };
         var automatic = new Button { Content = "Use automatic detection", Margin = new Thickness(0, 0, 0, 4),
             ToolTip = "Clear the manually selected program and let VCP look for the game on activation." };
         void RefreshTarget()
         {
-            targetPath.Text = chosenExecutable ?? detectedGameExecutable ?? "VCP will look for the executable when activating the plan.";
-            targetPath.ToolTip = chosenExecutable ?? detectedGameExecutable;
-            automatic.IsEnabled = chosenExecutable is not null;
+            bool manual = chosenExecutable is not null && File.Exists(chosenExecutable);
+            bool found = detectedGameExecutables.Count > 0;
+            heading.Text = manual ? "Game executable · manual" : found ? "Game detected automatically" : "Game not found";
+            targetPath.Text = manual ? chosenExecutable! : found ? string.Join(Environment.NewLine, detectedGameExecutables)
+                : "Choose the game executable if it’s installed. VCP will check again on activation.";
+            targetPath.ToolTip = targetPath.Text;
+            browse.Content = manual ? "Change executable…" : found ? "Override…" : "Choose executable…";
+            browse.ToolTip = found ? "Use one specific game executable instead of automatic detection."
+                : "Choose the program that receives controller input in the game.";
+            automatic.Visibility = chosenExecutable is null ? Visibility.Collapsed : Visibility.Visible;
         }
         browse.Click += (_, _) =>
         {
             var picker = new OpenFileDialog { Title = "Choose the game executable", Filter = "Windows application (*.exe)|*.exe" };
-            if (Path.GetDirectoryName(chosenExecutable ?? detectedGameExecutable) is { } directory && Directory.Exists(directory))
+            if (Path.GetDirectoryName(chosenExecutable ?? detectedGameExecutables.FirstOrDefault()) is { } directory && Directory.Exists(directory))
                 picker.InitialDirectory = directory;
             if (picker.ShowDialog(window) == true)
             {
@@ -128,7 +143,10 @@ internal static class NativeDriverEditor
 
         var (table, collect) = VisibilityDeviceTable(settings, slots, pairings, devices, current.HiddenDevices);
         body.Children.Add(Card(table));
-        return ShowEditor(window, body, () => collect() with { GameExecutable = chosenExecutable });
+        return ShowEditor(window, body, () => collect() with
+        {
+            GameExecutable = chosenExecutable ?? (File.Exists(source) ? source : null)
+        });
     }
 
     internal static (Grid Table, Func<NativePlanSettings> Collect) VisibilityDeviceTable(NativePlanSettings settings,

@@ -31,7 +31,7 @@ public partial class MainWindow
         var edition = game.ClassicEdition ?? throw new InvalidOperationException("Choose the installed game edition.");
         string folder = GameFolder(game);
         var path = ClassicStarWarsGame.BindingPath(edition, folder) ??
-            throw new InvalidOperationException("Choose the Steam game installation in Game Files.");
+            throw new InvalidOperationException("Choose the game installation in Game Files.");
         bool upgrade = ClassicStarWarsGame.UsesAllianceHook(edition, folder);
         var slots = edits.Select(edit => edit.Address.Device).Distinct(StringComparer.Ordinal).Take(2).ToArray();
         if (!upgrade && slots.Length != 1)

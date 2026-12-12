@@ -10,10 +10,7 @@ public partial class MainWindow
 
     private string? ExportSquadrons(GameTarget game, IReadOnlyList<BindingEdit> edits)
     {
-        var path = SquadronsProfile(game) ?? throw new InvalidOperationException("Choose the Squadrons settings file first.");
-        if (!Path.GetFileName(path).Equals(SquadronsGame.ProfileName, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException($"Choose the game's {SquadronsGame.ProfileName} settings file to write native bindings.");
-        var profile = Games.SquadronsProfile.Load(path);
+        var profile = OpenSquadronsProfile(game, edits.Where(edit => edit.RemoveInput is null).Select(edit => edit.Action));
         var slots = new HashSet<int>();
         var usedDevices = new Dictionary<string, Guid>();
         foreach (var group in edits.GroupBy(edit => edit.Address.Device))
@@ -38,6 +35,12 @@ public partial class MainWindow
             throw new InvalidOperationException("A controller changed. Check its Squadrons joystick slot and write the bindings again.");
         profile.SaveChanges();
         return "Updated the Squadrons control settings.";
+    }
+
+    private SquadronsProfile OpenSquadronsProfile(GameTarget game, IEnumerable<GameAction> actions)
+    {
+        string path = SquadronsProfile(game) ?? Path.Combine(SquadronsGame.SettingsFolderForInstall(GameFolder(game)), SquadronsGame.ProfileName);
+        return Games.SquadronsProfile.OpenForWrite(path, actions);
     }
 
     private int? SquadSlot(SquadronsProfile profile, JoystickDevice device)

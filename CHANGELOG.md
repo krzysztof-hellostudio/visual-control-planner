@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.2) — 2026-12-12
+
+- Flight Simulator 2024 setup shows which General and Airplanes presets to select for each physical controller or vJoy and how to apply them across aircraft. VCP can create missing presets in Microsoft Store saves and keeps individual aircraft presets intact.
+- VCP refreshes bindings when a supported game saves its controls. In vJoy mode, changes that match a single known control can update the open plan. Use **Save plan…** to keep them.
+- Switch controllers from the photo strip in **Binding diagram…**. Related controls stay together on busy layouts. Click a number to highlight its assignment or hover to read the full label.
+- The action list keeps your place when you switch inputs and dims incompatible actions. Supported VKB Gunfighter SCG layouts now identify the hardware Shift1 button even when it sends no separate Windows input.
+- VCP finds more game installations and control profiles across launchers. When you use **Hide controllers**, VCP detects the game clients in your selected installation for HidHide.
+- Auto-map respects the joystick button limits of Kerbal Space Program and the supported X-Wing and TIE Fighter editions.
+- **Update available** opens the latest public release on GitHub.
+
 ## [1.1](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.1) — 2026-12-11
 
 - Live vJoy remapping with virtual-device setup, HidHide controls, a patch bay, and input and output monitoring.

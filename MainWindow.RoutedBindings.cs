@@ -15,7 +15,7 @@ public partial class MainWindow
     private (string Path, DateTime Stamp, long Length, WarThunderProfile Profile)? _routedThunderRead;
     private (SwgCatalog Catalog, SwgNativeProfile Profile)? _routedSwgRead;
 
-    private static bool SupportsRoutedGameBindings(GameTarget game) => game.IsStarCitizen || game.IsSwg || game.Kind == GameKind.WarThunder || UsesDeviceProfileWriter(game);
+    internal static bool SupportsRoutedGameBindings(GameTarget game) => game.IsStarCitizen || game.IsSwg || game.Kind == GameKind.WarThunder || UsesDeviceProfileWriter(game);
 
     private static bool CanWriteRoutedAction(GameTarget game, GameAction action) =>
         game.IsStarCitizen || game.Kind == GameKind.WarThunder || game.IsSwg && action.Map == "Space" || UsesDeviceProfileWriter(game);
@@ -39,7 +39,7 @@ public partial class MainWindow
             return RoutedProfileFile(game, selected);
         if (game.IsSwg)
             return _plan.CharacterProfiles.TryGetValue(game.Id, out var character) ? RoutedProfileFile(game, character)
-                : _profiles.SwgCatalog?.SourceFiles.FirstOrDefault(SwgCatalog.IsSpaceProfile);
+                : _profiles.SwgCatalog?.SourceFiles.FirstOrDefault(SwgCatalog.IsSpaceProfile) ?? _profiles.SwgCatalog?.SourceFiles.FirstOrDefault();
         if (game.Kind == GameKind.WarThunder)
             return FlightProfilePath(game, refreshWarThunder);
         return game.IsStarCitizen ? StarCitizenGame.FindProfile(GameFolder(game)) : null;
@@ -97,8 +97,8 @@ public partial class MainWindow
                     throw new InvalidDataException("Choose a Star Citizen profile with a registered vJoy joystick in a unique slot.");
                 var settings = NativeSettings(game);
                 var bindingDevices = GameBindingDevices(game, settings);
-                var slots = profile.IsActiveProfile && registered.Length == 0 && bindingDevices.Length <= 1 ? new Dictionary<int, int>() :
-                    ConfirmStarCitizenSlots(RoutedDeviceIds(game), bindingDevices, registered, StarCitizenSlotMappings(game, selected));
+                var slots = profile.IsActiveProfile && registered.Length == 0 ? new Dictionary<int, int>() :
+                    ConfirmStarCitizenSlots(RoutedDeviceIds(game), bindingDevices, registered, StarCitizenSlotMappings(game, selected), profile.IsActiveProfile);
                 if (slots is null)
                     return;
                 if (slots.Count > 0 || settings.StarCitizenVJoySlots is not null)
@@ -107,8 +107,7 @@ public partial class MainWindow
             else if (game.IsSwg)
             {
                 var catalog = SwgCatalog.Load(GameFolder(game), selected);
-                selected = catalog.SourceFiles.FirstOrDefault(SwgCatalog.IsSpaceProfile)
-                    ?? throw new InvalidDataException("Choose a character with a saved SWG Space keymap.");
+                selected = catalog.SourceFiles.FirstOrDefault(SwgCatalog.IsSpaceProfile) ?? catalog.SourceFiles.First();
             }
             else
                 _ = WarThunderProfile.Load(selected);
@@ -124,13 +123,30 @@ public partial class MainWindow
         .Select(row => row.Target.Output?.DeviceId).OfType<int>().Distinct().Order().ToArray();
 
     private Dictionary<int, int>? ConfirmStarCitizenSlots(int[] routedIds, int[] bindingIds, int[] registered,
-        IReadOnlyDictionary<int, int>? existing)
+        IReadOnlyDictionary<int, int>? existing, bool canRegister)
     {
         var ids = bindingIds.Concat(routedIds).Distinct().ToArray();
         var result = (existing ?? new Dictionary<int, int>())
             .Where(pair => !ids.Contains(pair.Key) && registered.Contains(pair.Value))
             .ToDictionary(pair => pair.Key, pair => pair.Value);
         var slots = registered.Except(result.Values).ToList();
+        if (canRegister && ids.Length > slots.Count)
+        {
+            // Confirm who owns each stored slot. The active profile can add
+            // the remaining controllers, even when all have pending edits.
+            var available = ids.ToList();
+            foreach (int slot in slots)
+            {
+                var choices = available.OrderBy(id => existing?.GetValueOrDefault(id) != slot)
+                    .Select(id => new StarCitizenDeviceChoice(id)).ToArray();
+                var chosen = ReviewWindow.Pick(this, $"Which vJoy is Joystick {slot} in Star Citizen?", choices);
+                if (chosen is null)
+                    return null;
+                result.Add(chosen.Id, slot);
+                available.Remove(chosen.Id);
+            }
+            return result;
+        }
         if (bindingIds.Length > slots.Count)
             throw new InvalidDataException("Choose a Star Citizen profile with a joystick slot for each vJoy device used in game bindings.");
         if (ids.Length == 0 || (slots.Count == 1 && ids.Length == 1 && result.Count == 0))
@@ -158,6 +174,16 @@ public partial class MainWindow
 
     private IReadOnlyDictionary<int, int>? StarCitizenSlotMappings(GameTarget game, string path) =>
         SameRoutedProfile(game, _plan.GetRoutedProfile(ScopeOf(game), ""), path) ? NativeSettings(game).StarCitizenVJoySlots : null;
+
+    private IReadOnlyDictionary<int, int>? StarSlots(GameTarget game, string path, StarCitizenProfile profile, int? established) =>
+        StarCitizenSlotMappings(game, path) ??
+            (established is { } id && StarCitizenVJoyBindings.SingleRegisteredSlot(profile) is { } slot
+                ? new Dictionary<int, int> { [id] = slot } : null);
+
+    private sealed record StarCitizenDeviceChoice(int Id)
+    {
+        public override string ToString() => $"vJoy {Id}";
+    }
 
     private sealed record StarCitizenSlotChoice(int? Slot)
     {
@@ -246,8 +272,14 @@ public partial class MainWindow
         {
             var saved = NativeSettings(game).GameBindings.Where(edit => edit.RemoveInput is null && edit.RoutedOutput is not null)
                 .ToLookup(edit => edit.RoutedOutput!);
-            return outputs.Distinct().ToDictionary(output => output, output => new RoutedBindingRead(saved[output]
-                .Select(edit => new GameBinding(edit.Action.Map, edit.Action.Id, ProfileSignal(output)?.Token ?? "")).Distinct().ToArray()));
+            return outputs.Distinct().ToDictionary(output => output, output =>
+            {
+                string token = ProfileSignal(output)?.Token ?? "";
+                IEnumerable<GameBinding> file = game.IsMsfs && _msfsVJoyBindings.TryGetValue(output.DeviceId, out var bindings)
+                    ? bindings[token] : _deviceBindings.GetValueOrDefault(output) ?? [];
+                return new RoutedBindingRead(file.Concat(saved[output]
+                    .Select(edit => new GameBinding(edit.Action.Map, edit.Action.Id, token))).Distinct().ToArray());
+            });
         }
         try
         {
@@ -262,8 +294,9 @@ public partial class MainWindow
                     cache.Stamp != stamp || cache.Length != length)
                     _routedStarRead = (path, stamp, length, StarCitizenGame.LoadProfile(path));
                 var established = EstablishedGameBindingDevice(game, NativeSettings(game));
-                return new StarCitizenVJoyBindings(_routedStarRead.Value.Profile, established is { } id ? [id] : DeviceIds(),
-                    StarCitizenSlotMappings(game, path)).Read(outputs);
+                var ids = DeviceIds().Concat(outputs.Select(output => output.DeviceId)).Distinct().ToArray();
+                var star = _routedStarRead.Value.Profile;
+                return new StarCitizenVJoyBindings(star, ids, StarSlots(game, path, star, established)).Read(outputs);
             }
             if (game.Kind == GameKind.WarThunder)
             {
@@ -278,8 +311,8 @@ public partial class MainWindow
                     settings.GameVJoyDeviceId, WarThunderPlanDevices(settings).Concat(DeviceIds())
                         .Concat(outputs.Select(output => output.DeviceId)).Distinct().ToArray()).Read(outputs, WarThunderKnownAxisIds());
             }
-            if (_profiles.SwgCatalog is not { } catalog || !catalog.SourceFiles.Any(SwgCatalog.IsSpaceProfile))
-                return RoutedBindingRead.Unavailable(outputs, "Choose an SWG character with a saved Space keymap.");
+            if (_profiles.SwgCatalog is not { SourceFiles.Count: > 0 } catalog)
+                return RoutedBindingRead.Unavailable(outputs, "Choose an SWG character keymap.");
             if (_routedSwgRead is not { } swg || !ReferenceEquals(swg.Catalog, catalog))
                 _routedSwgRead = (catalog, SwgNativeProfile.Load(catalog.SourceFiles));
             var swgDevice = EstablishedGameBindingDevice(game, NativeSettings(game));
@@ -307,6 +340,8 @@ public partial class MainWindow
             existing = existing.Where(target => target.Output?.Kind == kind).ToArray();
         if (existing is [{ Output: { } saved }] && saved.Kind == kind)
         {
+            if (saved.Kind == "button" && saved.InputId > GremlinButtonLimit(game))
+                throw new InvalidOperationException($"Choose vJoy button 1–{GremlinButtonLimit(game)} for {game.Name}.");
             if (address.Layer == GremlinShiftLayer && routes.All(row => row.Inherited))
                 throw new InvalidOperationException("This route inherits the base vJoy output. Edit the game binding in the base layer or choose a separate Shift output.");
             if (needsSlider && saved.InputId is not (7 or 8))
@@ -365,8 +400,11 @@ public partial class MainWindow
 
     internal sealed record RoutedGameExport(string? ProfilePath, IReadOnlyList<NativeBindingWrite> Writes, Action? EnsureClosed, string Details)
     {
+        public Dictionary<int, int>? StarCitizenSlots { get; init; }
         public bool? MsfsCloudVersion { get; init; }
+        public MsfsPresetActivation? PresetActivation { get; init; }
         public string? SuccessStatus { get; init; }
+        public string? SelectionWarning { get; init; }
     }
 
     internal RoutedGameExport PrepareRoutedGameExport(GameTarget game, IReadOnlyList<BindingEdit> edits)
@@ -381,7 +419,7 @@ public partial class MainWindow
         var established = EstablishedGameBindingDevice(game, settings);
         var starProfile = game.IsStarCitizen ? StarCitizenGame.OpenForWrite(GameFolder(game), path) : null;
         var star = starProfile is not null ? new StarCitizenVJoyBindings(starProfile,
-            established is { } id ? [id] : RoutedDeviceIds(game).Concat(editDevices).Distinct().ToArray(), StarCitizenSlotMappings(game, path)) : null;
+            editDevices, StarSlots(game, path, starProfile, established)) : null;
         var thunderProfile = game.Kind == GameKind.WarThunder ? WarThunderProfile.Load(path) : null;
         var thunder = thunderProfile is not null
             ? new WarThunderVJoyBindings(thunderProfile, VisibleVJoyOutputs(game), settings.GameVJoyDeviceId,
@@ -389,7 +427,7 @@ public partial class MainWindow
         var swgCatalog = game.IsSwg ? SwgCatalog.Load(GameFolder(game), path) : null;
         if (swgCatalog is not null && established is { } swgId && editDevices.Any(device => device != swgId))
             throw new InvalidOperationException($"SWG Space uses vJoy {swgId}. Move staged game assignments to that device before writing bindings.");
-        var swg = swgCatalog is null ? null : new SwgVJoyBindings(SwgNativeProfile.Load(swgCatalog.SourceFiles), editDevices);
+        var swg = swgCatalog is null ? null : new SwgVJoyBindings(SwgNativeProfile.OpenForWrite(swgCatalog.SourceFiles, GameFolder(game)), editDevices);
         var swgTargets = new Dictionary<GremlinOutput, (string Map, string Id)>();
         var details = new StringBuilder().AppendLine($"GAME BINDINGS · {game.Name}").AppendLine(path);
         foreach (var edit in edits)
@@ -430,7 +468,7 @@ public partial class MainWindow
         Action? ensureClosed = null;
         if (writes.Count > 0)
             ensureClosed = thunder is not null ? thunder.EnsureGameClosed : swg is not null ? swg.EnsureGameClosed :
-                starProfile?.IsActiveProfile == true ? () => EnsureNativeGameClosed(NativeGameExecutable(game, settings) ?? "StarCitizen.exe") : null;
+                starProfile?.IsActiveProfile == true ? () => EnsureNativeGameClosed(game, settings) : null;
         details.AppendLine(game.Kind switch
         {
             GameKind.StarCitizen when starProfile?.IsActiveProfile == true => "The game reads the updated controls on launch.",
@@ -438,6 +476,6 @@ public partial class MainWindow
             GameKind.WarThunder => "Import the updated preset in War Thunder if you selected an exported controls file.",
             _ => "Select the routed vJoy joystick in the SWG launcher before entering space."
         });
-        return new RoutedGameExport(path, writes, ensureClosed, details.ToString());
+        return new RoutedGameExport(path, writes, ensureClosed, details.ToString()) { StarCitizenSlots = star?.AppliedSlots };
     }
 }

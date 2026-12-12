@@ -111,17 +111,19 @@ public partial class MainWindow
             return;
 
         var original = plan.Learned.Where(item => item.Address.Device == layout.Id).ToArray();
+        HardwareShiftControl[] Modifiers() => plan.HardwareShiftControls?.Where(item => item.Device == layout.Id).ToArray() ?? [];
+        var originalModifiers = Modifiers();
         RefreshControllerReadButton();
         await _controllerProfileTransfer.WaitAsync();
         try
         {
             if (!StillPaired())
                 return;
-            var mappings = await Task.Run(() => ControllerInputMap.Read(layout, device));
+            var (mappings, roles) = await Task.Run(() => ControllerInputMap.Read(layout, device));
             if (!StillPaired())
                 return;
             if (_startingNative || _exportInProgress || _hardware?.Id == layout.Id && (_capture is not null || IsGuidedLearning) ||
-                !original.SequenceEqual(plan.Learned.Where(item => item.Address.Device == layout.Id)))
+                !originalModifiers.SequenceEqual(Modifiers()) || !original.SequenceEqual(plan.Learned.Where(item => item.Address.Device == layout.Id)))
             {
                 if (announce)
                     Notify($"{layout.Name} · use Read controller when you're done editing inputs.");
@@ -133,9 +135,13 @@ public partial class MainWindow
                     control.Kind.Equals("axis", StringComparison.OrdinalIgnoreCase) != (mappings[address].Kind == "axis"))
                     mappings.Remove(address);
 
-            int available = mappings.Count;
-            var (verified, updated) = ControllerPlanInputs.Apply(plan, layout.Id, HardwareLayers(layout)[0],
-                ExistingControllerInputs(layout), mappings, out var replacements);
+            foreach (var id in roles.Keys.ToArray())
+                if (!controls.ContainsKey(id))
+                    roles.Remove(id);
+            string primary = HardwareLayers(layout)[0];
+            int available = mappings.Count + roles.Count(pair => pair.Value && !mappings.ContainsKey(new(layout.Id, pair.Key, primary)));
+            var (verified, updated) = ControllerPlanInputs.Apply(plan, layout.Id, primary,
+                ExistingControllerInputs(layout), mappings, out var replacements, roles);
             if (updated > 0)
             {
                 if (!_nativePlanDirty && _liveScope is { } scope &&

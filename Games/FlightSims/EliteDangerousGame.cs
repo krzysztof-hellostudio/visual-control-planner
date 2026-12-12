@@ -5,7 +5,7 @@ namespace VisualControlsBinder.Games;
 
 public static class EliteDangerousGame
 {
-    public static string DefaultInstallDirectory { get; } = GameInstallations.SteamGame("Elite Dangerous",
+    public static string DefaultInstallDirectory { get; } = GameInstallations.SteamGame("Elite Dangerous", "359320",
         StandaloneFlightSimInstalls.IsEliteDangerous, StandaloneFlightSimInstalls.FindEliteDangerous);
     public static string BindingsDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -15,8 +15,8 @@ public static class EliteDangerousGame
     {
         if (Directory.Exists(BindingsDirectory))
         {
-            string? profile = ActiveProfiles(folder).FirstOrDefault()
-                ?? Directory.EnumerateFiles(BindingsDirectory, "*.binds").MaxBy(File.GetLastWriteTimeUtc);
+            string? profile = ActiveProfiles(BindingsDirectory, SchemeDirectory(folder)).FirstOrDefault()
+                ?? UserPresets(BindingsDirectory, SelectedMajor(BindingsDirectory)).MaxBy(File.GetLastWriteTimeUtc);
             if (profile is not null)
                 return profile;
         }
@@ -32,7 +32,7 @@ public static class EliteDangerousGame
             throw new FileNotFoundException("Choose an existing Elite Dangerous .binds file.");
 
         string[] paths = new[] { selected }
-            .Concat(sourceProfile is null ? ActiveProfiles(folder) : [])
+            .Concat(sourceProfile is null ? ActiveProfiles(BindingsDirectory, schemes) : [])
             .Concat(schemes is null ? [] : Directory.EnumerateFiles(schemes, "*.binds"))
             .Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (paths.Length == 0)
@@ -44,17 +44,31 @@ public static class EliteDangerousGame
 
     public static EliteDangerousProfile LoadProfile(string path) => EliteDangerousProfile.Load(path);
 
-    private static IEnumerable<string> ActiveProfiles(string folder)
+    private static int? SelectedMajor(string directory) =>
+        File.Exists(Path.Combine(directory, "StartPreset.4.start")) ? 4 :
+        File.Exists(Path.Combine(directory, "StartPreset.start")) ? 3 : null;
+
+    private static IEnumerable<string> UserPresets(string directory, int? major)
     {
-        string start = Path.Combine(BindingsDirectory, "StartPreset.4.start");
-        if (!File.Exists(start))
-            start = Path.Combine(BindingsDirectory, "StartPreset.start");
-        if (!File.Exists(start))
+        if (!Directory.Exists(directory))
+            return [];
+        // A newer timestamp on a legacy or backed-up preset doesn't make it
+        // the active live preset. Retain unversioned user files as fallbacks.
+        return Directory.EnumerateFiles(directory, "*.binds")
+            .Select(path => (Path: path, Preset: PresetParts(path)))
+            .Where(file => major is null || file.Preset.Major is null || file.Preset.Major == major)
+            .OrderByDescending(file => file.Preset.Major).ThenByDescending(file => file.Preset.Minor)
+            .DistinctBy(file => file.Preset.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(file => file.Path);
+    }
+
+    internal static IEnumerable<string> ActiveProfiles(string directory, string? schemes)
+    {
+        if (SelectedMajor(directory) is not { } major)
             yield break;
-        var profiles = Directory.EnumerateFiles(BindingsDirectory, "*.binds")
-            .GroupBy(PresetFileName, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.MaxBy(File.GetLastWriteTimeUtc)!, StringComparer.OrdinalIgnoreCase);
-        if (SchemeDirectory(folder) is { } schemes)
+        string start = Path.Combine(directory, major == 4 ? "StartPreset.4.start" : "StartPreset.start");
+        var profiles = UserPresets(directory, major).ToDictionary(PresetFileName, StringComparer.OrdinalIgnoreCase);
+        if (schemes is not null)
             foreach (var stock in Directory.EnumerateFiles(schemes, "*.binds"))
                 profiles.TryAdd(PresetFileName(stock), stock);
         // Odyssey stores the selected preset for each controls screen on its own line.
@@ -63,10 +77,24 @@ public static class EliteDangerousGame
                 yield return active;
     }
 
+    internal static bool HasMultipleSelections(string directory)
+    {
+        string start = Path.Combine(directory, "StartPreset.4.start");
+        return File.Exists(start) && File.ReadLines(start).Select(line => line.Trim()).Where(name => name.Length != 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Skip(1).Any();
+    }
+
+    internal static int PresetMinor(string directory, string name, int major)
+    {
+        var versions = UserPresets(directory, major).Select(PresetParts).Where(file => file.Major == major);
+        return versions.OrderByDescending(file => file.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+            .Select(file => file.Minor).FirstOrDefault();
+    }
+
     internal static NativeBindingWrite? PreparePresetSelection(string path, string existingPreset, string replacement, int sections)
     {
         if (!File.Exists(path))
-            return new(path, null, System.Text.Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat(replacement + "\r\n", sections))));
+            return new(path, null, System.Text.Encoding.UTF8.GetBytes(string.Join("\n", Enumerable.Repeat(replacement, sections))));
         byte[] original = File.ReadAllBytes(path);
         var encoding = System.Text.Encoding.UTF8;
         var preamble = encoding.GetPreamble();
@@ -89,13 +117,15 @@ public static class EliteDangerousGame
         _ => throw new InvalidOperationException("Choose a joystick button, axis, or cardinal POV direction for Elite Dangerous.")
     };
 
-    internal static string PresetFileName(string path)
+    internal static string PresetFileName(string path) => PresetParts(path).Name;
+
+    private static (string Name, int? Major, int Minor) PresetParts(string path)
     {
         string fileName = Path.GetFileNameWithoutExtension(path);
         int minorSeparator = fileName.LastIndexOf('.');
         int majorSeparator = minorSeparator > 0 ? fileName.LastIndexOf('.', minorSeparator - 1) : -1;
-        return majorSeparator >= 0 && int.TryParse(fileName.AsSpan(majorSeparator + 1, minorSeparator - majorSeparator - 1), out _)
-            && int.TryParse(fileName.AsSpan(minorSeparator + 1), out _) ? fileName[..majorSeparator] : fileName;
+        return majorSeparator >= 0 && int.TryParse(fileName.AsSpan(majorSeparator + 1, minorSeparator - majorSeparator - 1), out int major)
+            && int.TryParse(fileName.AsSpan(minorSeparator + 1), out int minor) ? (fileName[..majorSeparator], major, minor) : (fileName, null, 0);
     }
 
     internal static GameAction Describe(XElement element)
@@ -114,6 +144,8 @@ public static class EliteDangerousGame
         string direct = Path.Combine(folder, "ControlSchemes");
         if (Directory.Exists(direct))
             return direct;
+        if (StandaloneFlightSimInstalls.EliteFolder(folder) is { } product)
+            return Path.Combine(product, "ControlSchemes");
         string products = Path.Combine(folder, "Products");
         if (!Directory.Exists(products))
             return null;

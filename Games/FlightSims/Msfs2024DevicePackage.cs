@@ -11,7 +11,7 @@ internal static class Msfs2024DevicePackage
 {
     private const string PackageName = "visual-control-planner-vjoy";
     private const string Creator = "Visual Control Planner";
-    private const string Title = "Visual Control Planner vJoy";
+    internal static ushort ProductId(JoystickDevice device) => BitConverter.ToUInt16(device.Product.ToByteArray(), 2);
     private static readonly string[] AircraftCategories = ["Airplane", "Helicopter", "Glider", "LighterThanAir", "Other"];
     private static readonly HashSet<string> GeneralContexts = new(
         ("3RD_PARTY ACTION_CAMERA ALWAYS ATC COCKPIT_CAMERA COCKPIT_GLOBAL_CAMERA COCKPIT_GLOBAL_CAMERA_TRANSLATE " +
@@ -19,7 +19,7 @@ internal static class Msfs2024DevicePackage
         "DEBUG DEVMODE DEVMODECAMERA DRONE DRONE_GLOBAL EDITOR_CAMERA EDITOR_LOCK_FREE EDITOR_LOCK_ROTATION " +
         "EDITOR_LOCK_TRANSLATION EDITOR_TRANSVERSAL EFB EFB_CORE EXTERNAL_CAMERA FIXED_CAMERA GAME HANGAR_CAMERA " +
         "INGAME_UI INPUT_EVENTS INSTRUMENTS_CAMERA MENU MENU_CORE MENU_GLOBAL MENU_MOUSE MISSION_FLOW_TOOLS MODE_INTERACTION " +
-        "MODE_PAUSE MODES PC_MODE_SWITCHES PHOTO_MODE_ACTIONS PHOTO_MODE_ROTATION PHOTO_MODE_SWITCHES PLAYER_CHARACTER_FPV " +
+        "MODE_PAUSE MODES PC_MODE_SWITCHES PHOTO_MODE_ACTIONS PHOTO_MODE_ROTATION PHOTO_MODE_SWITCHES PHOTO_MODE_TRANSLATION PLAYER_CHARACTER_FPV " +
         "PLAYER_CHARACTER_INTERACTION PLAYER_CHARACTER_MOVEMENT REPLAY RTC SIM_SHORTCUT SLEW SMART_CAMERA SPECTATOR " +
         "TOOLBAR TOUCHSCREEN_INTERACTIONS TRUE_COCKPIT USER_CAMERA VIEW_MODE_SWITCHES WORLDMAP_COMMON WORLDMAP_PAD").Split(' '),
         StringComparer.Ordinal);
@@ -29,7 +29,13 @@ internal static class Msfs2024DevicePackage
     internal static IReadOnlyList<NativeBindingWrite> Prepare(string communityFolder, JoystickDevice device,
         IReadOnlyList<(GameAction Action, InputSignal Signal)> bindings)
     {
-        string folder = Path.Combine(communityFolder, PackageName);
+        if (device.Id == Guid.Empty || ProductId(device) == 0)
+            throw new InvalidOperationException("Connect the controller so Flight Simulator can identify its product and instance.");
+        string productId = ProductId(device).ToString("X4", CultureInfo.InvariantCulture);
+        bool virtualDevice = device.Product == StarCitizenVJoyBindings.ProductId;
+        string label = virtualDevice ? "vJoy" : productId;
+        string title = $"{Creator} {label}";
+        string folder = Path.Combine(communityFolder, virtualDevice ? PackageName : $"visual-control-planner-{productId.ToLowerInvariant()}");
         if (bindings.Count == 0 && !Directory.Exists(folder))
             return [];
         byte[]? originalManifest = Snapshot("manifest.json");
@@ -38,17 +44,16 @@ internal static class Msfs2024DevicePackage
             using var manifest = ReadJson(originalManifest, "manifest");
             if (manifest.RootElement.ValueKind != JsonValueKind.Object ||
                 !manifest.RootElement.TryGetProperty("creator", out var creator) || creator.ValueKind != JsonValueKind.String || creator.GetString() != Creator ||
-                !manifest.RootElement.TryGetProperty("title", out var title) || title.ValueKind != JsonValueKind.String || title.GetString() != Title)
+                !manifest.RootElement.TryGetProperty("title", out var savedTitle) || savedTitle.ValueKind != JsonValueKind.String || savedTitle.GetString() != title)
                 throw new InvalidOperationException("The Flight Simulator Community folder already has a package with VCP's name.");
         }
         else if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any())
             throw new InvalidOperationException("The Flight Simulator Community folder already has a package with VCP's name.");
 
-        string productId = (BitConverter.ToUInt32(device.Product.ToByteArray()) >> 16).ToString("X4", CultureInfo.InvariantCulture);
         var profiles = bindings.SelectMany(binding =>
         {
             string[] categories = Categories(binding.Action.Map);
-            if (categories.Length == 0 || !binding.Action.Id.StartsWith("KEY_", StringComparison.Ordinal))
+            if (categories.Length == 0)
                 throw new InvalidOperationException($"{binding.Action.Name} requires a saved aircraft-specific preset in Flight Simulator.");
             return categories.Select(category => (Category: category, binding.Action, binding.Signal));
         }).ToLookup(row => row.Category);
@@ -61,7 +66,7 @@ internal static class Msfs2024DevicePackage
         }
         foreach (var profile in profiles.OrderBy(group => group.Key, StringComparer.Ordinal))
         {
-            var controller = new XElement("Device", new XAttribute("DeviceName", $"VCP vJoy {profile.Key}"),
+            var controller = new XElement("Device", new XAttribute("DeviceName", $"VCP {label} {profile.Key}"),
                 new XAttribute("GUID", device.Id.ToString("D")), new XAttribute("ProductID", productId), new XAttribute("CompositeID", 0),
                 new XAttribute("HWVer", "1.0.0.0"), new XElement("Axes"));
             foreach (var context in profile.GroupBy(row => row.Action.Map).OrderBy(group => group.Key, StringComparer.Ordinal))
@@ -86,7 +91,7 @@ internal static class Msfs2024DevicePackage
             // The installed game packages use this spelling for packaged defaults.
             var definition = new XElement("DefaulftInput", new XAttribute("Primary", 1), new XAttribute("PlatformAvailability", "PC"),
                 new XElement("Version", new XAttribute("Num", 0)), controller);
-            files.Add($"InputProfiles/Categories/{profile.Key}/VCP_vJoy_{profile.Key}.xml", Xml(definition));
+            files.Add($"InputProfiles/Categories/{profile.Key}/VCP_{label}_{profile.Key}.xml", Xml(definition));
         }
 
         byte[]? originalLayout = Snapshot("layout.json");
@@ -104,7 +109,7 @@ internal static class Msfs2024DevicePackage
         Stage("layout.json", originalLayout, JsonSerializer.SerializeToUtf8Bytes(new { content = entries }));
         Stage("manifest.json", originalManifest, JsonSerializer.SerializeToUtf8Bytes(new
         {
-            dependencies = Array.Empty<string>(), content_type = "MISC", title = Title, creator = Creator,
+            dependencies = Array.Empty<string>(), content_type = "MISC", title, creator = Creator,
             manufacturer = "", package_version = "1.0.0", minimum_game_version = "1.0.0", package_order_hint = "INPUT",
             export_type = "Community", total_package_size = files.Values.Sum(content => content.Length).ToString(CultureInfo.InvariantCulture)
         }));
@@ -158,7 +163,7 @@ internal static class Msfs2024DevicePackage
         catch (JsonException error) { throw new InvalidDataException($"The VCP Flight Simulator package {name} is invalid.", error); }
     }
 
-    private static string[] Categories(string context) => context switch
+    internal static string[] Categories(string context) => context switch
     {
         "AIRCRAFT" => ["Airplane", "Helicopter", "Glider", "LighterThanAir"],
         "AIRCRAFT_ACTIVE_INTERACTION" or "BASIC_CONTROL" or "INSTRUMENTS_CONTROL" or "RUDDER_AXIS" or "SURFACES" or "THROTTLE" => AircraftCategories,

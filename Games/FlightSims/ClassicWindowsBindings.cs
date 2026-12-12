@@ -11,16 +11,16 @@ internal sealed partial class ClassicWindowsBindings
     private const int ButtonCount = 16;
     private static readonly string[] HatDirections = ["up", "right", "down", "left"];
     private readonly string _path;
-    private readonly byte[] _original;
+    private readonly byte[]? _original;
     private readonly string _text;
     private readonly Dictionary<int, (int Code, int Start, int Length)> _slots = [];
     private readonly Dictionary<int, int> _edits = [];
 
-    private ClassicWindowsBindings(string path, byte[] original)
+    private ClassicWindowsBindings(string path, byte[]? original)
     {
         _path = path;
         _original = original;
-        _text = Encoding.Latin1.GetString(original);
+        _text = original is null ? "" : Encoding.Latin1.GetString(original);
         foreach (Match line in ButtonRow().Matches(_text))
         {
             int button = int.Parse(line.Groups["button"].Value, CultureInfo.InvariantCulture);
@@ -28,14 +28,14 @@ internal sealed partial class ClassicWindowsBindings
             if (!_slots.TryAdd(button, (int.Parse(value.Value, CultureInfo.InvariantCulture), value.Index, value.Length)))
                 throw new InvalidDataException($"Button {button} is listed twice in the game config.");
         }
-        if (_slots.Count == 0)
-            throw new InvalidDataException("The game config has no joystick button entries. Save controller settings in the game first.");
+        if (_slots.Count == 0 && (_text.Contains('\0') || _text.Contains("joybutton", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("The game configuration contains an unrecognized joystick layout.");
     }
 
     public static ClassicWindowsBindings Load(string path)
     {
         if (!File.Exists(path))
-            throw new FileNotFoundException($"The game installation is missing {Path.GetFileName(path)}. Restore the game's files before writing bindings.", path);
+            return new ClassicWindowsBindings(path, null);
         if (new FileInfo(path).Length > 1024 * 1024)
             throw new InvalidDataException("The game config is larger than 1 MB.");
         return new ClassicWindowsBindings(path, File.ReadAllBytes(path));
