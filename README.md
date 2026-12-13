@@ -4,7 +4,7 @@
 
 Visual Control Planner is an open source Windows app for mapping flight and space sim controls. Choose your devices, select controls on their photos, and assign game actions. Use your physical devices directly or route them through vJoy.
 
-[Screenshots](#screenshots) · [Features](#features) · [Supported games](#supported-games) · [Download and install](#download-and-install) · [Changelog](CHANGELOG.md)
+[Screenshots](#screenshots) · [vJoy editors](#editing-vjoy-controls) · [Features](#features) · [Supported games](#supported-games) · [Download and install](#download-and-install) · [Changelog](CHANGELOG.md)
 
 ## Screenshots
 
@@ -37,6 +37,24 @@ Open **My Devices** to find the gear you've saved and add it to another plan.
 ![The custom controller editor showing a button box with rotary and toggle controls](media/screenshots/custom-controller-editor.png)
 
 VCP also supports creating custom devices in an editor for anyone with homebrewed controller hardware. Lay out the controls on a snap grid, resize or rotate them, and duplicate parts to match the device you built.
+
+### Editing vJoy controls
+
+In **vJoy Settings**, pick a controller tab and select an input to see where it goes. In this example, tapping and holding the same button send different vJoy buttons.
+
+![vJoy Settings showing stick axes, a tap and hold mapping, and the Edit button](media/screenshots/vjoy-settings.png)
+
+**Combine steps.** Drag steps into the order you want. This throttle uses a response curve before checking whether to hold button 31 or 32.
+
+![VIRPIL throttle remapping with a response curve followed by high and low button holds](media/screenshots/vjoy-remapping.png)
+
+**Tune the curve.** Drag points on the graph and watch the live marker as you move the control. Keep **Symmetric** checked to mirror your edits around the center.
+
+![Symmetric response curve with seven points, a center dead zone, and a live input marker](media/screenshots/vjoy-curve.png)
+
+**Turn one axis into two buttons.** Set separate press and release points so small movements near the threshold won't repeatedly trigger a button. Leave the low thresholds blank to use the same values on both sides.
+
+![High and low button holds with a press threshold of 0.68 and a release threshold of 0.55](media/screenshots/vjoy-thresholds.png)
 
 ### vJoy patch bay
 
