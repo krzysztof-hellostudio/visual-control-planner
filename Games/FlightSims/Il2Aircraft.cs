@@ -31,6 +31,12 @@ public static class Il2AircraftCatalog
         return [Il2Aircraft.Global, .. result.OrderBy(plane => plane.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
 
+    internal static Il2Aircraft RefreshProfile(string folder, Il2Aircraft plane)
+    {
+        var assigned = ReadProfiles(Il2Game.BindingsDirectory(folder)).GetValueOrDefault(plane.Id);
+        return plane with { ProfileId = assigned?.Id, ProfilePath = assigned?.Path };
+    }
+
     internal static string? AssignedProfilePath(string folder, string aircraftId) =>
         ReadProfiles(Il2Game.BindingsDirectory(folder)).GetValueOrDefault(aircraftId)?.Path;
 

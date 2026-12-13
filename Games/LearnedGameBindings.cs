@@ -91,6 +91,51 @@ internal static partial class LearnedGameBindings
         return learned;
     }
 
+    internal static IReadOnlyDictionary<BindingSampleInput, RoutedBindingRead> ReadAssignments(
+        ConfigNodeActionCatalog.Settings settings, IReadOnlyList<LearnedBinding> learned,
+        IReadOnlyList<GameAction> actions, IEnumerable<BindingSampleInput> inputs,
+        Func<ConfigNodeActionCatalog.Settings, BindingSampleInput, LearnedBinding?>? resolveNative = null)
+    {
+        // An incomplete write can end on a valid block boundary. Never interpret
+        // missing action blocks as the player clearing every binding in them.
+        var catalog = actions.Where(action => action.ConfigNodeId is not null).ToLookup(action => action.ConfigNodeId!);
+        if (settings.Controls.Count == 0 || catalog.Any(group => !settings.Controls.TryGetValue(group.Key, out var control) ||
+            group.Any(action => action.IsAxis != control.Action.IsAxis)))
+            throw new InvalidDataException("The binding file is incomplete or its actions have changed. Check the selected file.");
+
+        string table = DeviceTableId(settings);
+        var verified = inputs.Where(input => input.IsValid()).Distinct()
+            .Select(input => Resolve(learned, input, table) ?? resolveNative?.Invoke(settings, input))
+            .OfType<LearnedBinding>().Where(binding => binding.IsValid()).ToArray();
+        var nativeInputs = verified.ToLookup(binding => (binding.Value, binding.Axis));
+        var controls = settings.Controls.Values.SelectMany(control => new[] { control.Primary, control.Secondary }
+            .Select(slot => (Control: control, Key: (slot.Input.Value, slot.Axis?.Value)))).ToLookup(row => row.Key, row => row.Control);
+        var result = new Dictionary<BindingSampleInput, RoutedBindingRead>();
+        foreach (var binding in verified)
+        {
+            var input = binding.Input;
+            var key = (binding.Value, binding.Axis);
+            var rows = new List<GameBinding>();
+            bool ambiguous = nativeInputs[key].Count() != 1;
+            foreach (var control in controls[key].Distinct())
+            {
+                // The writer can only represent one controller assignment per
+                // action. Leave multi-input actions alone instead of choosing one.
+                var other = Matches(control.Primary, binding) ? control.Secondary : control.Primary;
+                if (catalog[control.Action.Id].ToArray() is not [var action] ||
+                    input.VirtualDevice > 0 && !Matches(other, binding) && nativeInputs.Contains((other.Input.Value, other.Axis?.Value)))
+                {
+                    ambiguous = true;
+                    break;
+                }
+                rows.Add(new(action.Map, action.Id, binding.Value));
+            }
+            result[input] = ambiguous
+                ? new([], "The game does not identify a unique controller assignment.") : new(rows);
+        }
+        return result;
+    }
+
     public static NativeBindingWrite? Prepare(string path, IReadOnlyList<LearnedBinding> learned, IReadOnlyList<Assignment> assignments,
         Func<ConfigNodeActionCatalog.Settings, BindingSampleInput, LearnedBinding?>? resolveNative = null)
     {

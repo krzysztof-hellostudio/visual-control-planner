@@ -17,10 +17,14 @@ internal sealed record GameProfiles
     public CliffsBindingProfile? Cliffs { get; init; }
     public MsfsBindingProfile[] Msfs { get; init; } = [];
     public IReadOnlyList<GameBinding> Il2Bindings { get; init; } = [];
+    public Il2Aircraft? Il2Selection { get; init; }
     public Il2JoystickSlots? Il2Slots { get; init; }
     public IReadOnlyList<GameBinding> ClassicStarWarsBindings { get; init; } = [];
     public ClassicAllianceBindings? AllianceUpgrade { get; init; }
     public (RewiredBindings File, UnityActionCatalog.Catalog Catalog)? Rewired { get; init; }
+    public RewiredVJoySnapshot? RewiredOutputs { get; init; }
+    public IReadOnlyDictionary<GremlinOutput, RoutedBindingRead>? LearnedOutputs { get; init; }
+    public IReadOnlyDictionary<BindingSampleInput, RoutedBindingRead>? LearnedPhysical { get; init; }
     public GremlinProfile? Gremlin { get; init; }
 
     public static string? FindWarThunderProfile(string folder) =>

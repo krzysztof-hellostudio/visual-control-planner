@@ -127,6 +127,30 @@ public partial class MainWindow
         GameAction Resolve(string map, string id, bool axis) => actions[(map, id)].FirstOrDefault()
             ?? new GameAction(map, id, "", "", id, axis);
 
+        if (game.ClassicEdition is not null && _profiles.AllianceUpgrade is null)
+        {
+            string? device = _plan.NativeJoysticks.GetValueOrDefault(game.Id);
+            foreach (var binding in _profiles.ClassicStarWarsBindings)
+            {
+                var signal = InputSignal.Parse(binding.Input);
+                yield return new NativeDiagramBinding(device, binding.Input, signal?.ToString() ?? binding.Input,
+                    Resolve(binding.Map, binding.Action, signal?.Kind == "axis"));
+            }
+            yield break;
+        }
+        if (_profiles.Rewired is not null || _profiles.LearnedPhysical is not null || _profiles.AllianceUpgrade is not null)
+        {
+            foreach (var device in hardware)
+            {
+                var signals = HardwareLayers(device).SelectMany(layer => device.Controls.Select(control =>
+                    KnownSignal(new ControlAddress(device.Id, control.Id, layer), device))).OfType<InputSignal>().Distinct();
+                foreach (var signal in signals.Where(signal => !signal.IsButtonOffPosition))
+                foreach (var binding in NativeAssignments(device, signal))
+                    yield return new NativeDiagramBinding(device.Id, signal.Token, signal.ToString(),
+                        Resolve(binding.Map, binding.Action, signal.Kind == "axis"), binding.Activation);
+            }
+            yield break;
+        }
         if (_profiles.Squadrons is { } squadrons)
         {
             var layouts = hardware.ToLookup(layout => ConnectedDevice(layout) is { } controller

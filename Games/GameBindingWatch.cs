@@ -9,6 +9,8 @@ internal sealed class GameBindingWatch : IDisposable
 {
     private readonly List<FileSystemWatcher> watchers = [];
     private readonly DispatcherTimer timer;
+    private readonly DispatcherTimer retryDirectories;
+    private readonly HashSet<string> awaitingDirectory = new(StringComparer.OrdinalIgnoreCase);
     private readonly Func<Task<bool>> read;
     private readonly Dispatcher dispatcher;
     private readonly Func<bool>? busy;
@@ -23,38 +25,74 @@ internal sealed class GameBindingWatch : IDisposable
         this.busy = busy;
         timer = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromMilliseconds(400) };
         timer.Tick += OnTimer;
+        retryDirectories = new DispatcherTimer(DispatcherPriority.Background, dispatcher) { Interval = TimeSpan.FromSeconds(1) };
+        retryDirectories.Tick += OnDirectoryCheck;
     }
 
     internal void Add(string? path)
     {
         if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) ||
-            Path.GetDirectoryName(path) is not { } directory || !Directory.Exists(directory))
+            Path.GetDirectoryName(path) is not { } directory || disposed)
             return;
         string filter = Path.GetFileName(path);
         if (filter.Length == 0 || watchers.Any(w => w.Path.Equals(directory, StringComparison.OrdinalIgnoreCase) &&
             w.Filter.Equals(filter, StringComparison.OrdinalIgnoreCase)))
             return;
+        if (!Directory.Exists(directory))
+        {
+            // A new DCS aircraft, for example, gets its directory on first save.
+            awaitingDirectory.Add(path);
+            retryDirectories.Start();
+            return;
+        }
+        FileSystemWatcher? watcher = null;
         try
         {
-            var watcher = new FileSystemWatcher(directory, filter)
+            watcher = new FileSystemWatcher(directory, filter)
             {
                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size
             };
-            watchers.Add(watcher);
             watcher.Created += Changed;
             watcher.Changed += Changed;
             watcher.Renamed += Changed;
             watcher.Deleted += Changed;
-            watcher.Error += (_, _) => Changed(null, null);
+            watcher.Error += (_, _) => dispatcher.InvokeAsync(() =>
+            {
+                if (disposed || !watchers.Remove(watcher))
+                    return;
+                watcher.Dispose();
+                Add(path);
+                RequestRead();
+            });
             watcher.EnableRaisingEvents = true;
+            watchers.Add(watcher);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            // An unavailable save folder must not prevent offline planning.
+            watcher?.Dispose();
+            awaitingDirectory.Add(path);
+            retryDirectories.Start();
         }
     }
 
-    private void Changed(object? sender, FileSystemEventArgs? e)
+    private void OnDirectoryCheck(object? sender, EventArgs e)
+    {
+        foreach (var path in awaitingDirectory.ToArray())
+        {
+            if (!Directory.Exists(Path.GetDirectoryName(path)))
+                continue;
+            awaitingDirectory.Remove(path);
+            Add(path);
+            if (!awaitingDirectory.Contains(path))
+                RequestRead();
+        }
+        if (awaitingDirectory.Count == 0)
+            retryDirectories.Stop();
+    }
+
+    private void Changed(object? sender, FileSystemEventArgs? e) => RequestRead();
+
+    internal void RequestRead()
     {
         if (Interlocked.Exchange(ref pending, 1) != 0 || dispatcher.HasShutdownStarted)
             return;
@@ -93,6 +131,9 @@ internal sealed class GameBindingWatch : IDisposable
         disposed = true;
         timer.Stop();
         timer.Tick -= OnTimer;
+        retryDirectories.Stop();
+        retryDirectories.Tick -= OnDirectoryCheck;
+        awaitingDirectory.Clear();
         foreach (var watcher in watchers)
             watcher.Dispose();
         watchers.Clear();

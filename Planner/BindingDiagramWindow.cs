@@ -7,6 +7,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using VisualControlsBinder.Hardware;
 using VisualControlsBinder.Hardware.Custom;
 
@@ -35,6 +36,12 @@ internal sealed class BindingDiagramWindow : Window
     private readonly TextBlock _summary = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _legend = new() { Orientation = Orientation.Horizontal };
     private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly Button _export = new()
+    {
+        Content = "Export to PDF", IsEnabled = false, Margin = new Thickness(0, 0, 8, 0),
+        ToolTip = "Save every controller and all its views, one page per controller. Search filters are ignored."
+    };
+    private bool _exporting;
 
     public BindingDiagramWindow(Func<string, BitmapSource?> photo, Func<HardwareDefinition, FrameworkElement>? thumbnail = null)
     {
@@ -67,6 +74,9 @@ internal sealed class BindingDiagramWindow : Window
         };
         DockPanel.SetDock(close, Dock.Right);
         heading.Children.Add(close);
+        _export.Click += ExportDiagram;
+        DockPanel.SetDock(_export, Dock.Right);
+        heading.Children.Add(_export);
         heading.Children.Add(Heading(Title, 25));
         header.Children.Add(heading);
         header.Children.Add(_subtitle);
@@ -102,6 +112,54 @@ internal sealed class BindingDiagramWindow : Window
             RenderFilter();
         };
         _search.TextChanged += (_, _) => RenderFilter();
+    }
+
+    private async void ExportDiagram(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export binding diagram", Filter = "PDF document (*.pdf)|*.pdf",
+            DefaultExt = ".pdf", FileName = "VCP binding diagram.pdf"
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+        _exporting = true;
+        _export.IsEnabled = false;
+        _export.Content = "Exporting…";
+        try
+        {
+            await ExportPdfAsync(dialog.FileName);
+        }
+        catch (Exception error)
+        {
+            if (IsLoaded)
+                MessageBox.Show(this, error.Message, "Could not export binding diagram",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _exporting = false;
+            _export.Content = "Export to PDF";
+            _export.IsEnabled = _devices.Count > 0 || _showOtherInputs;
+        }
+    }
+
+    internal Task ExportPdfAsync(string path)
+    {
+        // Take one snapshot before yielding. A game save or a carousel change
+        // during export must not mix different versions of the plan.
+        var rows = _bindings.ToLookup(row => HasNoLayout(row) ? null : row.DeviceId);
+        var pages = _devices.Cast<DiagramDevice?>().ToList();
+        if (_showOtherInputs)
+            pages.Add(null);
+        string game = _subtitle.Text.Split('·')[0].Trim();
+        string shift = _shiftInfo.Text;
+        return DiagramPdf.SaveAsync(path, pages.Count, index =>
+        {
+            var device = pages[index];
+            return DiagramPrintPage.Draw(device, rows[device?.Hardware.Id].ToArray(),
+                _photo, game, shift, index + 1, pages.Count);
+        });
     }
 
     private DockPanel ControllerCarousel()
@@ -184,6 +242,7 @@ internal sealed class BindingDiagramWindow : Window
         }
         var previous = _devicePicker.SelectedItem as DeviceChoice;
         bool showOther = bindings.Any(HasNoLayout);
+        _export.IsEnabled = !_exporting && (devices.Count > 0 || showOther);
         _updatingPlan = true;
         try
         {

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.3) — 2026-12-13
+
+- **Export to PDF** in the binding diagram puts each controller on its own page with all its views, numbered controls and assignments. The export includes every controller in plan order, even during a search.
+- **Binding location → Read and apply from binding file** brings earlier game changes into a supported vJoy plan. Choose **Fill in the blanks** to keep existing assignments or **Overwrite all controls** to replace matched controls, including those cleared in the game. The game file stays unchanged.
+- While your plan is open, VCP follows saved binding changes in more games, including supported custom games. It handles replacement files and newly created DCS controller folders. Use **Save plan** to keep changes in a vJoy plan.
+
 ## [1.2](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.2) — 2026-12-12
 
 - Flight Simulator 2024 setup shows which General and Airplanes presets to select for each physical controller or vJoy and how to apply them across aircraft. VCP can create missing presets in Microsoft Store saves and keeps individual aircraft presets intact.

@@ -65,8 +65,7 @@ public partial class MainWindow
                 };
             if (changed is null)
                 return;
-            if (!IsLearnedBindingTarget(game))
-                plan.Edits.RemoveAll(edit => edits.Contains(edit));
+            plan.Edits.RemoveAll(edit => edits.Contains(edit));
             if (ReferenceEquals(plan, _plan) && SelectedGame?.Id == game.Id)
                 await LoadGame();
             Notify(changed);

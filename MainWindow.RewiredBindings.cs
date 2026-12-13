@@ -26,10 +26,16 @@ public partial class MainWindow
         const string chooseExecutable = "Choose game executable…";
         var settings = NativeSettings(game);
         bool direct = OutputFor(game) == OutputMode.DirectToGame;
-        var choice = ReviewWindow.Pick(owner, "Game binding location", new[] { chooseFile, chooseExecutable },
-            width: 580, describe: action => action == chooseFile
+        string[] options = direct ? [chooseFile, chooseExecutable] : [ReadAssignmentsLabel, chooseFile, chooseExecutable];
+        var choice = ReviewWindow.Pick(owner, "Game binding location", options,
+            width: 580, describe: action => action == ReadAssignmentsLabel ? ReadAssignmentsHelp : action == chooseFile
                 ? "Choose the saved controls VCP reads and updates for this game."
                 : "Choose the game’s program so VCP can look up its controls and device layout.");
+        if (choice == ReadAssignmentsLabel)
+        {
+            await ChooseSavedAssignments(owner, game);
+            return;
+        }
         if (choice == chooseFile)
             PickRewiredBindingFile(owner, game);
         else if (choice == chooseExecutable)
@@ -38,7 +44,7 @@ public partial class MainWindow
             if (dialog.ShowDialog(owner) == true)
                 SaveNativeSettings(game, settings with { GameExecutable = dialog.FileName });
         }
-        if (direct && choice is not null)
+        if (choice is not null && SelectedGame == game)
             await LoadGame();
         UpdateNativePlayButton();
     }
@@ -123,6 +129,7 @@ public partial class MainWindow
             if (_closed || !IsCurrentGameRequest(plan, game, request))
                 return;
             CommitRewiredExport(scope, export);
+            await LoadGame();
             ShowNativeMessage(export.Write is null ? "The game bindings already match the plan." : $"Updated {Path.GetFileName(export.Path)}.");
         }
         catch (Exception error) { ShowNativeMessage(error.Message); }
@@ -131,6 +138,20 @@ public partial class MainWindow
             _exportInProgress = false;
             UpdateNativePlayButton();
         }
+    }
+
+    private async Task<GameProfiles> ReadRewiredProfiles(GameTarget game, string source, GameProfiles profiles)
+    {
+        string? executable = NativeSettings(game).GameExecutable;
+        bool routed = UsesVirtualRoutes(game);
+        return await Task.Run(() =>
+        {
+            var catalog = profiles.Rewired is { } known &&
+                string.Equals(known.File.SourcePath, source, StringComparison.OrdinalIgnoreCase)
+                ? known.Catalog : ReadRewiredCatalog(source, executable).Catalog;
+            var file = new RewiredBindings(source, catalog, routed ? RewiredVJoyDevices.Read() : []);
+            return profiles with { Rewired = (file, catalog), RewiredOutputs = routed ? file.ReadVJoy() : null };
+        });
     }
 
     private async Task<string?> FindRewiredBindingPath(GameTarget game, NativePlanSettings settings)

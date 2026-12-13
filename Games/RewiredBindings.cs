@@ -12,6 +12,9 @@ namespace VisualControlsBinder.Games;
 internal sealed record RewiredVJoyAssignment(RewiredActionAddress Address, string Name, GremlinOutput Output);
 internal sealed record RewiredPhysicalAssignment(RewiredActionAddress Address, RewiredPhysicalInput Input, bool Remove);
 
+internal sealed record RewiredVJoySnapshot(IReadOnlySet<int> Devices, IReadOnlySet<GremlinOutput> Inputs,
+    IReadOnlySet<(GremlinOutput Output, RewiredActionAddress Action)> Bindings);
+
 internal sealed class RewiredBindings
 {
     private const string Hardware = "WindowsRawInputvJoy-VirtualJoystickBEAD1234";
@@ -30,6 +33,7 @@ internal sealed class RewiredBindings
     private readonly IReadOnlyDictionary<int, RewiredVJoyDevice> _devices;
     private readonly ILookup<int, GameAction> _actions;
     private readonly Dictionary<int, int> _duplicates = [];
+    private readonly Dictionary<(string, int), (bool Axis, int Element, RewiredActionAddress Action)[]> _physicalRows = [];
     private bool _changed;
 
     public RewiredBindings(string path, UnityActionCatalog.Catalog catalog, IReadOnlyList<RewiredVJoyDevice> devices)
@@ -63,12 +67,21 @@ internal sealed class RewiredBindings
         _prefix = prefix;
     }
 
+    internal string SourcePath => _path;
+
     public NativeBindingWrite? Prepare(IReadOnlyList<RewiredVJoyAssignment> desired, IReadOnlyList<RewiredVJoyAssignment> previous)
     {
         var conflicts = desired.GroupBy(item => (item.Address.MapCategory, item.Output))
-            .FirstOrDefault(group => group.Select(item => item.Address).Distinct().Skip(1).Any());
-        if (conflicts is not null)
-            throw new InvalidOperationException($"{conflicts.Key.Output} has multiple actions in the same game control category. Give them separate vJoy outputs.");
+            .Where(group => group.Select(item => item.Address).Distinct().Skip(1).Any()).ToArray();
+        if (conflicts.Length != 0)
+        {
+            // A game can save multiple actions on the same input. Leave those
+            // rows as saved instead of replacing them one at a time.
+            var existing = ReadVJoy().Bindings;
+            foreach (var conflict in conflicts)
+                if (conflict.Any(item => !existing.Contains((item.Output, item.Address))))
+                    throw new InvalidOperationException($"{conflict.Key.Output} has multiple actions in the same game control category. Give them separate vJoy outputs.");
+        }
         var active = desired.Concat(previous.Where(item => _devices.ContainsKey(item.Output.DeviceId)))
             .Select(item => item.Output.DeviceId).Distinct().Order().ToArray();
         if (active.Length == 0)
@@ -107,27 +120,83 @@ internal sealed class RewiredBindings
         if (PhysicalController(input) is not { } device ||
             !PhysicalElements(input).TryGetValue(input.Index, out int element))
             return [];
-        var addresses = new List<RewiredActionAddress>();
+        var key = (device.Hardware, device.Duplicate);
+        if (!_physicalRows.TryGetValue(key, out var rows))
+            _physicalRows[key] = rows = ReadJoystick(key.Hardware, key.Duplicate).ToArray();
+        return rows.Where(row => row.Axis == (input.Kind == "axis") && row.Element == element)
+            .Select(row => row.Action).Distinct().ToArray();
+    }
+
+    internal RewiredVJoySnapshot ReadVJoy()
+    {
+        var devices = new HashSet<int>();
+        var inputs = new HashSet<GremlinOutput>();
+        var bindings = new HashSet<(GremlinOutput, RewiredActionAddress)>();
+        if (_devices.Count == 0 || _mapping[_prefix + "_ControllerAssignments"] is not JsonValue saved ||
+            !saved.TryGetValue<string>(out var data) || JsonNode.Parse(data)?["players"] is not JsonArray players ||
+            players.OfType<JsonObject>().Where(row => Number(row, "id") is >= 0 and < 9999999).ToArray() is not [var owner] ||
+            owner["joysticks"] is not JsonArray joysticks)
+            return new(devices, inputs, bindings);
+
+        // Duplicate numbers are positions among the player's joysticks of this
+        // model. Neither a player joystick ID nor the order of Windows devices
+        // identifies the vJoy output that the game saved.
+        var axes = Reverse(_elements.Axes);
+        var buttons = Reverse(_elements.Buttons);
+        foreach (var entry in SavedVJoys(joysticks))
+        {
+            if (entry.Device is not int id)
+                continue;
+            devices.Add(id);
+            foreach (int axis in axes.Values.Where(_devices[id].Axes.Contains))
+                inputs.Add(new(id, "axis", axis));
+            foreach (int button in buttons.Values.Where(b => b <= _devices[id].Buttons))
+                inputs.Add(new(id, "button", button));
+            foreach (var row in ReadJoystick(Hardware, entry.Ordinal))
+            {
+                if (!(row.Axis ? axes : buttons).TryGetValue(row.Element, out int index) ||
+                    (row.Axis ? !_devices[id].Axes.Contains(index) : index > _devices[id].Buttons))
+                    continue;
+                bindings.Add((new GremlinOutput(id, row.Axis ? "axis" : "button", index), row.Action));
+            }
+        }
+        return new(devices, inputs, bindings);
+
+        static Dictionary<int, int> Reverse(IReadOnlyDictionary<int, int> elements) =>
+            elements.GroupBy(e => e.Value).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.Single().Key);
+    }
+
+    private IEnumerable<(bool Axis, int Element, RewiredActionAddress Action)> ReadJoystick(string hardware, int duplicate)
+    {
+        string ordinal = duplicate.ToString(CultureInfo.InvariantCulture);
         foreach (var map in _mapping.Where(entry => IsPlayerJoystickMap(entry.Key) &&
-            RewiredBindingStorage.Setting(entry.Key, "hardwareIdentifier") == device.Hardware &&
-            RewiredBindingStorage.Setting(entry.Key, "duplicate") == device.Duplicate.ToString(CultureInfo.InvariantCulture)))
+            RewiredBindingStorage.Setting(entry.Key, "hardwareIdentifier") == hardware &&
+            RewiredBindingStorage.Setting(entry.Key, "duplicate") == ordinal))
         {
             if (map.Value is not JsonValue value || !value.TryGetValue<string>(out var xml) ||
-                !int.TryParse(RewiredBindingStorage.Setting(map.Key, "categoryId"), NumberStyles.None, CultureInfo.InvariantCulture, out int category))
-                continue;
-            var group = ReadMap(xml).Root?.Element(Rewired + (input.Kind == "axis" ? "axisMaps" : "buttonMaps"));
-            if (group is null)
-                continue;
-            foreach (var row in group.Elements(Rewired + "ActionElementMap"))
-                if (Field(row, "elementIdentifierId") == element && Field(row, "actionId") is int action)
+                !int.TryParse(RewiredBindingStorage.Setting(map.Key, "categoryId"), NumberStyles.None, CultureInfo.InvariantCulture, out int category) ||
+                ReadMap(xml).Root is not { } root || root.Name != Rewired + "JoystickMap")
+                throw new InvalidDataException("The saved joystick map is incomplete.");
+            foreach (bool axis in new[] { true, false })
+            {
+                var group = root.Element(Rewired + (axis ? "axisMaps" : "buttonMaps"));
+                if (group is null)
+                    continue;
+                foreach (var row in group.Elements(Rewired + "ActionElementMap"))
                 {
+                    if ((string?)row.Element(Rewired + "enabled") == "false")
+                        continue;
+                    if (Field(row, "elementIdentifierId") is not int element || Field(row, "actionId") is not int action)
+                        throw new InvalidDataException("The saved joystick assignment is incomplete.");
                     var definition = _actions[action].FirstOrDefault(candidate => candidate.Rewired?.MapCategory == category);
-                    var slot = definition is null ? null : RewiredBindingSlots.FromSaved(definition.IsAxis, input.Kind == "axis",
-                        Field(row, "axisRange") ?? (input.Kind == "axis" ? 0 : 1), Field(row, "axisContribution") ?? 0);
-                    addresses.Add(new RewiredActionAddress(action, category) { Slot = slot });
+                    // Keep unrecognized IDs visible to the matcher so a new action
+                    // is never mistaken for an empty control during an overwrite.
+                    var slot = definition == null ? null : RewiredBindingSlots.FromSaved(definition.IsAxis, axis,
+                        Field(row, "axisRange") ?? (axis ? 0 : 1), Field(row, "axisContribution") ?? 0);
+                    yield return (axis, element, new RewiredActionAddress(action, category) { Slot = slot });
                 }
+            }
         }
-        return addresses.Distinct().ToArray();
     }
 
     private IReadOnlyDictionary<int, int> PhysicalElements(RewiredPhysicalInput input) =>
@@ -186,6 +255,18 @@ internal sealed class RewiredBindings
         return new NativeBindingWrite(_path, _original, _bom == 0 ? content : [.. _original.AsSpan(0, _bom), .. content]);
     }
 
+    private (JsonObject Node, int Ordinal, int? Device)[] SavedVJoys(JsonArray joysticks)
+    {
+        var byInstance = _devices.Values.ToDictionary(device => device.Instance);
+        var saved = joysticks.OfType<JsonObject>().Where(j => Value(j, "hardwareIdentifier") == Hardware)
+            .Select((node, ordinal) => (Node: node, Ordinal: ordinal,
+                Device: Guid.TryParse(Value(node, "instanceGuid"), out var guid) ? byInstance.GetValueOrDefault(guid)?.Id : null))
+            .ToArray();
+        if (saved.Where(entry => entry.Device.HasValue).GroupBy(entry => entry.Device).Any(group => group.Skip(1).Any()))
+            throw new InvalidDataException("The Rewired profile lists the same vJoy device more than once.");
+        return saved;
+    }
+
     private void LinkDevices(IReadOnlyList<int> active)
     {
         foreach (int id in active)
@@ -221,12 +302,7 @@ internal sealed class RewiredBindings
             target["joysticks"] = joysticks;
         var savedVJoys = joysticks.Select((node, index) => (Node: node as JsonObject, Index: index))
             .Where(entry => entry.Node is not null && Value(entry.Node, "hardwareIdentifier") == Hardware).ToArray();
-        var byInstance = _devices.Values.ToDictionary(device => device.Instance);
-        var savedOrder = savedVJoys.Select((entry, ordinal) =>
-            (Node: entry.Node!, Ordinal: ordinal, Device: Guid.TryParse(Value(entry.Node!, "instanceGuid"), out var guid)
-                ? byInstance.GetValueOrDefault(guid)?.Id : null)).ToArray();
-        if (savedOrder.Where(entry => entry.Device.HasValue).GroupBy(entry => entry.Device).Any(group => group.Skip(1).Any()))
-            throw new InvalidDataException("The Rewired profile lists the same vJoy device more than once.");
+        var savedOrder = SavedVJoys(joysticks);
         var ordered = savedOrder.Where(entry => entry.Device.HasValue).ToList();
         var ids = players.OfType<JsonObject>().SelectMany(player => (player["joysticks"] as JsonArray ?? []).OfType<JsonObject>())
             .Select(item => Number(item, "id")).ToHashSet();
@@ -333,8 +409,8 @@ internal sealed class RewiredBindings
                 ? Field(item, "actionId") == action && MatchSlot(item)
                 : !axis || slot.AxisRange == 0 || Field(item, "axisRange") is 0 || Field(item, "axisRange") == slot.AxisRange)).ToArray();
         if (remove ? matches.Length == 0 :
-            matches is [var only] && Field(only, "actionId") == action && MatchSlot(only) &&
-            (string?)only.Element(Rewired + "enabled") == "true" && (string?)only.Element(Rewired + "invert") == "false")
+            matches.Any(row => Field(row, "actionId") == action && MatchSlot(row) &&
+                (string?)row.Element(Rewired + "enabled") != "false"))
             return;
         foreach (var match in matches)
             match.Remove();
@@ -344,6 +420,7 @@ internal sealed class RewiredBindings
                 Element("elementIdentifierId", element), Element("axisRange", slot.AxisRange), Element("invert", "false"),
                 Element("axisContribution", slot.Contribution), Element("keyboardKeyCode", 0), Element("modifierKey1", 0),
                 Element("modifierKey2", 0), Element("modifierKey3", 0), Element("enabled", "true")));
+        _physicalRows.Clear();
         _mapping[key] = doc.Declaration + doc.ToString(SaveOptions.DisableFormatting);
         if (!remove)
         {

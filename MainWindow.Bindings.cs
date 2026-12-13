@@ -167,23 +167,25 @@ public partial class MainWindow
                 _actions = target.IsKerbal ? flightActions : PlanningActionCatalog.Merge(flightActions, bundled);
             }
 
-            if (output == OutputMode.DirectToGame && IsRewiredTarget(target))
+            if (IsRewiredTarget(target))
             {
                 var source = await FindRewiredBindingPath(target, NativeSettings(target));
                 if (!IsCurrentGameRequest(plan, target, request))
                     return;
                 if (source is not null && File.Exists(source))
                 {
-                    string? executable = NativeSettings(target).GameExecutable;
-                    var rewired = await Task.Run(() =>
-                    {
-                        var (catalog, _) = ReadRewiredCatalog(source, executable);
-                        return (new RewiredBindings(source, catalog, []), catalog);
-                    });
+                    var loaded = await ReadRewiredProfiles(target, source, _profiles);
                     if (!IsCurrentGameRequest(plan, target, request))
                         return;
-                    _profiles = _profiles with { Rewired = rewired };
+                    _profiles = loaded;
                 }
+            }
+            else if (IsLearnedBindingTarget(target))
+            {
+                var loaded = await ReadLearnedProfilesAsync(target, _profiles);
+                if (!IsCurrentGameRequest(plan, target, request))
+                    return;
+                _profiles = loaded;
             }
             else if (target.IsStarCitizen || target.IsMsfs || (target.Kind != GameKind.Dcs &&
                 (output == OutputMode.DirectToGame || UsesDeviceProfileWriter(target))))
@@ -649,6 +651,9 @@ public partial class MainWindow
 
     private IEnumerable<GameBinding> NativeAssignments(HardwareDefinition device, InputSignal signal)
     {
+        if (_profiles.LearnedPhysical is { } learned && ConnectedDevice(device) is { } physicalDevice &&
+            learned.TryGetValue(new(physicalDevice.Id, 0, signal.Kind, signal.Index), out var saved) && saved.Status is null)
+            return saved.Bindings.Select(binding => binding with { Input = signal.Token });
         if (_profiles.Rewired is { } rewired && ConnectedDevice(device) is { } rewiredDevice)
         {
             var physical = TryRewiredPhysicalInput(rewiredDevice, signal);

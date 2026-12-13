@@ -216,7 +216,7 @@ internal static class DiagramControlCard
     public static Brush BindingBrush(DiagramBinding row, string layer) => row.ShiftModifier is not null
         ? Resource("GremlinShiftAccent") : row.Inherited ? Resource("TextSecondary") : LayerBrush(layer);
 
-    private static string DefaultHeading(IReadOnlyList<HardwareControl> gestures, bool hat)
+    internal static string DefaultHeading(IReadOnlyList<HardwareControl> gestures, bool hat)
     {
         if (gestures.Count == 0)
             return "";
@@ -235,7 +235,7 @@ internal static class DiagramControlCard
         return gesture.Name;
     }
 
-    private static string ShortGesture(HardwareControl gesture) => gesture.GestureLabel ?? (Suffix(gesture.Id) switch
+    internal static string ShortGesture(HardwareControl gesture) => gesture.GestureLabel ?? (Suffix(gesture.Id) switch
     {
         "first" => "First detent",
         "second" => "Second detent",

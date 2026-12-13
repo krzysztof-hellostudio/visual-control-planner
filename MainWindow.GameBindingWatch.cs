@@ -39,7 +39,7 @@ public partial class MainWindow
     }
 
     private bool BindingRefreshBusy() =>
-        _readingDiagramSources || _startingNative || _exportInProgress || IsGuidedLearning || _capture is not null;
+        _readingDiagramSources || _startingNative || _exportInProgress || _learningGameBindings || IsGuidedLearning || _capture is not null;
 
     private void WatchGameBindings(GameTarget game)
     {
@@ -84,6 +84,14 @@ public partial class MainWindow
                 if (game.IsSwg && _profiles.SwgCatalog is { } catalog)
                     foreach (var file in catalog.SourceFiles)
                         watch.Add(file);
+                if (game.Kind == GameKind.Elite && !plan.SourceProfiles.ContainsKey(scope))
+                {
+                    watch.Add(Path.Combine(EliteDangerousGame.BindingsDirectory, "StartPreset*.start"));
+                    watch.Add(Path.Combine(EliteDangerousGame.BindingsDirectory, "*.binds"));
+                }
+                if (game.Kind == GameKind.WarThunder && !plan.SourceProfiles.ContainsKey(scope) &&
+                    plan.GetRoutedProfile(scope, "") is null)
+                    watch.Add(Path.Combine(WarThunderGame.SavesDirectory, "last", "production", "machine.blk"));
                 if (game.Kind == GameKind.Il2)
                 {
                     if (CurrentProfilePath(game) is { } actions && Il2Game.NeedsCompanion(actions))
@@ -95,6 +103,9 @@ public partial class MainWindow
                     watch.Add(NativeSettings(game).CustomBindingFile ?? CustomActionOrigin(plan, scope)?.File);
             }
             _lastGameBindings = ReadGameSnapshot(game);
+            // Capture a save that raced initial catalog loading before the watcher was attached.
+            if (_profiles.RewiredOutputs != null || _profiles.LearnedOutputs != null || _profiles.LearnedPhysical != null)
+                watch.RequestRead();
         }
         catch (Exception error)
         {
@@ -112,7 +123,22 @@ public partial class MainWindow
         try
         {
             var previous = _lastGameBindings;
-            if (game.IsMsfs)
+            if (game.UsesFileActionCatalog)
+            {
+                if (!IsRewiredTarget(game) && !IsLearnedBindingTarget(game))
+                    return true;
+                var profiles = await ReadCustomSave(game);
+                if (!Current())
+                    return true;
+                if (BindingRefreshBusy() || profiles is null)
+                    return false;
+                _profiles = profiles;
+                var current = ReadGameSnapshot(game);
+                if (UsesVirtualRoutes(game) && previous.Count > 0 && current.Count == 0)
+                    return false;
+                _lastGameBindings = current;
+            }
+            else if (game.IsMsfs)
             {
                 // The game also updates containers.index for unrelated settings.
                 // Re-read just the controls, not the entire installed package catalog.
@@ -156,15 +182,30 @@ public partial class MainWindow
             }
             else
             {
-                InvalidateRoutedGameBindings();
-                await LoadGame();
-                if (_closed || !ReferenceEquals(_plan, plan) || game != SelectedGame || request + 1 != _catalogRequest || ScopeOf(game) != scope)
+                // Keep the watcher and the last successful snapshot alive while
+                // the game replaces its files. A second save can arrive mid-read.
+                var fresh = await ReadBindingFiles(game);
+                if (!Current())
                     return true;
+                if (BindingRefreshBusy() || fresh is null)
+                    return false;
+                InstallBindingFiles(game, fresh);
+                var current = ReadGameSnapshot(game);
+                if (current.Count > 0 && current.Values.All(row => row.Status != null))
+                    return false;
+                _lastGameBindings = current;
             }
             int changed = 0;
             if (previous.Count > 0 && _lastGameBindings.Count > 0)
-                changed = GameBindingChanges.Merge(plan, scope, RoutedGameProfilePath(game), previous, _lastGameBindings,
-                    ReadGremlinRoutesForView(game, PlannedLayouts()), _actions);
+            {
+                var routes = ReadGremlinRoutesForView(game, PlannedLayouts());
+                changed = game.UsesFileActionCatalog
+                    ? GameBindingChanges.ApplySaved(plan, scope, CurrentProfilePath(game), _lastGameBindings, routes,
+                        _actions, custom: true, overwrite: false, previous)
+                    : GameBindingChanges.Merge(plan, scope, RoutedGameProfilePath(game), previous, _lastGameBindings, routes, _actions);
+            }
+            if (game.UsesFileActionCatalog && UsesVirtualRoutes(game) && changed == 0)
+                return true;
             UpdateControl();
             QueueDiagramRefresh();
             UpdateProfileButton(game);
@@ -199,15 +240,164 @@ public partial class MainWindow
         return true;
     }
 
+    private async Task<GameProfiles?> ReadBindingFiles(GameTarget game)
+    {
+        var profiles = _profiles;
+        var actions = _actions;
+        string folder = GameFolder(game);
+        if (game.Kind == GameKind.Dcs)
+        {
+            if (_aircraft is not { } module)
+                return null;
+            if (UsesVirtualRoutes(game))
+                return profiles; // ReadGameSnapshot validates each mapped vJoy file.
+            var devices = _plan.Devices.Select(d => (d.InstanceId, File: _plan.GetDcsProfile(module.Id, d.Id))).ToArray();
+            return await Task.Run(() =>
+            {
+                foreach (var (id, file) in devices)
+                {
+                    string? path = file ?? (id.HasValue ? DcsGame.FindSavedJoystickProfile(module, id.Value) : null);
+                    if (path != null)
+                        DcsDiffProfile.Load(path);
+                }
+                return profiles;
+            });
+        }
+        if (game.IsSwg)
+        {
+            string? source = UsesVirtualRoutes(game) ? RoutedGameProfilePath(game) : _plan.CharacterProfiles.GetValueOrDefault(game.Id);
+            bool direct = !UsesVirtualRoutes(game);
+            return await Task.Run(() =>
+            {
+                var catalog = SwgCatalog.ForPlanning(folder, source);
+                if (catalog.SourceFiles.Count == 0)
+                    return null;
+                var saved = SwgNativeProfile.Load(catalog.SourceFiles);
+                return profiles with { SwgCatalog = catalog, SwgNative = direct ? saved : null };
+            });
+        }
+        string? path = UsesVirtualRoutes(game) && !UsesDeviceProfileWriter(game)
+            ? RoutedGameProfilePath(game) : CurrentProfilePath(game);
+        bool global = _il2Aircraft.IsGlobal;
+        if (game.Kind == GameKind.WarThunder && !_plan.SourceProfiles.ContainsKey(game.Id) &&
+            (!UsesVirtualRoutes(game) || _plan.GetRoutedProfile(game.Id, "") is null))
+        {
+            path = await Task.Run(() => GameProfiles.FindWarThunderProfile(folder)) ?? path;
+            profiles = profiles with { WarThunderSource = (folder, path) };
+        }
+        else if (game.Kind == GameKind.Il2 && !global && !_plan.SourceProfiles.ContainsKey(ScopeOf(game)))
+        {
+            var plane = _il2Aircraft;
+            var assigned = await Task.Run(() => Il2AircraftCatalog.RefreshProfile(folder, plane));
+            path = assigned.ProfileId is null ? Il2Game.FindProfile(folder) : assigned.ProfilePath;
+            profiles = profiles with { Il2Selection = assigned };
+        }
+        if (!File.Exists(path))
+            return null;
+        return await Task.Run(() => game.ClassicEdition is { } edition
+            ? ReadClassicStarWarsProfiles(profiles, edition, folder, path, actions)
+            : profiles.ReadNative(game.Kind, folder, path, actions, global));
+    }
+
+    private void InstallBindingFiles(GameTarget game, GameProfiles profiles)
+    {
+        _profiles = profiles;
+        InvalidateRoutedGameBindings();
+        if (game.Kind == GameKind.Dcs)
+            _dcsProfiles.Clear();
+        if (profiles.Elite is { } elite)
+        {
+            _actions = PlanningActionCatalog.Merge(_actions, elite.Actions);
+            RenderActionList();
+        }
+        if (game.IsSwg && profiles.SwgCatalog is { } swg)
+        {
+            _actions = swg.Actions;
+            RenderActionList();
+        }
+        if (game.Kind == GameKind.WarThunder && profiles.WarThunder is { } thunder)
+        {
+            _actions = PlanningActionCatalog.Merge(_actions, WarThunderGame.ReadSavedActions(thunder));
+            RenderActionList();
+        }
+        if (profiles.Il2Selection is { } assigned)
+            _il2Aircraft = assigned;
+        if (game.Kind is GameKind.Elite or GameKind.WarThunder or GameKind.Il2)
+            _gameBindingWatch?.Add(CurrentProfilePath(game));
+        if (profiles.SwgCatalog is { } catalog)
+            foreach (string file in catalog.SourceFiles)
+                _gameBindingWatch?.Add(file);
+    }
+
+    private async Task<GameProfiles?> ReadCustomSave(GameTarget game)
+    {
+        if (IsRewiredTarget(game))
+        {
+            string? source = _profiles.Rewired?.File.SourcePath ?? await FindRewiredBindingPath(game, NativeSettings(game));
+            if (!File.Exists(source))
+                return null;
+            return await ReadRewiredProfiles(game, source, _profiles);
+        }
+        if (IsLearnedBindingTarget(game))
+            return await ReadLearnedProfilesAsync(game, _profiles);
+        return null;
+    }
+
+    private Dictionary<GremlinOutput, RoutedBindingRead> ReadRewiredSnapshot(RewiredVJoySnapshot saved, GremlinOutput[] outputs)
+    {
+        var known = _actions.Select(a => a.Rewired).OfType<RewiredActionAddress>().ToHashSet();
+        var missing = saved.Bindings.Where(b => !known.Contains(b.Action)).ToArray();
+        if (missing.Length > 0 && _profiles.Rewired is { } source)
+        {
+            var observed = missing.Select(b => new RewiredSavedBinding(b.Action.ActionId, b.Action.MapCategory,
+                b.Output.Kind == "axis", b.Action.Slot?.AxisRange ?? (b.Output.Kind == "axis" ? 0 : 1),
+                b.Action.Slot?.Contribution ?? 0)).ToArray();
+            var slots = RewiredBindingSlots.Expand(source.Catalog, observed)
+                .Where(a => missing.Any(row => row.Action == a.Rewired));
+            var extra = CustomActionList.NewActions(_plan.CustomActions, slots).ToArray();
+            if (extra.Length > 0)
+            {
+                _plan.CustomActions.AddRange(extra);
+                _actions = _plan.CustomActions.ToArray();
+                RenderActionList();
+            }
+        }
+        var actions = _actions.Where(a => a.Rewired != null).ToLookup(a => (a.Rewired!, a.IsAxis));
+        var assignments = saved.Bindings.ToLookup(b => b.Output, b => b.Action);
+        var result = new Dictionary<GremlinOutput, RoutedBindingRead>();
+        foreach (var output in outputs.Where(saved.Inputs.Contains))
+        {
+            var rows = new List<GameBinding>();
+            foreach (var address in assignments[output])
+            {
+                var matches = actions[(address, output.Kind == "axis")];
+                if (matches.ToArray() is not [var action])
+                {
+                    result[output] = new RoutedBindingRead([], "The saved action could not be matched to the plan.");
+                    break;
+                }
+                rows.Add(new GameBinding(action.Map, action.Id, ProfileSignal(output)?.Token ?? ""));
+            }
+            result.TryAdd(output, new RoutedBindingRead(rows));
+        }
+        return result;
+    }
+
     private IReadOnlyDictionary<GremlinOutput, RoutedBindingRead> ReadGameSnapshot(GameTarget game)
     {
-        _deviceBindings.Clear();
-        if (!UsesVirtualRoutes(game) || !SupportsRoutedGameBindings(game))
+        if (!UsesVirtualRoutes(game))
             return new Dictionary<GremlinOutput, RoutedBindingRead>();
         var outputs = ReadGremlinRoutesForView(game, PlannedLayouts()).Select(row => row.Target.Output)
             .OfType<GremlinOutput>().Distinct().ToArray();
+        if (_profiles.RewiredOutputs is { } saved)
+            return ReadRewiredSnapshot(saved, outputs);
+        if (_profiles.LearnedOutputs is { } learned)
+            return outputs.Where(learned.ContainsKey).ToDictionary(o => o, o => learned[o]);
+        if (!SupportsRoutedGameBindings(game))
+            return new Dictionary<GremlinOutput, RoutedBindingRead>();
         if (!UsesDeviceProfileWriter(game))
             return ReadRoutedGameBindings(game, RoutedGameProfilePath(game), outputs);
+        var deviceBindings = new Dictionary<GremlinOutput, GameBinding[]>();
         var devices = ConnectedVJoyDevices(_connected);
         foreach (var group in outputs.GroupBy(output => output.DeviceId))
         {
@@ -216,7 +406,22 @@ public partial class MainWindow
             var device = pair.Controller;
             var dcs = game.Kind == GameKind.Dcs && _aircraft is { } module &&
                 DcsGame.FindSavedJoystickProfile(module, device.Id) is { } path
-                ? DcsGame.LoadSavedBindings(path) : null;
+                ? DcsDiffProfile.Load(path).Bindings : null;
+            if (game.Kind == GameKind.Dcs && dcs is null && _lastGameBindings.Any(entry =>
+                entry.Key.DeviceId == group.Key && entry.Value.Bindings.Count > 0))
+                throw new IOException("Waiting for the selected DCS controller file.");
+            if (dcs is not null && _aircraft is { } selectedModule)
+            {
+                var known = _actions.ToLookup(a => (a.Map, a.Id));
+                var additions = dcs.Where(b => b.Change is "added" or "changed")
+                    .Select(b => ResolveDcsAction(selectedModule, b, dcs))
+                    .Where(a => !known.Contains((a.Map, a.Id))).DistinctBy(a => (a.Map, a.Id)).ToArray();
+                if (additions.Length > 0)
+                {
+                    _actions = PlanningActionCatalog.Merge(_actions, additions);
+                    RenderActionList();
+                }
+            }
             foreach (var output in group)
             {
                 if (ProfileSignal(output) is not { } signal)
@@ -224,45 +429,51 @@ public partial class MainWindow
                 string token = signal.Token;
                 if (game.IsMsfs)
                 {
+                    if (!_msfsVJoyPresets.ContainsKey(group.Key) && _lastGameBindings.TryGetValue(output, out var last) &&
+                        last.Bindings.Count > 0)
+                        continue;
                     if (_msfsVJoyBindings.TryGetValue(group.Key, out var msfs))
-                        _deviceBindings[output] = msfs[token].ToArray();
+                        deviceBindings[output] = msfs[token].ToArray();
                     else if (_profiles.Msfs.Length == 0)
-                        _deviceBindings[output] = [];
+                        deviceBindings[output] = [];
                 }
-                else if (dcs is not null)
+                else if (game.Kind == GameKind.Dcs && _aircraft is { } aircraft)
                 {
-                    var rows = dcs.Where(b => b.Change is "added" or "changed" && b.Reformers.Count == 0 &&
-                        DcsJoystickInputs.Parse(b.Key) == signal);
-                    _deviceBindings[output] = rows.Select(b => _actions.FirstOrDefault(a => a.Name == b.ActionName && a.IsAxis == b.IsAxis))
-                        .OfType<GameAction>().Select(a => new GameBinding(a.Map, a.Id, token)).ToArray();
+                    var rows = dcs?.Where(b => b.Change is "added" or "changed" && b.Reformers.Count == 0 &&
+                        DcsJoystickInputs.Parse(b.Key) == signal) ?? [];
+                    deviceBindings[output] = rows.Select(b => ResolveDcsAction(aircraft, b, dcs!))
+                        .Select(a => new GameBinding(a.Map, a.Id, token)).ToArray();
                 }
                 else if (_profiles.Cliffs is { } cliffs && cliffs.FindDevice(device) is { } slot &&
                     CliffsBindingProfile.EncodeInput(slot, signal) is { } cliffsInput)
-                    _deviceBindings[output] = cliffs.Bindings.Where(b => b.Input.Equals(cliffsInput, StringComparison.OrdinalIgnoreCase))
+                    deviceBindings[output] = cliffs.Bindings.Where(b => b.Input.Equals(cliffsInput, StringComparison.OrdinalIgnoreCase))
                         .Select(b => b with { Input = token }).ToArray();
                 else if (_profiles.Il2Slots is { } slots && slots.FindSlot(device.Id, device.Name) is { } il2 &&
                     Il2JoystickSlots.Encode(il2, signal) is { } il2Input)
-                    _deviceBindings[output] = _profiles.Il2Bindings.Where(b => b.Input == il2Input)
+                    deviceBindings[output] = _profiles.Il2Bindings.Where(b => b.Input == il2Input)
                         .Select(b => b with { Input = token }).ToArray();
                 else if (outputs.All(other => other.DeviceId == output.DeviceId))
                 {
                     if (_profiles.Elite is { } elite)
-                        _deviceBindings[output] = elite.Bindings.Where(b => !b.HasModifiers &&
+                        deviceBindings[output] = elite.Bindings.Where(b => !b.HasModifiers &&
                             b.Key == EliteDangerousGame.JoystickKey(signal.Kind, signal.Index, signal.Direction) &&
                             b.Device.Equals(EliteDeviceId(device.Product), StringComparison.OrdinalIgnoreCase))
                             .Select(b => new GameBinding("Controls", b.Action, token)).ToArray();
                     else if (_profiles.Squadrons?.FindDeviceSlot(device.Name) is { } squad)
-                        _deviceBindings[output] = _profiles.SquadronsBindings.Where(b => b.DeviceSlot == squad && b.Token == token)
+                        deviceBindings[output] = _profiles.SquadronsBindings.Where(b => b.DeviceSlot == squad && b.Token == token)
                             .Select(b => new GameBinding(b.Map, b.Action, token)).ToArray();
                     else if (_profiles.AllianceUpgrade is { } upgrade)
-                        _deviceBindings[output] = upgrade.Bindings(ClassicAllianceBindings.ControllerId(
+                        deviceBindings[output] = upgrade.Bindings(ClassicAllianceBindings.ControllerId(
                             BitConverter.ToUInt16(device.Product.ToByteArray(), 0), BitConverter.ToUInt16(device.Product.ToByteArray(), 2)),
                             signal, _connected.Count == 1).ToArray();
                     else if (game.ClassicEdition is not null && File.Exists(FlightProfilePath(game)))
-                        _deviceBindings[output] = _profiles.ClassicStarWarsBindings.Where(b => b.Input == token).ToArray();
+                        deviceBindings[output] = _profiles.ClassicStarWarsBindings.Where(b => b.Input == token).ToArray();
                 }
             }
         }
-        return _deviceBindings.ToDictionary(pair => pair.Key, pair => new RoutedBindingRead(pair.Value));
+        _deviceBindings.Clear();
+        foreach (var (output, rows) in deviceBindings)
+            _deviceBindings[output] = rows;
+        return deviceBindings.ToDictionary(pair => pair.Key, pair => new RoutedBindingRead(pair.Value));
     }
 }

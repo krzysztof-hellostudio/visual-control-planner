@@ -234,6 +234,8 @@ public partial class MainWindow
                     () => ChooseGameFolder(owner, game));
             }
 
+            AddSetting("Update this plan", "Bring saved game controls into VCP.", ReadAssignmentsLabel,
+                ReadAssignmentsHelp, () => ChooseSavedAssignments(owner, game));
             bool showGuide = game.Kind == GameKind.Msfs2024 && UsesVirtualRoutes(game);
             if (showGuide)
                 AddSetting("MSFS 2024 setup", "Match the presets to each vJoy once in the simulator.", "Match presets…",
@@ -242,7 +244,7 @@ public partial class MainWindow
                         ShowMsfsPresetGuide(_msfsGuideTargets);
                         return Task.CompletedTask;
                     });
-            if (ReviewWindow.Show(owner, "Game binding location", panel, "Done", 650, showGuide ? 350 : 285) && change is not null)
+            if (ReviewWindow.Show(owner, "Game binding location", panel, "Done", 680, showGuide ? 420 : 355) && change is not null)
                 await change();
         }
         catch (Exception error) { ShowNativeMessage(error.Message); }

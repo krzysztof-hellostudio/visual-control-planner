@@ -28,10 +28,15 @@ public partial class MainWindow
         const string choose = "Choose current binding file…";
         const string learn = "Learn game bindings…";
         var settings = NativeSettings(game);
-        string? choice = ReviewWindow.Pick(owner, "Game binding location", new[] { choose, learn }, width: 570,
-            describe: option => option == choose ? "Choose the current game save that VCP should read and update."
+        string[] options = UsesVirtualRoutes(game) && IsLearnedBindingTarget(game) && CanWriteConfigNodeBindings(game, settings)
+            ? [ReadAssignmentsLabel, choose, learn] : [choose, learn];
+        string? choice = ReviewWindow.Pick(owner, "Game binding location", options, width: 570,
+            describe: option => option == ReadAssignmentsLabel ? ReadAssignmentsHelp :
+                option == choose ? "Choose the current game save that VCP should read and update."
                 : "Compare binding changes to learn how this game stores controller inputs.");
-        if (choice == learn)
+        if (choice == ReadAssignmentsLabel)
+            await ChooseSavedAssignments(owner, game);
+        else if (choice == learn)
             await LearnCustomGameBindings(owner, game);
         else if (choice == choose && PickBindingSample(owner, "Choose the current game binding file", settings.CustomBindingFile) is { } path)
         {
@@ -49,6 +54,67 @@ public partial class MainWindow
             SaveNativeSettings(game, settings with { CustomBindingFile = path, LearnedBindings = selected });
             await LoadGame();
         }
+    }
+
+    private Task<GameProfiles> ReadLearnedProfilesAsync(GameTarget game, GameProfiles profiles)
+    {
+        var settings = NativeSettings(game);
+        if (settings.CustomBindingFile is not { } path || !CanWriteConfigNodeBindings(game, settings))
+            return Task.FromResult(profiles with { LearnedOutputs = null, LearnedPhysical = null });
+        bool routed = UsesVirtualRoutes(game);
+        var actions = _plan.FileActions(game).ToArray();
+        var visible = game.IsKerbal ? GameVisibleControllers(game, _connected) : _connected;
+        return Task.Run(() =>
+        {
+            var save = BindingSaveSample.Read(path);
+            var inputs = new List<BindingSampleInput>();
+            var native = new Dictionary<Guid, (string Name, bool StandardAxes)>();
+            if (routed)
+            {
+                var layouts = RewiredVJoyDevices.Read();
+                foreach (var group in layouts.GroupBy(layout => layout.Id))
+                    if (group.ToArray() is [var layout])
+                        AddInputs(layout.Instance, layout.Id, layout.Axes, layout.Buttons);
+                if (game.IsKerbal && visible.Count(IsVJoy) == 1 && layouts is [var only])
+                    native[only.Instance] = ("vJoy", only.Axes.SetEquals(Enumerable.Range(1, only.Axes.Count)));
+            }
+            else
+            {
+                using var reader = new DirectInputReader();
+                foreach (var device in visible.Where(device => !IsVJoy(device)))
+                {
+                    bool standard = false;
+                    try
+                    {
+                        var (axes, buttons, _) = reader.ReportLayout(device);
+                        AddInputs(device.Id, 0, axes, buttons);
+                        standard = axes.SequenceEqual(Enumerable.Range(1, axes.Length));
+                    }
+                    catch (Exception error) when (error is InvalidOperationException or SharpGen.Runtime.SharpGenException)
+                    {
+                        // Use learned axes for nonstandard reports. Never infer their numbering.
+                        AddInputs(device.Id, 0, Enumerable.Range(1, 8), 20);
+                    }
+                    if (game.IsKerbal && visible.Count(other => other.Name.Equals(device.Name, StringComparison.OrdinalIgnoreCase)) == 1)
+                        native[device.Id] = (device.Name, standard);
+                }
+            }
+            var assignments = LearnedGameBindings.ReadAssignments(save.Settings, settings.LearnedBindings ?? [], actions, inputs,
+                (source, input) => native.TryGetValue(input.Device, out var device)
+                    ? KerbalControlFiles.NativeBinding(source, input, device.Name, visible.Count, device.StandardAxes) : null);
+            return profiles with
+            {
+                LearnedPhysical = routed ? null : assignments,
+                LearnedOutputs = routed ? assignments.ToDictionary(pair => new GremlinOutput(
+                    pair.Key.VirtualDevice, pair.Key.Kind, pair.Key.Number), pair => pair.Value) : null
+            };
+
+            void AddInputs(Guid instance, int id, IEnumerable<int> axes, int buttons)
+            {
+                inputs.AddRange(axes.Select(axis => new BindingSampleInput(instance, id, "axis", axis)));
+                inputs.AddRange(Enumerable.Range(1, Math.Min(buttons, 20)).Select(button => new BindingSampleInput(instance, id, "button", button)));
+            }
+        });
     }
 
     private async void LearnCustomGameBindings(object sender, RoutedEventArgs e)

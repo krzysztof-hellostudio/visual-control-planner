@@ -1,6 +1,6 @@
 # Visual Control Planner
 
-[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.2/VCP-1.2-Windows-x64.zip)
+[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.3/VCP-1.3-Windows-x64.zip)
 
 Visual Control Planner is an open source Windows app for mapping flight and space sim controls. Choose your devices, select controls on their photos, and assign game actions. Use your physical devices directly or route them through vJoy.
 
@@ -18,7 +18,7 @@ A sample plan shows how a physical control routes to vJoy and which game action 
 
 ![VKB Gunfighter binding diagram showing the grip face and side views with their assigned actions](media/screenshots/binding-diagram.png)
 
-Keep **Binding diagram…** open beside your game. Switch controllers using the photo strip, search for an action, or click a number on a busy layout to highlight its assignment. The diagram updates as you edit the plan.
+Keep **Binding diagram…** open beside your game. Switch controllers using the photo strip, search for an action, or click a number on a busy layout to highlight its assignment. The diagram updates as you edit the plan. Use **Export to PDF** to print every controller in plan order, with all its views on one page.
 
 ### Device library
 
@@ -62,6 +62,8 @@ For **Microsoft Flight Simulator 2024**, close the simulator and let it finish s
 
 Keep your plan open while playing. When a supported game saves its controls, VCP refreshes the assignments. In vJoy mode, changes that match a single known control can update the current plan. Use **Save plan…** to keep them.
 
+To bring earlier game changes into a vJoy plan, choose **Binding location → Read and apply from binding file**. Fill empty controls or replace assignments on all matched controls. The game file stays unchanged.
+
 ### Live remapping
 
 Use **Auto-map…** to reserve vJoy outputs or map known inputs, including supported hardware-shifted buttons. Edit response curves, axis splits and merges, thresholds, relative axes, and keyboard outputs in **vJoy settings…**. **Live monitor…** shows physical input and virtual output. You can import compatible mappings from an existing Joystick Gremlin profile.
@@ -88,7 +90,7 @@ Profile formats, device setup, and export options vary by game. See [Using VCP](
 
 ## Download and install
 
-1. Download `VCP-1.2-Windows-x64.zip` using the Windows button at the top of this page.
+1. Download `VCP-1.3-Windows-x64.zip` using the Windows button at the top of this page.
 2. Extract the ZIP and run `VisualControlPlanner.exe`.
 3. Keep `Support` and `Install-Drivers.ps1` beside the EXE. The package includes the .NET Desktop Runtime.
 4. If you choose vJoy and the drivers are missing, VCP offers to install vJoy and HidHide. You can also run the included driver setup script.
@@ -101,7 +103,7 @@ Build on Windows with the .NET 8 SDK. Use PowerShell 7 to create the portable ZI
 
 ```powershell
 dotnet build -c Release
-./Publish-Portable.ps1 -Destination dist/VCP-1.2-Windows-x64
+./Publish-Portable.ps1 -Destination dist/VCP-1.3-Windows-x64
 ```
 
 ## License

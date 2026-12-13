@@ -62,7 +62,7 @@ public partial class MainWindow
     private string CurrentProfilePath(GameTarget game)
     {
         if (IsRewiredTarget(game))
-            return _plan.GetRoutedProfile(ScopeOf(game), "") ?? "";
+            return _plan.GetRoutedProfile(ScopeOf(game), "") ?? _profiles.Rewired?.File.SourcePath ?? "";
         if (IsLearnedBindingTarget(game))
             return NativeSettings(game).CustomBindingFile ?? "";
         if (game.IsStarCitizen)

@@ -108,6 +108,11 @@ public partial class MainWindow
     {
         _plan.SetDcsProfile(module.Id, hardware.Id, path);
         _dcsProfiles.Clear();
+        if (SelectedGame is { Kind: GameKind.Dcs } game && !UsesVirtualRoutes(game))
+        {
+            StopGameBindingWatch();
+            WatchGameBindings(game);
+        }
         UpdateControl();
         Notify(path is null ? $"Using the active DCS profile for {hardware.Name}."
             : $"Loaded {Path.GetFileName(path)} for {hardware.Name}.");
@@ -125,16 +130,22 @@ public partial class MainWindow
         catch (System.Runtime.InteropServices.ExternalException error) { Notify(error.Message); }
     }
 
+    private GameAction ResolveDcsAction(DcsModule module, DcsSavedBinding row, IReadOnlyList<DcsSavedBinding> saved)
+    {
+        var exact = _actions.FirstOrDefault(a => a.Map == module.Id && a.IsAxis == row.IsAxis && a.Id == row.ActionId);
+        if (exact is not null)
+            return exact;
+        bool ambiguous = saved.Any(other => other.IsAxis == row.IsAxis && other.ActionName == row.ActionName &&
+            other.ActionId != row.ActionId);
+        var named = ambiguous ? null : Single(_actions.Where(a => a.Map == module.Id && a.IsAxis == row.IsAxis && a.Name == row.ActionName));
+        return named ?? new GameAction(module.Id, row.ActionId, "DCS saved bindings", "", row.ActionName, row.IsAxis);
+    }
+
     private IEnumerable<NativeDiagramBinding> DcsSavedRows(DcsModule module, HardwareDefinition hardware, DcsProfile profile)
     {
-        var catalog = _actions.ToLookup(action => (action.Name, action.IsAxis));
-        var nativeIds = profile.Bindings.ToLookup(binding => (binding.ActionName, binding.IsAxis));
         foreach (var binding in profile.Bindings.Where(binding => binding.Change is "added" or "changed"))
         {
-            var namedIds = nativeIds[(binding.ActionName, binding.IsAxis)].Select(item => item.ActionId).Distinct().Take(2);
-            var choice = namedIds.Count() == 1 ? Single(catalog[(binding.ActionName, binding.IsAxis)]) : null;
-            var action = choice ?? new GameAction(module.Id, binding.ActionId, "DCS saved bindings", "",
-                binding.ActionName, binding.IsAxis);
+            var action = ResolveDcsAction(module, binding, profile.Bindings);
             var signal = binding.Reformers.Count == 0 ? DcsJoystickInputs.Parse(binding.Key) : null;
             var input = string.Join(" + ", binding.Reformers.Append(binding.Key));
             yield return new NativeDiagramBinding(hardware.Id, signal?.Token, input, action);

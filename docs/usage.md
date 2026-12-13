@@ -29,6 +29,8 @@ VCP checks GitHub for a newer public release at startup. Select **Update availab
 
 **Binding Diagram** stays open and updates as you edit. Choose a controller from the photo strip or search for an action. On busy layouts, click a number on the photo to highlight its card. Hover over the number or card for full names and assignments. Hats use directional callouts and layers have distinct colors. **Unplaced inputs** shows saved inputs whose location VCP cannot identify.
 
+Choose **Export to PDF** beside **Close** to save every device in plan order, one page per controller with all its views. The PDF includes bindings hidden by the search filter.
+
 Use **Controller tools → Custom controllers…** to lay out a device on a fine grid. Drag a panel or part edge to resize it, use **Rotate 90°** for adjustable parts, and copy and paste to retain size and rotation. Press **Delete** or **Backspace** to remove the selected part. Saved layouts appear in the local device library.
 
 **My Devices** is shared between plans for the current Windows user. The library includes common PlayStation and Xbox controllers. Use **Detect input** for driver-dependent reports. The standard Microsoft XUSB DirectInput driver reports Xbox triggers on one shared axis.
@@ -38,6 +40,8 @@ Use **Controller tools → Custom controllers…** to lay out a device on a fine
 VCP looks for supported games in Steam libraries, registered installations and common game folders on local drives. It also checks Microsoft Store and Xbox app locations, EA and Origin folders, Epic manifests and GOG records for games available there. **Binding location…** lets you choose a different install or save. If you have more than one copy or account, check that the displayed preset belongs to the one you play.
 
 Keep the plan open while you play. When the game saves changes to a supported binding file, VCP refreshes the assignments even while minimized. In vJoy mode it updates the current plan when a changed action maps to a single known control. **Save plan** keeps those changes in the plan file. Pending edits in VCP stay separate. In physical mode the game profile remains the source of saved assignments. Some games write changes only when you exit.
+
+Opening a plan keeps its saved assignments. To bring in earlier changes from a supported vJoy binding file, choose **Binding location → Read and apply from binding file**. **Fill in the blanks** keeps occupied controls. **Overwrite all controls** replaces matched controls, including clearing assignments that are empty in the game. Both choices update the open plan and leave the game file alone.
 
 You can deactivate and reactivate vJoy routes while a game is running. A route can send a button or axis the game already recognizes. To change a Flight Simulator preset from VCP, exit the simulator and wait for sync before applying your bindings.
 

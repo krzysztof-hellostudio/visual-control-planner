@@ -20,12 +20,16 @@ internal sealed class DeviceThumbnailCache
         image.CacheOption = BitmapCacheOption.OnLoad;
         image.EndInit();
 
-        thumbnail = TrimTransparency(PhotoBackdrop.Remove(image, path));
+        var source = PhotoBackdrop.Remove(image, path);
+        var bounds = VisibleBounds(source);
+        thumbnail = bounds.IsEmpty ? source : new CroppedBitmap(source, bounds);
+        if (!thumbnail.IsFrozen)
+            thumbnail.Freeze();
         _thumbnails.Add(path, thumbnail);
         return thumbnail;
     }
 
-    private static BitmapSource TrimTransparency(BitmapSource source)
+    internal static Int32Rect VisibleBounds(BitmapSource source)
     {
         var bitmap = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
         int width = bitmap.PixelWidth;
@@ -48,15 +52,13 @@ internal sealed class DeviceThumbnailCache
             bottom = y;
         }
         if (right < left)
-            return source;
+            return Int32Rect.Empty;
 
         const int padding = 3;
         left = Math.Max(0, left - padding);
         top = Math.Max(0, top - padding);
         right = Math.Min(width - 1, right + padding);
         bottom = Math.Min(height - 1, bottom + padding);
-        var trimmed = new CroppedBitmap(source, new Int32Rect(left, top, right - left + 1, bottom - top + 1));
-        trimmed.Freeze();
-        return trimmed;
+        return new Int32Rect(left, top, right - left + 1, bottom - top + 1);
     }
 }
