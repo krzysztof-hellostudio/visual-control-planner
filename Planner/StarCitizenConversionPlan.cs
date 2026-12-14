@@ -172,8 +172,8 @@ internal sealed record StarCitizenConversionPlan(BindingPlan Plan,
     public IReadOnlyList<NativeBindingWrite> PrepareWrites(StarCitizenVJoyConversion source, GameTarget game,
         string planPath, string profilePath)
     {
-        if (!planPath.EndsWith(".vbind.json", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Save the new plan with a .vbind.json extension.", nameof(planPath));
+        if (!planPath.EndsWith(".vbind", StringComparison.OrdinalIgnoreCase) && !planPath.EndsWith(".vbind.json", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Save the new plan with a .vbind extension.", nameof(planPath));
         var profile = source.CreateWrite(profilePath, Outputs, GameSlots);
         Plan.SourceProfiles[game.Id] = profile.Path;
         Plan.SetRoutedProfile(game.Id, "", profile.Path);

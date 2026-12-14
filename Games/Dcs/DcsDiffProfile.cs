@@ -39,7 +39,7 @@ internal sealed class DcsDiffProfile
         return new DcsDiffProfile(info.FullName, File.ReadAllBytes(info.FullName));
     }
 
-    public bool Apply(string hash, GameAction action, string key, bool remove)
+    public bool Apply(string hash, GameAction action, string key, bool remove, bool isDefault = false)
     {
         if (DcsJoystickInputs.Parse(key) is not { } signal || (signal.Kind == "axis") != action.IsAxis)
             throw new InvalidOperationException($"{action.Name} requires a compatible DCS input.");
@@ -49,18 +49,18 @@ internal sealed class DcsDiffProfile
         var sections = ReadFields(lua, root);
         if (!sections.TryGetValue(sectionName, out var section))
         {
-            if (remove)
+            if (remove && !isDefault)
                 return false;
-            InsertField(lua, root, sectionName, Table([Field(hash, NewAction(action, key))]));
+            InsertField(lua, root, sectionName, Table([Field(hash, NewAction(action, key, remove))]));
             return true;
         }
 
         var actions = ReadFields(lua, section.Start);
         if (!actions.TryGetValue(hash, out var actionTable))
         {
-            if (remove)
+            if (remove && !isDefault)
                 return false;
-            InsertField(lua, section.Start, hash, NewAction(action, key));
+            InsertField(lua, section.Start, hash, NewAction(action, key, remove));
             return true;
         }
 
@@ -70,18 +70,21 @@ internal sealed class DcsDiffProfile
         var removed = ReadCombos(lua, entries.GetValueOrDefault("removed"));
         if (remove)
         {
-            bool disabledDefault = changed.RemoveAll(Matches) > 0;
-            if (added.RemoveAll(Matches) == 0 && !disabledDefault)
+            bool tuned = changed.RemoveAll(Matches) > 0;
+            bool suppress = (isDefault || tuned) && !removed.Any(Matches);
+            if (added.RemoveAll(Matches) == 0 && !tuned && !suppress)
                 return false;
-            if (disabledDefault && !removed.Any(Matches))
+            if (suppress)
                 removed.Add(new Combo(key, false, KeyTable(key)));
         }
         else
         {
             if (added.Any(Matches) || changed.Any(Matches))
                 return false;
-            if (removed.RemoveAll(Matches) == 0)
-                added.Add(new Combo(key, false, KeyTable(key)));
+            // The plan may have moved to a controller with different defaults.
+            // Restore an explicitly assigned input even if this diff disabled it.
+            removed.RemoveAll(Matches);
+            added.Add(new Combo(key, false, KeyTable(key)));
         }
 
         var ordered = new List<string>();
@@ -97,6 +100,20 @@ internal sealed class DcsDiffProfile
         bool Matches(Combo combo) => !combo.Modified && combo.Key == key;
     }
 
+    internal bool ClearInputs(IReadOnlySet<string> blank, IReadOnlyList<DcsSavedBinding> saved,
+        IReadOnlyList<DcsSavedBinding> defaults)
+    {
+        var inherited = defaults.Select(b => (b.ActionId, b.Key)).ToHashSet();
+        bool changed = false;
+        foreach (var row in saved.Concat(defaults).Where(b => blank.Contains(b.Key) &&
+            b.Reformers.Count == 0 && b.Change != "removed").DistinctBy(b => (b.ActionId, b.Key)))
+        {
+            var action = new GameAction("", row.ActionId, "", "", row.ActionName, row.IsAxis);
+            changed |= Apply(row.ActionId, action, row.Key, remove: true, isDefault: inherited.Contains((row.ActionId, row.Key)));
+        }
+        return changed;
+    }
+
     public NativeBindingWrite ToWrite(string? copyPath = null)
     {
         ReadDocument();
@@ -104,14 +121,41 @@ internal sealed class DcsDiffProfile
         return new NativeBindingWrite(copyPath ?? Path, copyPath is null ? _original : null, _hasBom ? [.. Bom, .. bytes] : bytes);
     }
 
+    // The launcher and the simulator both run as DCS.exe. Only a positively
+    // identified launcher is safe. A titleless startup or handoff is busy.
+    internal static bool IsLauncher(string title) =>
+        title.Equals("DCS Launcher", StringComparison.OrdinalIgnoreCase);
+
+    internal static bool SimulatorRunning()
+    {
+        var processes = Process.GetProcessesByName("DCS");
+        try
+        {
+            foreach (var process in processes)
+            {
+                try
+                {
+                    if (!process.HasExited && !IsLauncher(process.MainWindowTitle))
+                        return true;
+                }
+                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        finally
+        {
+            foreach (var process in processes)
+                process.Dispose();
+        }
+    }
+
     public static void EnsureDcsClosed()
     {
-        foreach (var process in Process.GetProcessesByName("DCS"))
-        {
-            using (process)
-                if (!process.HasExited)
-                    throw new InvalidOperationException("Close DCS World before updating the active device binding files.");
-        }
+        if (SimulatorRunning())
+            throw new InvalidOperationException("DCS bindings were not written. Exit the simulator or wait for the DCS Launcher window, then click Apply to game again.");
     }
 
     private DcsLua ReadDocument()
@@ -172,8 +216,8 @@ internal sealed class DcsDiffProfile
     private static string Table(IEnumerable<string> fields) => "{\n" + string.Join(",\n", fields) + "\n}";
     private static string ComboTable(IEnumerable<string> combos) =>
         Table(combos.Select((combo, index) => $"[{index + 1}] = {combo}"));
-    private static string NewAction(GameAction action, string key) =>
-        Table([Field("added", ComboTable([KeyTable(key)])), Field("name", Quote(action.Name))]);
+    private static string NewAction(GameAction action, string key, bool remove) =>
+        Table([Field(remove ? "removed" : "added", ComboTable([KeyTable(key)])), Field("name", Quote(action.Name))]);
 
     private static string Quote(string value) => "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"")
         .Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t") + "\"";

@@ -130,15 +130,21 @@ public partial class MainWindow
         catch (System.Runtime.InteropServices.ExternalException error) { Notify(error.Message); }
     }
 
+    // DCS can rewrite the display name when saving the same command.
+    private readonly Dictionary<(string Module, string Id, bool Axis), GameAction> _watchedDcsActions = [];
+
     private GameAction ResolveDcsAction(DcsModule module, DcsSavedBinding row, IReadOnlyList<DcsSavedBinding> saved)
     {
+        var key = (module.Id, row.ActionId, row.IsAxis);
+        if (_watchedDcsActions.TryGetValue(key, out var known))
+            return known;
         var exact = _actions.FirstOrDefault(a => a.Map == module.Id && a.IsAxis == row.IsAxis && a.Id == row.ActionId);
         if (exact is not null)
-            return exact;
+            return _watchedDcsActions[key] = exact;
         bool ambiguous = saved.Any(other => other.IsAxis == row.IsAxis && other.ActionName == row.ActionName &&
             other.ActionId != row.ActionId);
         var named = ambiguous ? null : Single(_actions.Where(a => a.Map == module.Id && a.IsAxis == row.IsAxis && a.Name == row.ActionName));
-        return named ?? new GameAction(module.Id, row.ActionId, "DCS saved bindings", "", row.ActionName, row.IsAxis);
+        return _watchedDcsActions[key] = named ?? new GameAction(module.Id, row.ActionId, "DCS saved bindings", "", row.ActionName, row.IsAxis);
     }
 
     private IEnumerable<NativeDiagramBinding> DcsSavedRows(DcsModule module, HardwareDefinition hardware, DcsProfile profile)

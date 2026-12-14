@@ -69,7 +69,7 @@ public partial class MainWindow
         var plan = _plan;
         int request = _catalogRequest;
         string scope = ScopeOf(game);
-        if (!UsesVirtualRoutes(game) || SelectedGame != game)
+        if (SelectedGame != game)
             return 0;
         if (game.UsesFileActionCatalog)
         {
@@ -91,6 +91,18 @@ public partial class MainWindow
                 RefreshMsfsBindings(game);
         }
 
+        if (!UsesVirtualRoutes(game))
+        {
+            var snapshot = DirectSnapshot(game);
+            if (snapshot.Count == 0)
+                throw new InvalidDataException("No saved controls could be matched. Check the controller pairing and the selected binding files.");
+            int imported = ApplyDirectSnapshot(game, snapshot, overwrite);
+            _lastDirectBindings = snapshot;
+            UpdateControl();
+            QueueDiagramRefresh();
+            UpdateProfileButton(game);
+            return imported;
+        }
         var saved = ReadGameSnapshot(game);
         // A newly created file can start from an empty baseline during live
         // sync. An explicit overwrite must have an actual file for that device.

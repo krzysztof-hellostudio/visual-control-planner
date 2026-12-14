@@ -37,7 +37,7 @@ public partial class MainWindow
         StopLearning();
         var edits = _plan.Edits.Where(edit => edit.Game == scope && EditForOutput(game, edit))
             .OrderBy(edit => edit.RemoveInput is null).ToArray();
-        if (edits.Length == 0 && WarThunderAxisEdits(game, viaVJoy: false).Length == 0)
+        if (game.Kind != GameKind.Dcs && edits.Length == 0 && WarThunderAxisEdits(game, viaVJoy: false).Length == 0)
         {
             Notify("Assign or unassign an action before writing bindings.");
             return;
@@ -65,14 +65,20 @@ public partial class MainWindow
                 };
             if (changed is null)
                 return;
-            plan.Edits.RemoveAll(edit => edits.Contains(edit));
+            // Positive assignments belong to the plan even after a successful write.
+            plan.Edits.RemoveAll(edit => edit.RemoveInput != null && edits.Contains(edit));
             if (ReferenceEquals(plan, _plan) && SelectedGame?.Id == game.Id)
                 await LoadGame();
             Notify(changed);
             if (ReferenceEquals(plan, _plan) && SelectedGame?.Id == game.Id && OutputFor(game) == OutputMode.DirectToGame)
                 OfferMsfsPresetGuide(presetGuide);
         }
-        catch (Exception error) { Notify(error.Message); }
+        catch (Exception error)
+        {
+            Notify(error.Message);
+            if (game.Kind == GameKind.Dcs)
+                MessageBox.Show(this, error.Message, "Could not apply DCS bindings", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
         finally
         {
             _exportInProgress = false;

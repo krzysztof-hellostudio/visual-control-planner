@@ -198,9 +198,20 @@ public static class DcsGame
                 yield return (entries[^1].Action, id);
     }
 
-    private sealed record InputAction(GameAction Action, string[] Features, string? NativeId);
+    internal static IReadOnlyList<DcsSavedBinding> DeviceDefaults(DcsModule module, string name, string fileName, DcsSourceCommands? source = null)
+    {
+        if (!File.Exists(Path.Combine(module.InputDirectory, "joystick", "default.lua")))
+            return [];
+        var device = new DcsDefaultInputs(module, name, fileName);
+        return ReadActions(module, source ?? new DcsSourceCommands(module.InstallDirectory), device)
+            .SelectMany(group => group).Where(entry => entry.NativeId != null && entry.Keys != null)
+            .SelectMany(entry => entry.Keys!.Select(key => new DcsSavedBinding(entry.NativeId!, entry.Action.Name,
+                key, entry.Action.IsAxis, "default", []))).DistinctBy(b => (b.ActionId, b.Key)).ToArray();
+    }
 
-    private static IEnumerable<List<InputAction>> ReadActions(DcsModule module, DcsSourceCommands? hashes = null)
+    private sealed record InputAction(GameAction Action, string[] Features, string? NativeId, string[]? Keys);
+
+    private static IEnumerable<List<InputAction>> ReadActions(DcsModule module, DcsSourceCommands? hashes = null, DcsDefaultInputs? device = null)
     {
         var source = Path.Combine(module.InputDirectory, "joystick", "default.lua");
         var actions = new Dictionary<(bool Axis, string Name), List<InputAction>>();
@@ -271,18 +282,18 @@ public static class DcsGame
                     continue;
                 Add(name, fields.TryGetValue("category", out var category) ? lua.Labels(category, labels) : [], axis,
                     fields.TryGetValue("features", out var features) ? lua.Labels(features, labels) : [],
-                    hashes?.Hash(lua, fields, axis));
+                    hashes?.Hash(lua, fields, axis), device?.Keys(lua, fields.GetValueOrDefault("combos"), axis));
             }
         }
 
-        void Add(string name, string[] categories, bool axis, string[]? features = null, string? nativeId = null)
+        void Add(string name, string[] categories, bool axis, string[]? features = null, string? nativeId = null, string[]? keys = null)
         {
             string category = categories.FirstOrDefault() ?? (axis ? "Axis Commands" : "");
             string section = string.Join(" / ", categories.Skip(1));
             string id = $"{(axis ? "axis" : "button")}:{name}";
             if (!actions.TryGetValue((axis, name), out var entries))
                 actions[(axis, name)] = entries = [];
-            entries.Add(new InputAction(new GameAction(module.Id, id, category, section, name, axis), features ?? [], nativeId));
+            entries.Add(new InputAction(new GameAction(module.Id, id, category, section, name, axis), features ?? [], nativeId, keys));
         }
     }
 
@@ -298,7 +309,7 @@ public static class DcsGame
             {
                 if (!lua[i].Is("InputProfiles") || !lua[i + 1].Is("=") || !lua[i + 2].Is("{"))
                     continue;
-                foreach (var (id, expression) in lua.Fields(i + 2))
+                foreach (var (id, expression) in lua.Fields(i + 2, variables))
                 {
                     if (!IsFolderName(id) || lua.PathExpression(expression, variables) is not { } reference)
                         continue;

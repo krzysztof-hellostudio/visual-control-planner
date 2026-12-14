@@ -3,7 +3,6 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Threading;
 using VisualControlsBinder.Hardware;
 
@@ -15,6 +14,16 @@ internal sealed class DeviceLibraryTile(HardwareDefinition layout) : INotifyProp
     public FrameworkElement? Preview { get; private set; }
     public string Manufacturer => Layout.Manufacturer ?? "Custom controllers";
     public string Caption => Layout.Name.ToUpperInvariant();
+    public string? BaseName { get; private set; }
+    public string Description => BaseName is null ? Caption : $"{Caption}\n{BaseName}";
+
+    public void SetBaseName(string? name)
+    {
+        BaseName = name;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BaseName)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Description)));
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void LoadPreview(Func<HardwareDefinition, FrameworkElement> createPreview)
@@ -30,20 +39,23 @@ internal partial class DeviceLibraryWindow : Window
     private readonly OwnedDeviceStore _ownedDevices;
     private readonly Func<HardwareDefinition, FrameworkElement> _createPreview;
     private readonly List<DeviceLibraryTile> _selectedTiles = [];
-    private HashSet<string> _owned = new(StringComparer.Ordinal);
-    private DeviceLibraryTile? _focusedTile;
+    private readonly Func<Window, HardwareDefinition, DeviceAssembly?> _chooseBase;
+    private readonly Dictionary<string, HardwareDefinition> _parts;
+    private Dictionary<string, DeviceAssembly?> _owned = new(StringComparer.Ordinal);
     private bool _refreshingManufacturers;
     private bool _refreshingTiles;
     private bool _previewRefreshPending;
 
     private bool ShowingOwned => ReferenceEquals(LibraryTabs.SelectedItem, MyDevicesTab);
 
-    public IReadOnlyList<HardwareDefinition> SelectedLayouts => _selectedTiles.Select(tile => tile.Layout).ToArray();
+    public IReadOnlyList<(HardwareDefinition Layout, DeviceAssembly? Assembly)> SelectedDevices { get; private set; } = [];
 
-    public DeviceLibraryWindow(IReadOnlyList<DeviceLibraryTile> tiles, OwnedDeviceStore ownedDevices,
-        Func<HardwareDefinition, FrameworkElement> createPreview)
+    public DeviceLibraryWindow(IReadOnlyList<HardwareDefinition> layouts, OwnedDeviceStore ownedDevices,
+        Func<HardwareDefinition, FrameworkElement> createPreview, Func<Window, HardwareDefinition, DeviceAssembly?> chooseBase)
     {
-        _tiles = tiles;
+        _tiles = layouts.Where(layout => !layout.IsAssemblyPart).Select(layout => new DeviceLibraryTile(layout)).ToArray();
+        _parts = layouts.Where(layout => layout.IsAssemblyPart).ToDictionary(layout => layout.Id, StringComparer.Ordinal);
+        _chooseBase = chooseBase;
         _ownedDevices = ownedDevices;
         _createPreview = createPreview;
         InitializeComponent();
@@ -53,11 +65,12 @@ internal partial class DeviceLibraryWindow : Window
         {
             LibraryStatus.Text = $"Could not read My Devices. {error.Message}";
         }
+        RefreshBaseNames();
         RefreshManufacturers(keepFilter: false);
     }
 
     private IEnumerable<DeviceLibraryTile> TabTiles() => ShowingOwned
-        ? _tiles.Where(tile => _owned.Contains(tile.Layout.Id))
+        ? _tiles.Where(tile => _owned.ContainsKey(tile.Layout.Id))
         : _tiles;
 
     private void SelectLibraryTab(object sender, SelectionChangedEventArgs e)
@@ -91,6 +104,8 @@ internal partial class DeviceLibraryWindow : Window
     {
         var visible = TabTiles().Where(tile => Manufacturers.SelectedIndex <= 0 ||
             string.Equals(tile.Manufacturer, Manufacturers.SelectedItem as string, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var visibleSet = visible.ToHashSet();
+        _selectedTiles.RemoveAll(tile => !visibleSet.Contains(tile));
         _refreshingTiles = true;
         try
         {
@@ -99,10 +114,8 @@ internal partial class DeviceLibraryWindow : Window
                 DeviceGrid.SelectedItems.Add(tile);
         }
         finally { _refreshingTiles = false; }
-        if (_focusedTile is not null && !visible.Contains(_focusedTile))
-            _focusedTile = null;
         EmptyMyDevices.Visibility = ShowingOwned && visible.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        if ((_focusedTile ?? visible.FirstOrDefault()) is { } first)
+        if ((_selectedTiles.FirstOrDefault() ?? visible.FirstOrDefault()) is { } first)
             DeviceGrid.ScrollIntoView(first);
         RefreshActions();
         QueuePreviews();
@@ -147,67 +160,106 @@ internal partial class DeviceLibraryWindow : Window
         RefreshActions();
     }
 
-    private void FocusClickedTile(object sender, MouseButtonEventArgs e)
+    private DeviceAssembly? SavedBase(HardwareDefinition layout)
     {
-        if (e.OriginalSource is not DependencyObject source ||
-            ItemsControl.ContainerFromElement(DeviceGrid, source) is not ListBoxItem { DataContext: DeviceLibraryTile tile })
-            return;
-        FocusTile(tile);
+        if (_owned.GetValueOrDefault(layout.Id) is not { } choice || layout.CompatibleBaseIds.Count == 0)
+            return null;
+        if (choice.BaseId == "")
+            return choice.LeftPanelId is null && choice.RightPanelId is null ? choice : null;
+        if (!layout.CompatibleBaseIds.Contains(choice.BaseId) ||
+            _parts.GetValueOrDefault(choice.BaseId) is not { IsBase: true } selected)
+            return null;
+        bool ValidPanel(string? id) => id is null || selected.CompatiblePanelIds.Contains(id) &&
+            _parts.GetValueOrDefault(id) is { IsPanel: true };
+        return ValidPanel(choice.LeftPanelId) && ValidPanel(choice.RightPanelId) ? choice : null;
     }
 
-    private void FocusKeyboardTile(object sender, KeyboardFocusChangedEventArgs e)
+    private void RefreshBaseNames()
     {
-        if (e.NewFocus is DependencyObject source &&
-            ItemsControl.ContainerFromElement(DeviceGrid, source) is ListBoxItem { DataContext: DeviceLibraryTile tile })
-            FocusTile(tile);
+        foreach (var tile in _tiles.Where(tile => tile.Layout.CompatibleBaseIds.Count > 0))
+            tile.SetBaseName(SavedBase(tile.Layout) switch
+            {
+                { BaseId: "" } => "Grip only",
+                { } choice => _parts[choice.BaseId].Name,
+                _ => null
+            });
     }
 
-    private void FocusTile(DeviceLibraryTile tile)
-    {
-        _focusedTile = tile;
-        RefreshActions();
-    }
+    private bool AllSaved => _selectedTiles.All(tile => _owned.ContainsKey(tile.Layout.Id));
 
     private void RefreshActions()
     {
         if (AddButton is null || OwnedDeviceButton is null)
             return;
-        var layout = _focusedTile?.Layout;
-        AddButton.IsEnabled = _selectedTiles.Count > 0;
-        OwnedDeviceButton.IsEnabled = layout is not null;
-        bool owned = layout is not null && _owned.Contains(layout.Id);
-        OwnedDeviceButton.Content = owned ? "Remove from My Devices" : "Add to My Devices";
-        OwnedDeviceButton.ToolTip = owned ? "Remove this controller from your saved My Devices list. It stays in the plan."
-            : "Save this controller to My Devices for quick access in future plans.";
-        int hidden = _selectedTiles.Count - DeviceGrid.SelectedItems.Count;
-        SelectionStatus.Text = _selectedTiles.Count == 0 ? "Select devices to add to the plan."
-            : hidden > 0 ? $"{_selectedTiles.Count} selected ({hidden} outside this view)."
-            : $"{_selectedTiles.Count} selected.";
+        int count = _selectedTiles.Count;
+        AddButton.IsEnabled = OwnedDeviceButton.IsEnabled = count > 0;
+        bool remove = count > 0 && AllSaved;
+        OwnedDeviceButton.Content = remove ? "Remove from My Devices" : "Add to My Devices";
+        OwnedDeviceButton.ToolTip = remove ? "Remove the selected controllers from My Devices. They stay in your plan."
+            : "Save all selected controllers and their bases. Previously saved controllers keep their settings.";
+        SelectionStatus.Text = count == 0 ? "Select devices to add to the plan." : $"{count} selected.";
     }
 
-    private void ToggleOwnedDevice(object sender, RoutedEventArgs e)
+    private bool SaveOwned(Dictionary<string, DeviceAssembly?> changes, bool remove)
     {
-        if (_focusedTile?.Layout is not { } layout)
-            return;
-
-        bool add = !_owned.Contains(layout.Id);
-        try { _owned = _ownedDevices.SetOwned(layout.Id, add); }
+        try { _owned = _ownedDevices.Update(changes, remove); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
         {
             LibraryStatus.Text = $"Could not save My Devices. {error.Message}";
-            return;
+            return false;
         }
-
-        LibraryStatus.Text = add ? "Added to My Devices." : "Removed from My Devices.";
+        RefreshBaseNames();
         if (ShowingOwned)
             RefreshManufacturers(keepFilter: true);
         else
             RefreshActions();
+        return true;
+    }
+
+    private void ToggleOwnedDevice(object sender, RoutedEventArgs e)
+    {
+        if (_selectedTiles.Count == 0)
+            return;
+
+        bool remove = AllSaved;
+        var changes = new Dictionary<string, DeviceAssembly?>(StringComparer.Ordinal);
+        foreach (var tile in _selectedTiles)
+        {
+            var layout = tile.Layout;
+            if (!remove && _owned.ContainsKey(layout.Id))
+                continue;
+            DeviceAssembly? assembly = null;
+            if (!remove && layout.CompatibleBaseIds.Count > 0 && (assembly = _chooseBase(this, layout)) is null)
+                return;
+            changes.Add(layout.Id, assembly);
+        }
+        if (SaveOwned(changes, remove))
+            LibraryStatus.Text = remove ? $"Removed {changes.Count} from My Devices." : $"Added {changes.Count} to My Devices.";
     }
 
     private void AddSelectedDevices(object sender, RoutedEventArgs e)
     {
-        if (_selectedTiles.Count > 0)
-            DialogResult = true;
+        if (_selectedTiles.Count == 0)
+            return;
+        var selected = new List<(HardwareDefinition, DeviceAssembly?)>();
+        var upgrades = new Dictionary<string, DeviceAssembly?>(StringComparer.Ordinal);
+        foreach (var tile in _selectedTiles)
+        {
+            var layout = tile.Layout;
+            var assembly = SavedBase(layout);
+            if (layout.CompatibleBaseIds.Count > 0 && assembly is null)
+            {
+                assembly = _chooseBase(this, layout);
+                if (assembly is null)
+                    return;
+                if (_owned.ContainsKey(layout.Id))
+                    upgrades.Add(layout.Id, assembly);
+            }
+            selected.Add((layout, assembly));
+        }
+        if (upgrades.Count > 0 && !SaveOwned(upgrades, remove: false))
+            return;
+        SelectedDevices = selected;
+        DialogResult = true;
     }
 }

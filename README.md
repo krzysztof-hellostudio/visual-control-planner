@@ -1,6 +1,6 @@
 # Visual Control Planner
 
-[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.3/VCP-1.3-Windows-x64.zip)
+[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.4/VCP-1.4-Windows-x64.zip)
 
 Visual Control Planner is an open source Windows app for mapping flight and space sim controls. Choose your devices, select controls on their photos, and assign game actions. Use your physical devices directly or route them through vJoy.
 
@@ -66,7 +66,7 @@ The patch bay shows which physical controls route to each vJoy button or axis. Y
 
 ### Creating and sharing plans
 
-Use **Plan → Save shareable copy…** to save a `.vbind.json` with your assignments, learned inputs, and vJoy routes. VCP omits local paths and controller pairings so the recipient can match their own devices and game files. Use **Save plan…** to keep your working copy. You can add devices from the library and plan bindings offline.
+Use **Plan → Save shareable copy…** to save a `.vbind` with your assignments, learned inputs, and vJoy routes. VCP omits local paths and controller pairings so the recipient can match their own devices and game files. Use **Save plan…** to keep your working copy. You can add devices from the library and plan bindings offline.
 
 ### Learning your controls
 
@@ -78,9 +78,11 @@ VCP looks for your game and its control profiles. Use **Binding location…** to
 
 For **Microsoft Flight Simulator 2024**, close the simulator and let it finish syncing before writing bindings. If a controller needs setup, VCP shows which presets to select in the simulator and how to apply them across aircraft. This works for physical controllers and vJoy.
 
-Keep your plan open while playing. When a supported game saves its controls, VCP refreshes the assignments. In vJoy mode, changes that match a single known control can update the current plan. Use **Save plan…** to keep them.
+Keep your plan open while playing. When a supported game saves its controls, VCP refreshes the assignments. Changes that match a known physical controller or vJoy route can update the current plan. Use **Save plan…** to keep them.
 
-To bring earlier game changes into a vJoy plan, choose **Binding location → Read and apply from binding file**. Fill empty controls or replace assignments on all matched controls. The game file stays unchanged.
+To bring existing game assignments into a plan, choose **Binding location → Read and apply from binding file**. Fill empty controls or replace assignments on all matched controls. The game file stays unchanged.
+
+**Upgrading from an older plan?** VCP still opens .vbind.json files. Earlier versions could leave applied assignments only in the game. For DCS physical controllers, use **Fill in the blanks** before applying if you want to keep those assignments. Apply clears plain DCS bindings on learned controls that are blank in the plan.
 
 ### Live remapping
 
@@ -108,7 +110,7 @@ Profile formats, device setup, and export options vary by game. See [Using VCP](
 
 ## Download and install
 
-1. Download `VCP-1.3-Windows-x64.zip` using the Windows button at the top of this page.
+1. Download `VCP-1.4-Windows-x64.zip` using the Windows button at the top of this page.
 2. Extract the ZIP and run `VisualControlPlanner.exe`.
 3. Keep `Support` and `Install-Drivers.ps1` beside the EXE. The package includes the .NET Desktop Runtime.
 4. If you choose vJoy and the drivers are missing, VCP offers to install vJoy and HidHide. You can also run the included driver setup script.
@@ -121,7 +123,7 @@ Build on Windows with the .NET 8 SDK. Use PowerShell 7 to create the portable ZI
 
 ```powershell
 dotnet build -c Release
-./Publish-Portable.ps1 -Destination dist/VCP-1.3-Windows-x64
+./Publish-Portable.ps1 -Destination dist/VCP-1.4-Windows-x64
 ```
 
 ## License

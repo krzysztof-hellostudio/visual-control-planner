@@ -54,7 +54,7 @@ public partial class MainWindow
             string mappings = StarCitizenGame.MappingsDirectory(GameFolder(game));
             var profilePath = PickNewProfilePath("Save the new Star Citizen vJoy profile", "Star Citizen profile (*.xml)|*.xml",
                 $"layout_{name}_vJoy_exported.xml", Directory.Exists(mappings) ? mappings : Path.GetDirectoryName(sourcePath) ?? "");
-            if (profilePath is null || PickPlanSavePath("Save the new vJoy plan", $"{name}_vJoy.vbind.json", overwritePrompt: false) is not { } planPath)
+            if (profilePath is null || PickPlanSavePath("Save the new vJoy plan", $"{name}_vJoy.vbind", overwritePrompt: false) is not { } planPath)
                 return;
             var writes = converted.PrepareWrites(source, game, planPath, profilePath);
             int bindings = source.PhysicalBindings.Count;

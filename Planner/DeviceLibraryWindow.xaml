@@ -80,8 +80,7 @@
     </Border>
     <Grid>
     <ListBox x:Name="DeviceGrid" AutomationProperties.Name="Device library" SelectionMode="Multiple"
-             SelectionChanged="SelectDevices" PreviewMouseLeftButtonDown="FocusClickedTile"
-             GotKeyboardFocus="FocusKeyboardTile"
+             SelectionChanged="SelectDevices"
              Loaded="PreviewVisibilityChanged" SizeChanged="PreviewVisibilityChanged"
              ScrollViewer.ScrollChanged="PreviewVisibilityChanged"
              ScrollViewer.CanContentScroll="False" ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -94,8 +93,8 @@
         <Style TargetType="ListBoxItem">
           <Setter Property="Margin" Value="0,0,10,10" />
           <Setter Property="Cursor" Value="Hand" />
-          <Setter Property="ToolTip" Value="{Binding Caption}" />
-          <Setter Property="AutomationProperties.Name" Value="{Binding Caption}" />
+          <Setter Property="ToolTip" Value="{Binding Description}" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="ListBoxItem">
@@ -137,11 +136,24 @@
             <Grid.RowDefinitions>
               <RowDefinition Height="*" />
               <RowDefinition Height="43" />
+              <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <ContentPresenter Content="{Binding Preview}" Margin="2,2,2,6" IsHitTestVisible="False" />
             <TextBlock Grid.Row="1" Text="{Binding Caption}" FontFamily="Bahnschrift, Segoe UI"
                        FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                        TextAlignment="Center" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="2" Text="{Binding BaseName}" FontSize="11" TextAlignment="Center"
+                       Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding BaseName}" Value="{x:Null}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>

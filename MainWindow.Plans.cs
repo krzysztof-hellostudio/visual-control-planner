@@ -90,7 +90,7 @@ public partial class MainWindow
 
     private void SavePlan(object sender, RoutedEventArgs e)
     {
-        if (PickPlanSavePath("Save binding plan", Path.GetFileName(_planPath) ?? "Bindings.vbind.json") is not { } path)
+        if (PickPlanSavePath("Save binding plan", Path.GetFileName(_planPath) ?? "Bindings.vbind") is not { } path)
             return;
         try
         {
@@ -105,7 +105,12 @@ public partial class MainWindow
 
     private void SharePlan(object sender, RoutedEventArgs e)
     {
-        if (PickPlanSavePath("Save shareable plan", "Bindings-share.vbind.json") is not { } path)
+        if (_readingDiagramSources || _exportInProgress || _startingNative)
+        {
+            Notify("Wait for the game bindings to finish loading or saving before sharing.");
+            return;
+        }
+        if (PickPlanSavePath("Save shareable plan", "Bindings-share.vbind") is not { } path)
             return;
         try
         {
@@ -114,18 +119,23 @@ public partial class MainWindow
                 Notify("Choose a separate filename for the shareable copy.");
                 return;
             }
-            _plan.CreateShareableCopy().Save(path);
+            CreateShareablePlan().Save(path);
             Notify($"Saved a shareable copy to {Path.GetFileName(path)}.");
         }
         catch (Exception error) { Notify(error.Message); }
     }
 
+    private BindingPlan CreateShareablePlan() => _plan.CreateShareableCopy();
+
+    internal static string PlanFileName(string fileName) =>
+        fileName.EndsWith(".vbind.json", StringComparison.OrdinalIgnoreCase) ? Path.GetFileNameWithoutExtension(fileName) : fileName;
+
     private string? PickPlanSavePath(string title, string fileName, bool overwritePrompt = true)
     {
         var dialog = new SaveFileDialog
         {
-            Title = title, Filter = "Visual Controls Binder plan (*.vbind.json)|*.vbind.json",
-            DefaultExt = ".vbind.json", FileName = fileName,
+            Title = title, Filter = "VCP plan (*.vbind)|*.vbind",
+            DefaultExt = ".vbind", FileName = PlanFileName(fileName),
             InitialDirectory = _planPath is null ? "" : Path.GetDirectoryName(_planPath), OverwritePrompt = overwritePrompt
         };
         return dialog.ShowDialog(this) == true && IsNamedPlanPath(dialog.FileName) ? dialog.FileName : null;
@@ -137,7 +147,7 @@ public partial class MainWindow
             return;
         var dialog = new OpenFileDialog
         {
-            Title = "Open binding plan", Filter = "Visual Controls Binder plan (*.vbind.json)|*.vbind.json",
+            Title = "Open binding plan", Filter = "VCP plans (*.vbind, *.vbind.json)|*.vbind;*.vbind.json",
             InitialDirectory = _planPath is null ? "" : Path.GetDirectoryName(_planPath)
         };
         if (dialog.ShowDialog(this) != true || !IsNamedPlanPath(dialog.FileName)
@@ -179,7 +189,7 @@ public partial class MainWindow
     {
         if (!_planSessions.IsSnapshotPath(path))
             return true;
-        Notify("Choose a separate .vbind.json file. This path holds the automatic working-plan recovery.");
+        Notify("Choose a separate .vbind file. This path holds the automatic working-plan recovery.");
         return false;
     }
 
@@ -194,6 +204,8 @@ public partial class MainWindow
         _planPath = path;
         UpdatePlanName();
         _savedPlanFingerprint = game is null ? plan.Fingerprint() : new BindingPlan().Fingerprint();
+        if (game is null && plan.SingleGameId() is { } gameId)
+            game = GamePicker.Items.OfType<GameTarget>().FirstOrDefault(target => target.Id == gameId);
         if (game is not null && SelectedGame != game)
         {
             GamePicker.SelectionChanged -= GameChanged;

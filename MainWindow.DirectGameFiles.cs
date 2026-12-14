@@ -62,7 +62,7 @@ public partial class MainWindow
             };
             AddItem(location, ChooseGameFolder, help: "Point VCP at the game so it can find available actions and binding files.");
         }
-        if (!direct && SupportsRoutedGameBindings(game))
+        if (direct || SupportsRoutedGameBindings(game))
             AddItem(ReadAssignmentsLabel, async (_, _) => await ChooseSavedAssignments(this, game), help: ReadAssignmentsHelp);
         if (!direct || game.ClassicEdition is not null)
             return menu;

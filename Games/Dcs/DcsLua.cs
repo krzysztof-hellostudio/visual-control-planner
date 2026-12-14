@@ -66,11 +66,21 @@ internal sealed class DcsLua
             yield return new Slice(start, stop);
     }
 
-    public IEnumerable<(string Key, Slice Value)> Fields(int opening)
+    public IEnumerable<(string Key, Slice Value)> Fields(int opening, IReadOnlyDictionary<string, string>? keyVariables = null)
     {
         foreach (var part in Parts(opening))
+        {
             if (Field(part) is { } field)
                 yield return field;
+            else if (keyVariables is not null && this[part.Start].Is("["))
+            {
+                // Module registrations may build a seat ID from a constant and a suffix.
+                int end = Match(part.Start);
+                if (end > part.Start + 1 && end + 2 < part.End && this[end].Is("]") && this[end + 1].Is("=") &&
+                    PathExpression(new Slice(part.Start + 1, end), keyVariables) is { } key)
+                    yield return (key, new Slice(end + 2, part.End));
+            }
+        }
     }
 
     public (string Key, Slice Value)? Field(Slice part)
@@ -178,6 +188,8 @@ internal sealed class DcsLua
 
     public string? PathExpression(Slice expression, IReadOnlyDictionary<string, string> identifiers)
     {
+        if (expression.Length % 2 != 1)
+            return null;
         var parts = new StringBuilder();
         for (int i = expression.Start; i < expression.End; i += 2)
         {

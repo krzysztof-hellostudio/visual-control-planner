@@ -97,6 +97,20 @@ internal sealed class BindingPlan
     public NativePlanSettings NativeSettings(string game) =>
         NativeRuntime?.GetValueOrDefault(game) ?? new NativePlanSettings();
 
+    // Older shared files identify the game through their contents, without a session selection.
+    internal string? SingleGameId()
+    {
+        var games = Edits.Select(edit => edit.Game)
+            .Concat(VirtualRoutes.Select(route => route.Game))
+            .Concat(NativeRuntime?.Keys.AsEnumerable() ?? [])
+            .Concat(OutputModes.Keys)
+            .Concat(Aircraft.Keys)
+            .Where(scope => !string.IsNullOrWhiteSpace(scope))
+            .Select(scope => scope.Split('/', 2)[0])
+            .Distinct(StringComparer.Ordinal).Take(2).ToArray();
+        return games is [var id] ? id : null;
+    }
+
     public IReadOnlyList<GameAction> FileActions(GameTarget game) => game.IsKerbal
         ? NativeSettings(game.Id).ImportedActions ?? [] : CustomActions;
 

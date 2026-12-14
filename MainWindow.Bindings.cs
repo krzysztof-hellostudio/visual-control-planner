@@ -507,66 +507,23 @@ public partial class MainWindow
             bool routed = !directOutput && SupportsRoutedGameBindings(game);
             var edits = _plan.Edits.Where(edit => edit.Game == ScopeOf(game) && edit.Address == address &&
                 EditForOutput(game, edit)).ToArray();
-            if (directOutput && game.Kind == GameKind.Dcs && signal is not null && _hardware is { } dcsHardware &&
-                _aircraft is { } module && _selectedDcsProfile is { } dcsProfile)
-            {
-                foreach (var action in DcsSavedRows(module, dcsHardware, dcsProfile).Where(row => row.Token == signal.Token)
-                    .Select(row => row.Action).Distinct())
-                {
-                    if (edits.Any(edit => edit.RemoveInput == signal.Token && SameAction(edit.Action, action)))
-                        continue;
-                    rows.Add(new AssignmentRow(action, Original: new GameBinding(action.Map, action.Id, signal.Token)));
-                }
-            }
-            else if (directOutput && signal is not null && _hardware is not null)
-            {
-                foreach (var binding in NativeAssignments(_hardware, signal))
-                {
-                    if (edits.Any(edit => edit.RemoveInput == binding.Input && edit.Action.Map == binding.Map &&
-                        edit.Action.Id == binding.Action && EditActivation(game, edit) == binding.Activation &&
-                        edit.NativeActivation == binding.NativeActivation))
-                        continue;
-                    var action = _actions.FirstOrDefault(item => item.Map == binding.Map && item.Id == binding.Action)
-                        ?? new GameAction(binding.Map, binding.Action, "", "", binding.Action, signal.Kind == "axis");
-                    rows.Add(new AssignmentRow(action, Original: binding));
-                }
-            }
-            else if (routed)
+            if (routed)
             {
                 var outputs = routes.Select(row => row.Target.Output).OfType<GremlinOutput>().Distinct().ToArray();
                 if (outputs.Length == 0)
                     AssignmentEmpty.Text = "Choose a vJoy output or assign an action to route this control.";
-                var path = RoutedGameProfilePath(game);
-                if (outputs.Length > 0 && !UsesDeviceProfileWriter(game) && !File.Exists(path))
-                    AssignmentEmpty.Text = "Choose a game binding profile to see actions for this route.";
-
-                var saved = ReadRoutedGameBindings(game, path, outputs);
+                var saved = PlannedOutputBindings(game);
                 foreach (var output in outputs)
                 {
-                    var (bindings, status) = saved[output];
                     bool inherited = address.Layer == GremlinShiftLayer &&
                         routes.Where(row => row.Target.Output == output).All(row => row.Inherited);
-                    if (status is not null)
-                        AssignmentEmpty.Text = status;
-                    foreach (var binding in bindings)
+                    foreach (var binding in saved.GetValueOrDefault(output)?.Bindings ?? [])
                     {
-                        if (edits.Any(edit => SameRoutedProfile(game, edit.RoutedProfile, path) &&
-                            edit.RoutedOutput == output && edit.RemoveInput == binding.Input &&
-                            edit.Action.Map == binding.Map && edit.Action.Id == binding.Action &&
-                            EditActivation(game, edit) == binding.Activation && edit.NativeActivation == binding.NativeActivation))
-                            continue;
                         var action = _actions.FirstOrDefault(item => item.Map == binding.Map && item.Id == binding.Action)
-                            ?? new GameAction(binding.Map, binding.Action, "", "", binding.Action, output.Kind == "axis");
+                            ?? NativeSettings(game).GameBindings.First(e => e.Action.Map == binding.Map && e.Action.Id == binding.Action).Action;
                         rows.Add(new AssignmentRow(action, Original: binding, RoutedOutput: output, Inherited: inherited));
                     }
                 }
-            }
-            if (!directOutput && _profiles.SwgCatalog is { } swg)
-            {
-                var current = routes.Where(row => !routed || row.Target.Keyboard is not null).Select(row => row.Target)
-                    .SelectMany(target => swg.GetActionsForTarget(target, target.Output?.DeviceId ?? 1))
-                    .DistinctBy(action => (action.Map, action.Id));
-                rows.AddRange(current.Select(action => new AssignmentRow(action)));
             }
             rows.AddRange(edits.Where(edit => edit.RemoveInput is null)
                 .Select(edit => new AssignmentRow(edit.Action, Edit: edit, RoutedOutput: edit.RoutedOutput)));
@@ -841,7 +798,7 @@ public partial class MainWindow
             edit.ViaVJoy == routed && edit.RoutedOutput == routedOutput &&
             (!routed || SameRoutedProfile(game, edit.RoutedProfile, routedProfile)) &&
             EditActivation(game, edit) == activation && edit.RemoveInput is not null) : 0;
-        if (undone == 0)
+        if (undone == 0 || direct)
             _plan.Edits.Add(new BindingEdit(ScopeOf(game), address, action)
                 { Activation = activation, ViaVJoy = routed, OutputModeExplicit = true, RoutedOutput = routedOutput, RoutedProfile = routedProfile });
         UpdateControl();
@@ -854,7 +811,15 @@ public partial class MainWindow
             AssignmentPicker.SelectedItem is not AssignmentRow selected)
             return;
         if (selected.Edit is { } edit)
+        {
             _plan.Edits.Remove(edit);
+            if (OutputFor(game) == OutputMode.DirectToGame && _lastDirectBindings.TryGetValue(address, out var saved))
+            {
+                foreach (var row in saved.Rows.Where(row => SameAction(row.Action, edit.Action) &&
+                    row.Binding.Activation == EditActivation(game, edit)))
+                    _plan.Edits.Add(edit with { RemoveInput = row.Binding.Input, NativeActivation = row.Binding.NativeActivation });
+            }
+        }
         else if (!selected.Inherited && selected.Original is { } binding &&
             (OutputFor(game) == OutputMode.DirectToGame || selected.RoutedOutput is not null))
             _plan.Edits.Add(new BindingEdit(ScopeOf(game), address, selected.Action, binding.Input)

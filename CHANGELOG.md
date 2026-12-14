@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.4) — 2026-12-13
+
+- New plans and shareable copies use `.vbind`. VCP still opens `.vbind.json` files. Applying physical controller bindings keeps the assignments in the plan.
+- Opening a plan shows its own assignments. Use **Binding location → Read and apply from binding file** to bring in existing game controls. Supported game saves can still update the open plan.
+- **DCS World** allows Apply with the DCS Launcher open. Exit the simulator first. VCP checks the controller files after writing, handles rotated axes and avoids duplicate aircraft listings.
+- **My Devices** remembers the selected stick base and panels for each grip. Switching library tabs drops hidden selections. MFG Crosswind toe brakes have reference inputs for offline planning.
+
+**Upgrading a DCS plan** — Older versions could leave applied assignments only in DCS. On physical controllers, Apply clears plain bindings on learned controls left blank in the plan. Use **Read and apply from binding file → Fill in the blanks** first to keep existing assignments. Unlearned controls and modifier combinations stay untouched.
+
 ## [1.3](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.3) — 2026-12-13
 
 - **Export to PDF** in the binding diagram puts each controller on its own page with all its views, numbered controls and assignments. The export includes every controller in plan order, even during a search.

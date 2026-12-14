@@ -7,9 +7,11 @@
 3. Select a control in the hardware viewer, then choose a game action and click **Assign selected action**. Use **Detect input** to learn one input, **Learn all inputs** to step through the controller, or **…** for manual entry. Dimmed actions need a different input or output. Switching controls keeps your place in the list. Drag the background sideways to change viewing angles.
 4. For physical controllers, connect the devices and choose **Apply to game**. For vJoy, use **Auto-map…** above **vJoy settings…** to set up outputs, then select **ACTIVATE** to start remapping and apply supported game bindings. Use **Apply to game** to write separately or **Binding location…** to check the destination.
 
-**Save plan** writes a `.vbind.json` file with local paths and controller pairings. VCP resumes your last working plan at startup, including unsaved edits.
+Select controllers and use **Add to My Devices** to remember their bases and panels. VCP asks once for each saved setup. Changing tabs or manufacturers drops selections that are no longer visible.
 
-Use **Plan → Save shareable copy…** to make a copy for someone else. It keeps your planned assignments, learned inputs, custom action names, and vJoy routes. The recipient can pair their controllers and choose their own profiles. Bindings that exist only in game files and custom hardware layouts live in separate files.
+**Save plan** writes a `.vbind` file with local paths and controller pairings. Older `.vbind.json` plans still open. VCP resumes your last working plan at startup, including unsaved edits.
+
+Use **Plan → Save shareable copy…** to make a copy for someone else. It keeps your planned assignments, learned inputs, custom action names, and vJoy routes. The recipient can pair their controllers and choose their own profiles. Applying bindings keeps the assignments in the plan. Sharing includes only plan assignments. Custom controller layouts are separate files.
 
 When opening a plan that contains network-share or Windows device paths, VCP asks whether to open a copy without saved paths or allow Windows to access those paths.
 
@@ -39,9 +41,9 @@ Use **Controller tools → Custom controllers…** to lay out a device on a fine
 
 VCP looks for supported games in Steam libraries, registered installations and common game folders on local drives. It also checks Microsoft Store and Xbox app locations, EA and Origin folders, Epic manifests and GOG records for games available there. **Binding location…** lets you choose a different install or save. If you have more than one copy or account, check that the displayed preset belongs to the one you play.
 
-Keep the plan open while you play. When the game saves changes to a supported binding file, VCP refreshes the assignments even while minimized. In vJoy mode it updates the current plan when a changed action maps to a single known control. **Save plan** keeps those changes in the plan file. Pending edits in VCP stay separate. In physical mode the game profile remains the source of saved assignments. Some games write changes only when you exit.
+Keep the plan open while you play. VCP follows changes saved to supported binding files when it can match each changed input to a control. Some games save only when you exit. Use **Save plan** to keep the updates.
 
-Opening a plan keeps its saved assignments. To bring in earlier changes from a supported vJoy binding file, choose **Binding location → Read and apply from binding file**. **Fill in the blanks** keeps occupied controls. **Overwrite all controls** replaces matched controls, including clearing assignments that are empty in the game. Both choices update the open plan and leave the game file alone.
+Opening or creating a plan leaves existing game assignments out of it. To bring in earlier assignments for physical controllers or vJoy, choose **Binding location → Read and apply from binding file**. **Fill in the blanks** keeps occupied controls. **Overwrite all controls** replaces matched controls, including clearing assignments that are empty in the game. Both choices update the open plan and leave the game file alone.
 
 You can deactivate and reactivate vJoy routes while a game is running. A route can send a button or axis the game already recognizes. To change a Flight Simulator preset from VCP, exit the simulator and wait for sync before applying your bindings.
 
@@ -59,7 +61,7 @@ VCP checks installed add-ons when loading the game catalog. Flight Simulator, DC
 
 | Game | Profile notes |
 | --- | --- |
-| DCS World | VCP scans installed aircraft, including mods, and finds the active Saved Games `.diff.lua` for each paired controller. Choose a different file per device or create one. VCP resolves commands from the install and saved profiles with DCS closed. DCS’s **Make HTML** report can supply identifiers for additional commands. |
+| DCS World | VCP scans installed aircraft, including mods, and finds the active Saved Games `.diff.lua` for each paired controller. Choose a different file per device or create one. Exit the simulator before applying. The DCS Launcher can stay open. For physical controllers, Apply clears plain assignments on learned inputs left blank in the plan, including recognized defaults. Unlearned controls and modifier combinations stay untouched. DCS’s **Make HTML** report can supply identifiers for additional commands. |
 | Elite Dangerous | VCP follows the active preset version. If different control sections use different presets, choose the `.binds` file for the section you want to update. |
 | IL-2 Great Battles | VCP reads `global.actions` without requiring the generated runtime map. It updates Global bindings or the profile assigned to the selected aircraft. Additional profiles can supply action names without importing their assignments. For an installed aircraft that inherits Global, VCP can copy Global into a separate profile and assign it to that aircraft. |
 | IL-2 Cliffs of Dover Blitz | VCP updates or creates `confUser.ini` and can edit a saved control preset. Confirm the in-game joystick slot for presets that use numbered slots. |

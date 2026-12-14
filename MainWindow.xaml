@@ -561,7 +561,7 @@
                 <MenuItem Header="New plan…" Click="NewPlan" />
                 <MenuItem Header="Open plan…" Click="OpenPlan" />
                 <MenuItem Header="Save shareable copy…" Click="SharePlan"
-                          ToolTip="Save a separate copy with local file paths and Windows device pairings removed." />
+                          ToolTip="Include bindings shown on your controllers. Leave out local file paths and Windows device pairings." />
               </ContextMenu>
             </Button.ContextMenu>
           </Button>

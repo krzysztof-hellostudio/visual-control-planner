@@ -17,6 +17,10 @@ public partial class MainWindow
         _gameBindingWatch = null;
         _lastGameBindings = new Dictionary<GremlinOutput, RoutedBindingRead>();
         _deviceBindings.Clear();
+        _lastDirectBindings.Clear();
+        _readDcsDefaults.Clear();
+        _watchedDcsSource = null;
+        _watchedDcsActions.Clear();
     }
 
     private void TrackNewGameOutputs(GameTarget game)
@@ -103,6 +107,8 @@ public partial class MainWindow
                     watch.Add(NativeSettings(game).CustomBindingFile ?? CustomActionOrigin(plan, scope)?.File);
             }
             _lastGameBindings = ReadGameSnapshot(game);
+            if (!UsesVirtualRoutes(game))
+                _lastDirectBindings = DirectSnapshot(game);
             // Capture a save that raced initial catalog loading before the watcher was attached.
             if (_profiles.RewiredOutputs != null || _profiles.LearnedOutputs != null || _profiles.LearnedPhysical != null)
                 watch.RequestRead();
@@ -196,7 +202,13 @@ public partial class MainWindow
                 _lastGameBindings = current;
             }
             int changed = 0;
-            if (previous.Count > 0 && _lastGameBindings.Count > 0)
+            if (!UsesVirtualRoutes(game))
+            {
+                var snapshot = DirectSnapshot(game);
+                changed = ApplyDirectSnapshot(game, snapshot, overwrite: false, _lastDirectBindings);
+                _lastDirectBindings = snapshot;
+            }
+            else if (previous.Count > 0 && _lastGameBindings.Count > 0)
             {
                 var routes = ReadGremlinRoutesForView(game, PlannedLayouts());
                 changed = game.UsesFileActionCatalog
@@ -410,8 +422,9 @@ public partial class MainWindow
             if (game.Kind == GameKind.Dcs && dcs is null && _lastGameBindings.Any(entry =>
                 entry.Key.DeviceId == group.Key && entry.Value.Bindings.Count > 0))
                 throw new IOException("Waiting for the selected DCS controller file.");
-            if (dcs is not null && _aircraft is { } selectedModule)
+            if (game.Kind == GameKind.Dcs && _aircraft is { } selectedModule)
             {
+                dcs = EffectiveDcsBindings(selectedModule, device, dcs ?? []);
                 var known = _actions.ToLookup(a => (a.Map, a.Id));
                 var additions = dcs.Where(b => b.Change is "added" or "changed")
                     .Select(b => ResolveDcsAction(selectedModule, b, dcs))

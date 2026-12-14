@@ -28,7 +28,7 @@ public partial class MainWindow
         const string choose = "Choose current binding file…";
         const string learn = "Learn game bindings…";
         var settings = NativeSettings(game);
-        string[] options = UsesVirtualRoutes(game) && IsLearnedBindingTarget(game) && CanWriteConfigNodeBindings(game, settings)
+        string[] options = IsLearnedBindingTarget(game) && CanWriteConfigNodeBindings(game, settings)
             ? [ReadAssignmentsLabel, choose, learn] : [choose, learn];
         string? choice = ReviewWindow.Pick(owner, "Game binding location", options, width: 570,
             describe: option => option == ReadAssignmentsLabel ? ReadAssignmentsHelp :

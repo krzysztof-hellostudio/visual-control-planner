@@ -4,6 +4,7 @@ obj/
 /dist/
 *.user
 *.suo
+*.vbind
 *.vbind.json
 *.diff.lua
 *.binds
@@ -14,6 +15,7 @@ obj/
 *.zip
 working-plan.json
 my-devices.json
+my-devices.bases.json
 custom-controllers.json
 added-games.json
 .env

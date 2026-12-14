@@ -65,8 +65,8 @@
       ]}],
       "controls":[
         {"id":"rudder","name":"Rudder axis","kind":"Axis","suggestedInput":"rotz"},
-        {"id":"left-brake","name":"Left toe brake","kind":"Axis"},
-        {"id":"right-brake","name":"Right toe brake","kind":"Axis"}
+        {"id":"left-brake","name":"Left toe brake","kind":"Axis","suggestedInput":"x"},
+        {"id":"right-brake","name":"Right toe brake","kind":"Axis","suggestedInput":"y"}
       ]
     }
   ]

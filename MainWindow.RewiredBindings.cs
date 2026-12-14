@@ -25,8 +25,7 @@ public partial class MainWindow
         const string chooseFile = "Choose game binding file…";
         const string chooseExecutable = "Choose game executable…";
         var settings = NativeSettings(game);
-        bool direct = OutputFor(game) == OutputMode.DirectToGame;
-        string[] options = direct ? [chooseFile, chooseExecutable] : [ReadAssignmentsLabel, chooseFile, chooseExecutable];
+        string[] options = [ReadAssignmentsLabel, chooseFile, chooseExecutable];
         var choice = ReviewWindow.Pick(owner, "Game binding location", options,
             width: 580, describe: action => action == ReadAssignmentsLabel ? ReadAssignmentsHelp : action == chooseFile
                 ? "Choose the saved controls VCP reads and updates for this game."

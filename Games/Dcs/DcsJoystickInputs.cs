@@ -4,11 +4,13 @@ namespace VisualControlsBinder.Games;
 
 internal static class DcsJoystickInputs
 {
+    private static readonly string[] AxisKeys =
+        ["JOY_X", "JOY_Y", "JOY_Z", "JOY_RX", "JOY_RY", "JOY_RZ", "JOY_SLIDER1", "JOY_SLIDER2"];
+
     public static string? Encode(InputSignal signal) => signal.Kind switch
     {
         "button" => $"JOY_BTN{signal.Index}",
-        "axis" when signal.Index is 7 or 8 => $"JOY_SLIDER{signal.Index - 6}",
-        "axis" => $"JOY_{signal.Token.ToUpperInvariant()}",
+        "axis" when signal.Index >= 1 && signal.Index <= AxisKeys.Length => AxisKeys[signal.Index - 1],
         "hat" when signal.Direction is { Length: > 0 } direction => $"JOY_BTN_POV{signal.Index}_{char.ToUpperInvariant(direction[0])}",
         _ => null
     };
@@ -29,17 +31,7 @@ internal static class DcsJoystickInputs
             return direction is null ? null : InputSignal.Hat(key[11] - '0', direction);
         }
 
-        return key switch
-        {
-            "JOY_X" => InputSignal.Axis(1),
-            "JOY_Y" => InputSignal.Axis(2),
-            "JOY_Z" => InputSignal.Axis(3),
-            "JOY_RX" => InputSignal.Axis(4),
-            "JOY_RY" => InputSignal.Axis(5),
-            "JOY_RZ" => InputSignal.Axis(6),
-            "JOY_SLIDER1" => InputSignal.Axis(7),
-            "JOY_SLIDER2" => InputSignal.Axis(8),
-            _ => null
-        };
+        int axis = Array.IndexOf(AxisKeys, key);
+        return axis >= 0 ? InputSignal.Axis(axis + 1) : null;
     }
 }

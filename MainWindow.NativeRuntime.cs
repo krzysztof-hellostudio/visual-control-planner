@@ -557,7 +557,9 @@ public partial class MainWindow
     internal static bool IsNativeGameRunning(GameKind kind, string? configuredExecutable) =>
         GameExecutables.ProcessNames(kind).Append(configuredExecutable)
             .Select(Path.GetFileNameWithoutExtension).OfType<string>().Where(name => name.Length > 0)
-            .Distinct(StringComparer.OrdinalIgnoreCase).Any(IsProcessRunning);
+            .Distinct(StringComparer.OrdinalIgnoreCase).Any(name =>
+                kind == GameKind.Dcs && name.Equals("DCS", StringComparison.OrdinalIgnoreCase)
+                    ? DcsDiffProfile.SimulatorRunning() : IsProcessRunning(name));
 
     private static void EnsureNativeGameClosed(string? executable)
     {
@@ -615,6 +617,9 @@ public partial class MainWindow
         GameFilesButton.Visibility = SelectedGame is { } target &&
             (!UsesVirtualRoutes(target) || target.IsKerbal || CanConfigureVJoyGameBindings(target)) ? Visibility.Visible : Visibility.Collapsed;
         GameFilesButton.IsEnabled = WriteCustomBindingsButton.IsEnabled;
+        WriteBindingsButton.ToolTip = SelectedGame?.Kind == GameKind.Dcs
+            ? "Write this aircraft’s controller bindings. Learned controls left blank will lose their plain DCS assignments. Unlearned controls and modifier combinations are preserved."
+            : "Write this plan’s physical controller assignments to the selected game binding file.";
         if (_nativeTray is not null)
             _nativeTray.Text = active ? "VCP · Remapping active" : "VCP · Remapping paused";
         UpdateSetupGuide();

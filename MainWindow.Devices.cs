@@ -154,29 +154,24 @@ public partial class MainWindow
 
     private (PlannedDevice Slot, string Name)[] AddControllerLayouts(Window owner, BindingPlan plan)
     {
-        var layouts = LibraryLayouts().Where(layout => !layout.IsAssemblyPart)
-            .OrderBy(layout => layout.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
-        if (layouts.Length == 0)
+        var layouts = LibraryLayouts().OrderBy(layout => layout.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        if (layouts.All(layout => layout.IsAssemblyPart))
         {
             Notify("The device library is empty.");
             return [];
         }
-        var library = new DeviceLibraryWindow(layouts.Select(layout => new DeviceLibraryTile(layout)).ToArray(),
-            new OwnedDeviceStore(), LibraryPreview) { Owner = owner };
+        DeviceAssembly? ChooseBase(Window dialog, HardwareDefinition layout) =>
+            ChooseFlightstickBase(layout, includeGripOnly: true, showDeviceName: true, owner: dialog) is { } choice
+                ? new DeviceAssembly(choice.Base?.Id ?? "", choice.LeftPanel?.Id, choice.RightPanel?.Id) : null;
+
+        var library = new DeviceLibraryWindow(layouts, new OwnedDeviceStore(), LibraryPreview, ChooseBase) { Owner = owner };
         if (library.ShowDialog() != true)
             return [];
 
-        var selected = library.SelectedLayouts;
         var added = new List<(PlannedDevice, string)>();
-        foreach (var layout in selected)
+        foreach (var (layout, assembly) in library.SelectedDevices)
         {
-            PlannedDevice slot;
-            if (layout.CompatibleBaseIds.Count == 0)
-                slot = plan.AddDevice(layout.Id);
-            else if (ChooseFlightstickBase(layout, includeGripOnly: true, showDeviceName: selected.Count > 1, owner: owner) is { } assembly)
-                slot = plan.AddDeviceAssembly(layout.Id, assembly.Base?.Id ?? "", assembly.LeftPanel?.Id, assembly.RightPanel?.Id);
-            else
-                continue;
+            var slot = plan.AddDeviceAssembly(layout.Id, assembly?.BaseId, assembly?.LeftPanelId, assembly?.RightPanelId);
             added.Add((slot, PlannedLayout(slot, layout).Name));
         }
         return added.ToArray();
