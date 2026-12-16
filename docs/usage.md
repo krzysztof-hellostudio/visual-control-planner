@@ -41,7 +41,7 @@ For multiple layouts, use **Modes…** to define a mode and select the mode to e
 
 ### SpaceMouse
 
-Pair a 3Dconnexion SpaceMouse with its library layout and route the cap through vJoy. VCP reads the six cap axes from the device itself, because games and Joystick Gremlin get them as an ever-growing total. The cap springs back to centre, so use it for rate controls such as look, strafe or throttle changes. While a plan is active, VCP hides the SpaceMouse from the game through HidHide when it is installed, and closes 3DxWare so its keyboard and mouse emulation stays out of the game. **Deactivate** starts 3DxWare again. The SpaceMouse Pro layout is checked on a wired Pro.
+Pair a 3Dconnexion SpaceMouse with its library layout and route the cap through vJoy. VCP reads the six cap axes from the device itself, because games and Joystick Gremlin get them as an ever-growing total. Cap axes can't be assigned with **Physical controllers** as the output. The cap springs back to centre, so use it for rate controls such as look, strafe or throttle changes. VCP warns when a cap axis drives an action that usually holds a setting, such as a throttle; use a **Relative axis** route for those. While a plan is active, VCP hides the SpaceMouse from the game through HidHide when it is installed, and closes 3DxWare so its keyboard and mouse emulation stays out of the game. **Deactivate** starts 3DxWare again. To keep 3DxWare running, untick **Close 3DxWare while this plan is active** in **Hide controllers**. The SpaceMouse Pro layout is checked on a wired Pro.
 
 ### Python scripts
 
