@@ -587,14 +587,14 @@
                      VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
         </DockPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal">
-          <Button x:Name="UpdateAvailable" Visibility="Collapsed" Click="OpenRelease" Margin="0,0,8,0"
+          <Button x:Name="UpdateAvailable" Visibility="Collapsed" Click="UpdateButtonClicked" Margin="0,0,8,0"
                   Style="{StaticResource PrimaryButton}" FontSize="12" AutomationProperties.LiveSetting="Polite"
                   ToolTip="Open this release on GitHub to download the update." />
           <Button x:Name="DiagramButton" Content="Binding diagram…" Click="OpenDiagram" Margin="0,0,8,0"
                   ToolTip="Review game assignments on the controller photos and create a reference diagram." />
           <Button Content="Save plan…" Click="SavePlan" Margin="0,0,8,0"
                   ToolTip="Save your working plan with local paths and device pairings." />
-          <Button x:Name="PlanMenuButton" Content="Plan ▾" Click="OpenAttachedMenu" ToolTip="Start a new plan, open a saved one, or save a copy to share.">
+          <Button x:Name="PlanMenuButton" Content="Plan ▾" Click="OpenAttachedMenu" ToolTip="Manage plans and controller pairings or check for VCP updates.">
             <Button.ContextMenu>
               <ContextMenu>
                 <MenuItem Header="Reassign controllers across plans…" Click="ReassignControllers" />
@@ -602,6 +602,9 @@
                 <MenuItem Header="Open plan…" Click="OpenPlan" />
                 <MenuItem Header="Save shareable copy…" Click="SharePlan"
                           ToolTip="Include controller bindings and scripts. Omit game paths and Windows device pairings." />
+                <Separator Style="{StaticResource PlannerMenuDivider}" />
+                <MenuItem x:Name="CheckUpdatesMenuItem" Header="Check for updates…" Click="CheckUpdatesNow"
+                          ToolTip="Check GitHub for a newer version of VCP. You choose whether to download it." />
               </ContextMenu>
             </Button.ContextMenu>
           </Button>

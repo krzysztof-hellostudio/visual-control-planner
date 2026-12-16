@@ -27,9 +27,10 @@ public partial class MainWindow : Window
 
     public MainWindow() : this(new PlanSessionStore(Environment.GetEnvironmentVariable("VCP_WORKING_PLAN_PATH"))) { }
 
-    internal MainWindow(PlanSessionStore sessions)
+    internal MainWindow(PlanSessionStore sessions, ReleaseChecker? releaseChecker = null)
     {
         _planSessions = sessions;
+        _releaseChecker = releaseChecker ?? ReleaseChecker.Default;
         // Detached menus resolve their brushes while XAML is constructed.
         if (Application.Current?.TryFindResource("Palette") is ThemePalette palette)
             palette.Apply(Application.Current.Resources);
@@ -59,8 +60,6 @@ public partial class MainWindow : Window
     private void Start(object sender, RoutedEventArgs e)
     {
         Loaded -= Start;
-        Activated += CheckForUpdates;
-        CheckForUpdates(this, EventArgs.Empty);
         try
         {
             _standardDevices = HardwareTemplates.Load();

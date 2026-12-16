@@ -1,0 +1,19 @@
+<Window x:Class="VisualControlsBinder.Planner.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VCP updates" Width="454" SizeToContent="Height" ResizeMode="NoResize"
+        Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource TextPrimary}"
+        FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Border Padding="22,20" Background="{DynamicResource WindowBackground}">
+    <StackPanel>
+      <TextBlock Text="VISUAL CONTROL PLANNER" Foreground="{DynamicResource Accent}" FontSize="11" FontWeight="SemiBold" />
+      <TextBlock x:Name="Heading" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,8" />
+      <TextBlock x:Name="Details" Style="{StaticResource SecondaryText}" LineHeight="21" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+        <Button x:Name="Dismiss" Content="Close" IsCancel="True" MinWidth="82" />
+        <Button x:Name="ActionButton" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
+                Click="Accept" MinWidth="90" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

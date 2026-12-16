@@ -37,6 +37,12 @@ public partial class MainWindow
             }
         }
         catch (Exception error) { Notify($"Setup could not be opened. {error.Message}"); }
+        // Finish first-run setup and driver prompts before presenting an update.
+        if (!_closed)
+        {
+            Activated += CheckForUpdates;
+            CheckForUpdates(this, EventArgs.Empty);
+        }
     }
 
     private async Task ShowPlanSetup(bool firstLaunch)

@@ -23,7 +23,11 @@ When opening a plan that contains network-share or Windows device paths, VCP ask
 
 On supported VKB Gunfighter SCG grips, VCP reads the button assigned to Shift1 on connection or when you click **Read selected controller mapping**. It marks that control as a hardware shift modifier even when the button sends no separate Windows input.
 
-VCP checks GitHub for a newer public release at startup. Select **Update available** to open the release page in your browser. Downloads and installation stay under your control. Offline planning works without a connection.
+## Checking for updates
+
+VCP checks GitHub at startup. When a newer version is available, choose **Open GitHub** to see the release page or **Not now** to keep working. The **Update available** button beside **Binding diagram…** opens the same page later.
+
+Use **Plan → Check for updates…** to check manually. If GitHub is unreachable, you can keep planning offline and choose **Retry update check** when you reconnect. To upgrade, download the ZIP from GitHub, extract it into a new folder and run the new EXE.
 
 ## vJoy
 

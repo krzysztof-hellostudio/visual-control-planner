@@ -12,7 +12,13 @@ Visual Control Planner is an open source Windows app for mapping flight and spac
 
 ![Visual Control Planner with a Star Citizen plan loaded and a VKB Gunfighter control selected](media/screenshots/main-planner.png)
 
-A sample plan shows how a physical control routes to vJoy and which game action it sends.
+In this Star Citizen plan, pressing the red A2 button sends vJoy button 8 to request landing.
+
+### Moving bindings to another controller
+
+Add the new device to your plan, select the old one and click **Migrate controls…**. Choose the source and destination layers, drag controls between the photos, then choose **Move bindings**. The original device keeps any bindings you leave behind.
+
+![Migrate controls from a VKB Gunfighter to a VIRPIL Constellation, with a separate shift layer selector for each grip](media/screenshots/migrate-controls.png)
 
 ### Binding diagram
 
@@ -62,13 +68,21 @@ In **vJoy Settings**, pick a controller tab and select an input to see where it 
 
 The patch bay shows which physical controls route to each vJoy button or axis. You can wire controls individually or start with **Auto-map**.
 
+### Xbox gamepad output
+
+Select **Xbox gamepad** to map your controllers to one virtual Xbox 360 pad. Click a physical control and choose its destination on the right. **ACTIVATE** connects the pad and **DEACTIVATE** disconnects it. VCP leaves game files alone in this mode.
+
+![VCP in light mode with a VKB A2 face button mapped to Xbox A](media/screenshots/xbox-gamepad.png)
+
+Use the sun or moon in the lower left to switch between dark and light mode.
+
 ## Features
 
 ### Creating and sharing plans
 
 Use **Plan → Save shareable copy…** to save a `.vbind` with your assignments, learned inputs, and vJoy routes. VCP omits game file paths and Windows device pairings. Script code and settings travel with the plan, so check them for personal details before sharing. Use **Save plan…** to keep your working copy. You can add devices from the library and plan bindings offline.
 
-If you replace a controller, add the new one to the plan and use **Migrate controls** to drag bindings between the two photos. Pick the shift layer on each side. To update device pairings across several plans, use **Plan → Reassign controllers across plans**.
+Replacing a device with the same model? Use **Plan → Reassign controllers across plans…** to update Windows pairings across your saved plans. For a different model, [move the bindings between controller photos](#moving-bindings-to-another-controller).
 
 ### Learning your controls
 
@@ -89,8 +103,6 @@ To bring existing game assignments into a plan, choose **Binding location → Re
 ### Live remapping
 
 Use **Auto-map…** to reserve vJoy outputs or map known inputs, including supported hardware-shifted buttons. Edit response curves, axis splits and merges, thresholds, relative axes, and keyboard outputs in **vJoy settings…**. **Live monitor…** shows physical input and virtual output. You can import compatible mappings from an existing Joystick Gremlin profile.
-
-For games that expect a gamepad, select **Xbox gamepad**, choose a control on your device and click its destination on the Xbox layout. **Activate** connects the virtual controller. **Deactivate** disconnects it.
 
 In vJoy mode you can use **Macro…** for a sequence of keystrokes or **Modes…** to switch between sets of assignments. **Python scripts…** in vJoy settings supports plan scripts and compatible Gremlin plugins. Use **Add Python…** in a route to transform one input. [Read the scripting guide](docs/usage.md#python-scripts) before running a script. Python runs with your Windows permissions. Only run code you trust.
 
@@ -121,7 +133,15 @@ Profile formats, device setup, and export options vary by game. See [Using VCP](
 3. Keep `Support` and `Install-Drivers.ps1` beside the EXE. The package includes the .NET Desktop Runtime and Python.
 4. VCP offers to download and install missing drivers for the output you choose. Virtual joystick uses vJoy and HidHide. Xbox gamepad uses ViGEmBus. Physical controllers need no extra drivers from VCP.
 
-VCP checks GitHub for new releases. Select **Update available** to open the download page. To upgrade, extract the new release into its own folder. VCP reopens your working plan from your Windows account’s app data.
+### Checking for updates
+
+VCP checks GitHub at startup and shows a prompt when a newer version is available. Choose **Open GitHub** to see the release and download the ZIP. Choose **Not now** to keep working. You can reopen the release page from **Update available** beside **Binding diagram…**.
+
+Use **Plan → Check for updates…** to check anytime. The prompt below uses 1.6 as an example.
+
+<img src="media/screenshots/plan-menu.png" alt="Plan menu with Check for updates at the bottom" width="228"> <img src="media/screenshots/update-available.png" alt="Example update prompt with Not now and Open GitHub" width="485">
+
+Extract the new ZIP into its own folder and run the new EXE. VCP reopens your working plan from your Windows account. If your Plan menu has no update check, use the Windows download at the top of this page.
 
 ## Build from source
 
