@@ -4,15 +4,21 @@
 
 Visual Control Planner is an open source Windows app for mapping flight and space sim controls. Choose your devices, select controls on their photos, and assign game actions. Use physical controllers, a virtual joystick (vJoy), or an emulated Xbox 360 gamepad.
 
-[Screenshots](#screenshots) · [vJoy editors](#editing-vjoy-controls) · [Features](#features) · [Supported games](#supported-games) · [Download and install](#download-and-install) · [Changelog](CHANGELOG.md)
+[Screenshots](#screenshots) · [Light mode](#light-mode) · [vJoy editors](#editing-vjoy-controls) · [Features](#features) · [Supported games](#supported-games) · [Download and install](#download-and-install) · [Changelog](CHANGELOG.md)
 
 ## Screenshots
 
-### Main planner
+### Main planner in dark mode
 
 ![Visual Control Planner with a Star Citizen plan loaded and a VKB Gunfighter control selected](media/screenshots/main-planner.png)
 
 In this Star Citizen plan, pressing the red A2 button sends vJoy button 8 to request landing.
+
+### Light mode
+
+Use the sun or moon in the lower left to switch themes. Here’s the same Star Citizen plan in light mode, with A2 still selected.
+
+![Light mode in Visual Control Planner showing the VKB A2 button assigned to Request Landing through vJoy button 8](media/screenshots/main-planner-light.png)
 
 ### Moving bindings to another controller
 
@@ -73,8 +79,6 @@ The patch bay shows which physical controls route to each vJoy button or axis. Y
 Select **Xbox gamepad** to map your controllers to one virtual Xbox 360 pad. Click a physical control and choose its destination on the right. **ACTIVATE** connects the pad and **DEACTIVATE** disconnects it. VCP leaves game files alone in this mode.
 
 ![VCP in light mode with a VKB A2 face button mapped to Xbox A](media/screenshots/xbox-gamepad.png)
-
-Use the sun or moon in the lower left to switch between dark and light mode.
 
 ## Features
 
