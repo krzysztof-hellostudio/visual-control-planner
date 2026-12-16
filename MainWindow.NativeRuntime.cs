@@ -15,6 +15,7 @@ public partial class MainWindow
     private NativePlayWindow? _nativePlay;
     private RuntimeEngine? _nativeEngine;
     private DriverHidHideLease? _nativeVisibility;
+    private bool _liveXbox;
     private string? _liveGameId;
     private string? _liveScope;
     private bool _nativePlanDirty;
@@ -32,7 +33,7 @@ public partial class MainWindow
 
     private async void ActivateNativeOutput(object sender, RoutedEventArgs e)
     {
-        if (SelectedGame is not { } game || OutputFor(game) != OutputMode.VcpNative)
+        if (SelectedGame is not { } game || OutputFor(game) == OutputMode.DirectToGame)
             return;
         NativePlayButton.IsEnabled = false;
         try { await ToggleNativePlay(); }
@@ -153,7 +154,16 @@ public partial class MainWindow
 
     private static IEnumerable<RuntimeSource> RuntimeSources(RuntimeProfile profile) =>
         profile.Routes.SelectMany(RuntimeStack.Sources)
+            .Concat(profile.Scripts.SelectMany(s => s.Inputs.Values))
             .Concat(profile.Shifts.Select(shift => shift.Source));
+
+    internal void EditNativeScripts(Window owner)
+    {
+        if (SelectedGame is not { } game) return;
+        var settings = NativeSettings(game);
+        if (ScriptEditor.Manage(owner, NativeDeviceNames(game), settings.Profile.Scripts, () => _nativeEngine?.Snapshot.ScriptMessage ?? _nativeFault) is { } scripts)
+            SaveNativeSettings(game, settings with { Profile = settings.Profile with { Scripts = scripts } });
+    }
 
     internal async Task ImportNativeGremlin(Window owner)
     {
@@ -260,20 +270,21 @@ public partial class MainWindow
 
     private async Task StartNativePlay(GameTarget game)
     {
-        if (_startingNative || _exportInProgress || OutputFor(game) != OutputMode.VcpNative)
+        if (_startingNative || _exportInProgress || OutputFor(game) == OutputMode.DirectToGame)
             return;
         var plan = _plan;
         string scope = ScopeOf(game);
         await RefreshControllerInputsBeforeUse();
         if (_closed || !ReferenceEquals(plan, _plan) || SelectedGame is not { } selected || ScopeOf(selected) != scope ||
-            _startingNative || _exportInProgress || OutputFor(game) != OutputMode.VcpNative)
+            _startingNative || _exportInProgress || OutputFor(game) == OutputMode.DirectToGame)
             return;
         if (!StopNativePlay())
             return;
         _startingNative = true;
         StopInputMonitor();
         _nativeFault = null;
-        _ = MigrateLegacyRouting(game);
+        bool xbox = OutputFor(game) == OutputMode.Xbox;
+        if (!xbox) _ = MigrateLegacyRouting(game);
         var settings = _plan.NativeSettings(scope);
         string? rewiredExecutable = null;
         var setup = new NativeActivationSetup(() => IsNativeGameRunning(game.Kind, rewiredExecutable ?? settings.GameExecutable));
@@ -283,7 +294,26 @@ public partial class MainWindow
         try
         {
             StopLearning();
-            var reservations = ResolveNativeReservations(settings);
+            if (!xbox && game.ClassicEdition is { } classic && settings.Shortcuts.Count > 0)
+            {
+                var read = ClassicShortcuts.Read(classic, GameFolder(game));
+                var resolved = settings.Shortcuts.Select(item =>
+                {
+                    string? key = read(item.Action);
+                    if (key is null || ClassicShortcuts.Keys(key).Length == 0)
+                        throw new InvalidOperationException($"No keyboard shortcut is assigned to {item.Action.Name}. Check the game controls.");
+                    return item with { Shortcut = key };
+                }).ToArray();
+                if (!settings.Shortcuts.SequenceEqual(resolved))
+                {
+                    settings = settings with { Shortcuts = resolved };
+                    plan.SetNativeSettings(scope, settings);
+                    UpdateControl();
+                }
+            }
+            IReadOnlyList<NativeReservationResolution> reservations = xbox ? [] : ResolveNativeReservations(settings);
+            if (game.ClassicEdition is { } edition)
+                reservations = reservations.Where(item => ClassicVJoy.Fits(ClassicVJoy.Layout(edition), item.Reservation.Output)).ToArray();
             var pending = reservations.Where(item => item.PendingReason is not null &&
                 _plan.GetPhysicalSignal(PhysicalAddress(item.Reservation.Address, FindPlannedLayout(item.Reservation.Address.Device)))
                     ?.IsButtonOffPosition != true).ToArray();
@@ -298,14 +328,15 @@ public partial class MainWindow
                 }
                 return;
             }
-            var profile = EffectiveNativeProfile(game, reservations);
-            if (profile.Routes.Count == 0)
+            var profile = xbox ? XboxProfile(game) : EffectiveNativeProfile(game, reservations);
+            if (profile.Routes.Count == 0 && profile.Scripts.Count == 0)
             {
-                if (await SaveWarThunderBindingsOffline(game, scope, settings, "Add a route to activate remapping."))
+                if (!xbox && await SaveWarThunderBindingsOffline(game, scope, settings, "Add a route to activate remapping."))
                     return;
                 throw new InvalidOperationException("Add at least one route to this plan before activating it.");
             }
-            _ = new RuntimeEvaluator(profile);
+            var validation = new RuntimeEvaluator(profile);
+            if (validation.AllScripts.Any() && !ScriptEditor.Approve(this, validation.AllScripts)) return;
             var connected = RefreshConnectedDevices();
             var names = NativeDeviceNames(game);
             var bindings = new Dictionary<string, Guid>(StringComparer.Ordinal);
@@ -315,7 +346,7 @@ public partial class MainWindow
                     !connected.Any(device => device.Id == pair.InstanceId && device.Product == pair.ProductId && !IsVJoy(device)))
                 {
                     string message = $"Connect and pair {names.GetValueOrDefault(slot, slot)} to activate remapping.";
-                    if (await SaveWarThunderBindingsOffline(game, scope, settings, message))
+                    if (!xbox && await SaveWarThunderBindingsOffline(game, scope, settings, message))
                         return;
                     throw new InvalidOperationException(message);
                 }
@@ -328,9 +359,9 @@ public partial class MainWindow
                     connected.Any(device => device.Id == extra.InstanceId && device.Product == extra.ProductId && !IsVJoy(device)))
                     bindings.TryAdd(slot, extra.InstanceId);
 
-            var outputs = profile.Routes.SelectMany(RuntimeStack.Outputs).ToArray();
-            bool usesVJoy = outputs.Any(output => output.Kind != RuntimeOutputKind.Keyboard);
-            ValidatePlanVJoyOutputs(settings, outputs, settings.VJoyEnabled != false);
+            var outputs = profile.Routes.SelectMany(RuntimeStack.Outputs).Concat(profile.Scripts.SelectMany(s => s.Outputs.Values)).ToArray();
+            bool usesVJoy = !xbox && outputs.Any(output => output.Kind != RuntimeOutputKind.Keyboard);
+            if (!xbox) ValidatePlanVJoyOutputs(settings, outputs, settings.VJoyEnabled != false);
             bool deferredVJoy = false;
             if (usesVJoy && (settings.VirtualDevices.Count > 0 || settings.DisabledVirtualDevices.Count > 0 || settings.VJoyEnabled.HasValue))
             {
@@ -340,13 +371,20 @@ public partial class MainWindow
                     if (setup.CanApply("vJoy device settings"))
                     {
                         beforeConfiguration = current;
-                        await Task.Run(() => SetVirtualConfiguration(settings, current, outputs));
+                        if (game.ClassicEdition is not null)
+                        {
+                            var before = await Task.Run(() => ApplyVirtualDeviceSettings(settings, current));
+                            _beforeClassic ??= before;
+                            _lastClassic = settings;
+                        }
+                        else
+                            await Task.Run(() => SetVirtualConfiguration(settings, current, outputs));
                     }
                     else
                         deferredVJoy = true;
                 }
             }
-            ValidateNativeOutputs(outputs, deferredVJoy);
+            if (!xbox) ValidateNativeOutputs(outputs, deferredVJoy);
             if ((settings.HiddenSlots.Count > 0 || settings.HiddenInstances.Count > 0) && setup.CanApply("HidHide settings"))
             {
                 var cloaked = ResolveDeviceVisibility(settings, bindings);
@@ -362,7 +400,7 @@ public partial class MainWindow
             RoutedGameExport? gameExport = null;
             MsfsPresetActivation? presetGuide = null;
             string? deviceProfileStatus = null;
-            if (ShouldSaveNativeGameBindings(game, settings, journal) && setup.CanApply(gameBindings))
+            if (!xbox && ShouldSaveNativeGameBindings(game, settings, journal) && setup.CanApply(gameBindings))
             {
                 try { gameExport = PrepareRoutedGameExport(game, journal); }
                 catch (Exception error) when (UsesDeviceProfileWriter(game) &&
@@ -391,7 +429,7 @@ public partial class MainWindow
                 throw new InvalidOperationException("The plan changed before activation. Activate the current plan again.");
 
             var handle = new WindowInteropHelper(this).EnsureHandle();
-            newEngine = new RuntimeEngine(profile, bindings, new WindowsRuntimeOutputSink(), handle);
+            newEngine = new RuntimeEngine(profile, bindings, xbox ? new XboxRuntimeOutput() : new WindowsRuntimeOutputSink(), handle);
             newEngine.Start();
             if (gameExport is not null)
             {
@@ -434,6 +472,7 @@ public partial class MainWindow
 
             _nativeEngine = newEngine;
             newEngine = null;
+            _liveXbox = xbox;
             _liveGameId = game.Id;
             _liveScope = scope;
             _nativePlanDirty = false;
@@ -512,6 +551,7 @@ public partial class MainWindow
         _nativeFault = null;
         var engine = _nativeEngine;
         _nativeEngine = null;
+        _liveXbox = false;
         _liveGameId = null;
         _liveScope = null;
         _nativePlanDirty = false;
@@ -593,7 +633,7 @@ public partial class MainWindow
         if (!active)
             return (_inputMonitor?.IsRunning == true ? "Monitoring only" : "Paused", snapshot, false);
         string label = snapshot.DisconnectedSlots.Count > 0 ? "Waiting for controller" :
-            $"Active · {snapshot.Mode}";
+            $"Active · {(snapshot.Mode == NativeShiftMode ? "Software Shift" : snapshot.Mode)}";
         if (_liveGameId != SelectedGame?.Id)
             label = $"Active · {_liveGameId}";
         else if (_nativePlanDirty)
@@ -605,7 +645,8 @@ public partial class MainWindow
     {
         bool active = _nativeEngine?.IsRunning == true;
         NativePlayButton.Content = active ? "DEACTIVATE" : "ACTIVATE";
-        NativePlayButton.ToolTip = active ? "Stop vJoy remapping. The game keeps its saved bindings."
+        bool xbox = SelectedGame is { } padGame && OutputFor(padGame) == OutputMode.Xbox;
+        NativePlayButton.ToolTip = xbox ? (active ? "Disconnect the virtual Xbox controller." : "Connect a virtual Xbox controller. Game files stay unchanged.") : active ? "Stop vJoy remapping. The game keeps its saved bindings."
             : SelectedGame is { } selected && CanConfigureVJoyGameBindings(selected)
                 ? "Start vJoy remapping and apply this plan’s game bindings when the game is ready for updates."
                 : "Start sending your controller inputs through this plan’s vJoy mappings.";
@@ -614,7 +655,7 @@ public partial class MainWindow
         WriteCustomBindingsButton.Visibility = SelectedGame is { } game && CanConfigureVJoyGameBindings(game)
             ? Visibility.Visible : Visibility.Collapsed;
         WriteCustomBindingsButton.IsEnabled = !_startingNative && !_exportInProgress && !_learningGameBindings;
-        GameFilesButton.Visibility = SelectedGame is { } target &&
+        GameFilesButton.Visibility = !xbox && SelectedGame is { } target &&
             (!UsesVirtualRoutes(target) || target.IsKerbal || CanConfigureVJoyGameBindings(target)) ? Visibility.Visible : Visibility.Collapsed;
         GameFilesButton.IsEnabled = WriteCustomBindingsButton.IsEnabled;
         WriteBindingsButton.ToolTip = SelectedGame?.Kind == GameKind.Dcs
@@ -629,6 +670,13 @@ public partial class MainWindow
     {
         if (_exitFromTray)
         {
+            if (_startingNative)
+            {
+                e.Cancel = true;
+                _exitFromTray = false;
+                ShowNativeMessage("Wait for vJoy setup to finish before exiting.");
+                return;
+            }
             SavePlanSession(sender, e);
             return;
         }
@@ -701,6 +749,19 @@ public partial class MainWindow
     {
         StopInputMonitor();
         StopNativePlay();
+        if (_beforeClassic is { } original && _lastClassic is { } previous)
+        {
+            try
+            {
+                if (!IsNativeGameRunning(GameKind.ClassicStarWars, previous.GameExecutable) &&
+                    !VirtualConfigurationChanges(previous, DriverVJoyConfiguration.Read()))
+                    RestoreVirtualConfiguration(original, previous);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show($"Could not restore the previous vJoy devices. {error.Message}", "Visual Control Planner");
+            }
+        }
         var menu = _nativeTray?.ContextMenuStrip;
         _nativeTray?.Dispose();
         menu?.Dispose();

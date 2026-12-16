@@ -32,11 +32,11 @@
           "name": "Thumb hat and grip face",
           "image": "Hardware/Images/vkb-gnx-scg-premium-thumb-cutout.png",
           "hotspots": [
-            {"controlId": "a1-press", "x": 0.3741, "y": 0.1315, "width": 0.0704, "height": 0.0593},
+            {"controlId": "a1-press", "x": 0.3741, "y": 0.1315, "width": 0.0704, "height": 0.0593, "rightAngle": -5, "upAngle": -99},
             {"controlId": "a2", "x": 0.3685, "y": 0.2241, "width": 0.0593, "height": 0.0556},
-            {"controlId": "a3-press", "x": 0.4537, "y": 0.1981, "width": 0.0815, "height": 0.0722},
-            {"controlId": "a4-press", "x": 0.5019, "y": 0.1278, "width": 0.0704, "height": 0.0667},
-            {"controlId": "c1-press", "x": 0.4315, "y": 0.4074, "width": 0.0926, "height": 0.0741}
+            {"controlId": "a3-press", "x": 0.4537, "y": 0.1981, "width": 0.0815, "height": 0.0722, "rightAngle": -5, "upAngle": -99},
+            {"controlId": "a4-press", "x": 0.5019, "y": 0.1278, "width": 0.0704, "height": 0.0667, "rightAngle": -5, "upAngle": -99},
+            {"controlId": "c1-press", "x": 0.4315, "y": 0.4074, "width": 0.0926, "height": 0.0741, "rightAngle": -15, "upAngle": -105}
           ]
         },
         {
@@ -44,10 +44,10 @@
           "name": "Grip face and twist",
           "image": "Hardware/Images/vkb-gnx-scg-premium-face-cutout.png",
           "hotspots": [
-            {"controlId": "a1-press", "x": 0.3870, "y": 0.1204, "width": 0.0704, "height": 0.0630},
+            {"controlId": "a1-press", "x": 0.3870, "y": 0.1204, "width": 0.0704, "height": 0.0630, "rightAngle": -4, "upAngle": -90},
             {"controlId": "a2", "x": 0.3630, "y": 0.2148, "width": 0.0630, "height": 0.0611},
-            {"controlId": "a3-press", "x": 0.4556, "y": 0.1889, "width": 0.0833, "height": 0.0704},
-            {"controlId": "a4-press", "x": 0.5296, "y": 0.1093, "width": 0.0685, "height": 0.0648},
+            {"controlId": "a3-press", "x": 0.4556, "y": 0.1889, "width": 0.0833, "height": 0.0704, "rightAngle": -4, "upAngle": -90},
+            {"controlId": "a4-press", "x": 0.5296, "y": 0.1093, "width": 0.0685, "height": 0.0648, "rightAngle": -4, "upAngle": -90},
             {"controlId": "twist", "x": 0.4796, "y": 0.7667, "width": 0.1407, "height": 0.0463}
           ]
         },

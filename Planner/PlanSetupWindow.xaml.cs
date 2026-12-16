@@ -28,7 +28,7 @@ internal partial class PlanSetupWindow : Window
 
     internal BindingPlan Plan { get; } = new();
     internal GameTarget? Game => Games.SelectedItem as GameTarget;
-    internal OutputMode Output => PhysicalOutput.IsChecked == true ? OutputMode.DirectToGame : OutputMode.VcpNative;
+    internal OutputMode Output => XboxOutput.IsChecked == true ? OutputMode.Xbox : PhysicalOutput.IsChecked == true ? OutputMode.DirectToGame : OutputMode.VcpNative;
 
     private void GameSelected(object sender, SelectionChangedEventArgs e)
     {
@@ -50,7 +50,7 @@ internal partial class PlanSetupWindow : Window
     private void OutputSelected(object sender, RoutedEventArgs e)
     {
         if (NextButton is not null && _step == 1)
-            NextButton.IsEnabled = PhysicalOutput.IsChecked == true || VirtualOutput.IsChecked == true;
+            NextButton.IsEnabled = PhysicalOutput.IsChecked == true || VirtualOutput.IsChecked == true || XboxOutput.IsChecked == true;
     }
 
     private void Back(object sender, RoutedEventArgs e)

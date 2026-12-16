@@ -92,8 +92,8 @@
         {"id": "strobe-up", "name": "Strobe lights Up", "kind": "Button", "suggestedInput": "button29", "location": "strobe", "isLatchingSwitch": true},
         {"id": "strobe-down", "name": "Strobe lights Down", "kind": "Button", "suggestedInput": "button30", "location": "strobe", "isLatchingSwitch": true},
         {"id": "ignition-off", "name": "Ignition Off", "kind": "Button", "suggestedInput": "button31", "location": "ignition", "isLatchingSwitch": true},
-        {"id": "ignition-right", "name": "Ignition Right", "kind": "Button", "suggestedInput": "button32", "location": "ignition", "isLatchingSwitch": true},
-        {"id": "ignition-left", "name": "Ignition Left", "kind": "Button", "suggestedInput": "button33", "location": "ignition", "isLatchingSwitch": true},
+        {"id": "ignition-right", "name": "Ignition Right", "kind": "Button", "suggestedInput": "button32", "location": "ignition", "isLatchingSwitch": true, "gestureLabel": "Right magneto"},
+        {"id": "ignition-left", "name": "Ignition Left", "kind": "Button", "suggestedInput": "button33", "location": "ignition", "isLatchingSwitch": true, "gestureLabel": "Left magneto"},
         {"id": "ignition-both", "name": "Ignition Both", "kind": "Button", "suggestedInput": "button34", "location": "ignition", "isLatchingSwitch": true},
         {"id": "ignition-start", "name": "Ignition Start", "kind": "Button", "suggestedInput": "button35", "location": "ignition"}
       ]
@@ -188,7 +188,7 @@
           "image": "Hardware/Images/honeycomb-sierra-face-cutout.png",
           "source": "https://cdn.shopify.com/s/files/1/0818/9644/0140/files/HC003998_SIERRATPMMODULE_Thumbnails_1_54ea60b6-1390-4afe-981c-a2ee2e8f6905.webp?v=1774817921&width=1600",
           "hotspots": [
-            {"controlId": "trim-down", "x": 0.1481, "y": 0.5194, "width": 0.025, "height": 0.1519},
+            {"controlId": "trim-down", "x": 0.1481, "y": 0.5194, "width": 0.025, "height": 0.1519, "forwardAngle": -90},
             {"controlId": "throttle-axis", "x": 0.2744, "y": 0.5613, "width": 0.0663, "height": 0.0663},
             {"controlId": "propeller-axis", "x": 0.4256, "y": 0.5619, "width": 0.0762, "height": 0.075},
             {"controlId": "mixture-axis", "x": 0.5775, "y": 0.565, "width": 0.0737, "height": 0.0712},
@@ -199,8 +199,8 @@
         }
       ],
       "controls": [
-        {"id": "trim-down", "name": "Trim wheel nose Down", "kind": "Button", "suggestedInput": "button1", "location": "trim"},
-        {"id": "trim-up", "name": "Trim wheel nose Up", "kind": "Button", "suggestedInput": "button2", "location": "trim"},
+        {"id": "trim-down", "name": "Trim wheel forward (nose down)", "kind": "Button", "suggestedInput": "button1", "location": "trim", "gestureLabel": "Forward"},
+        {"id": "trim-up", "name": "Trim wheel backward (nose up)", "kind": "Button", "suggestedInput": "button2", "location": "trim", "gestureLabel": "Backward"},
         {"id": "flaps-up", "name": "Flaps Up", "kind": "Button", "suggestedInput": "button3", "location": "flaps"},
         {"id": "flaps-down", "name": "Flaps Down", "kind": "Button", "suggestedInput": "button4", "location": "flaps"},
         {"id": "parking-brake-engaged", "name": "Parking brake Engaged", "kind": "Button", "suggestedInput": "button5", "location": "parking-brake", "isLatchingSwitch": true},
@@ -240,7 +240,7 @@
             {"controlId": "ap-knob-increase", "x": 0.652, "y": 0.3052, "width": 0.032, "height": 0.0422},
             {"controlId": "autopilot-master", "x": 0.7281, "y": 0.2974, "width": 0.025, "height": 0.0391},
             {"controlId": "gear-up", "x": 0.2285, "y": 0.6042, "width": 0.0441, "height": 0.0651},
-            {"controlId": "trim-down", "x": 0.2613, "y": 0.7891, "width": 0.0293, "height": 0.237},
+            {"controlId": "trim-down", "x": 0.2613, "y": 0.7891, "width": 0.0293, "height": 0.237, "forwardAngle": -90},
             {"controlId": "flaps-up", "x": 0.7637, "y": 0.4651, "width": 0.0559, "height": 0.0453},
             {"controlId": "lever-1-axis", "x": 0.2906, "y": 0.3771, "width": 0.0434, "height": 0.0693},
             {"controlId": "lever-2-axis", "x": 0.3582, "y": 0.3776, "width": 0.0434, "height": 0.0693},
@@ -256,13 +256,13 @@
           "image": "Hardware/Images/honeycomb-bravo-switches-cutout.png",
           "source": "https://www.flightsimulator.com/microsoft-flight-simulator-2024/",
           "hotspots": [
-            {"controlId": "panel-switch-1-up", "x": 0.3892, "y": 0.4308, "width": 0.0158, "height": 0.0383},
-            {"controlId": "panel-switch-2-up", "x": 0.4117, "y": 0.4392, "width": 0.0158, "height": 0.0383},
-            {"controlId": "panel-switch-3-up", "x": 0.4325, "y": 0.4475, "width": 0.0158, "height": 0.0383},
-            {"controlId": "panel-switch-4-up", "x": 0.4533, "y": 0.455, "width": 0.0158, "height": 0.0383},
-            {"controlId": "panel-switch-5-up", "x": 0.4775, "y": 0.4642, "width": 0.0158, "height": 0.0383},
-            {"controlId": "panel-switch-6-up", "x": 0.5017, "y": 0.4733, "width": 0.0158, "height": 0.0383},
-            {"controlId": "panel-switch-7-up", "x": 0.5267, "y": 0.4825, "width": 0.02, "height": 0.044}
+            {"controlId": "panel-switch-1-up", "x": 0.3892, "y": 0.4308, "width": 0.0158, "height": 0.0383, "upAngle": -81},
+            {"controlId": "panel-switch-2-up", "x": 0.4117, "y": 0.4392, "width": 0.0158, "height": 0.0383, "upAngle": -81},
+            {"controlId": "panel-switch-3-up", "x": 0.4325, "y": 0.4475, "width": 0.0158, "height": 0.0383, "upAngle": -81},
+            {"controlId": "panel-switch-4-up", "x": 0.4533, "y": 0.455, "width": 0.0158, "height": 0.0383, "upAngle": -81},
+            {"controlId": "panel-switch-5-up", "x": 0.4775, "y": 0.4642, "width": 0.0158, "height": 0.0383, "upAngle": -81},
+            {"controlId": "panel-switch-6-up", "x": 0.5017, "y": 0.4733, "width": 0.0158, "height": 0.0383, "upAngle": -81},
+            {"controlId": "panel-switch-7-up", "x": 0.5267, "y": 0.4825, "width": 0.02, "height": 0.044, "upAngle": -81}
           ]
         }
       ],
@@ -275,8 +275,8 @@
         {"id": "ap-vs", "name": "Autopilot VS", "kind": "Button", "suggestedInput": "button6"},
         {"id": "ap-ias", "name": "Autopilot IAS", "kind": "Button", "suggestedInput": "button7"},
         {"id": "autopilot-master", "name": "Autopilot master", "kind": "Button", "suggestedInput": "button8"},
-        {"id": "ap-knob-increase", "name": "Autopilot adjustment Increase", "kind": "Button", "suggestedInput": "button13", "location": "ap-knob"},
-        {"id": "ap-knob-decrease", "name": "Autopilot adjustment Decrease", "kind": "Button", "suggestedInput": "button14", "location": "ap-knob"},
+        {"id": "ap-knob-increase", "name": "Autopilot adjustment Increase", "kind": "Button", "suggestedInput": "button13", "location": "ap-knob", "gestureLabel": "Clockwise"},
+        {"id": "ap-knob-decrease", "name": "Autopilot adjustment Decrease", "kind": "Button", "suggestedInput": "button14", "location": "ap-knob", "gestureLabel": "Counterclockwise"},
         {"id": "flaps-down", "name": "Flaps Down", "kind": "Button", "suggestedInput": "button15", "location": "flaps"},
         {"id": "flaps-up", "name": "Flaps Up", "kind": "Button", "suggestedInput": "button16", "location": "flaps"},
         {"id": "ap-selector-ias", "name": "Autopilot selector Ias", "kind": "Button", "suggestedInput": "button17", "location": "ap-selector", "isLatchingSwitch": true},
@@ -284,8 +284,8 @@
         {"id": "ap-selector-hdg", "name": "Autopilot selector Hdg", "kind": "Button", "suggestedInput": "button19", "location": "ap-selector", "isLatchingSwitch": true},
         {"id": "ap-selector-vs", "name": "Autopilot selector Vs", "kind": "Button", "suggestedInput": "button20", "location": "ap-selector", "isLatchingSwitch": true},
         {"id": "ap-selector-alt", "name": "Autopilot selector Alt", "kind": "Button", "suggestedInput": "button21", "location": "ap-selector", "isLatchingSwitch": true},
-        {"id": "trim-down", "name": "Trim wheel nose Down", "kind": "Button", "suggestedInput": "button22", "location": "trim"},
-        {"id": "trim-up", "name": "Trim wheel nose Up", "kind": "Button", "suggestedInput": "button23", "location": "trim"},
+        {"id": "trim-down", "name": "Trim wheel forward (nose down)", "kind": "Button", "suggestedInput": "button22", "location": "trim", "gestureLabel": "Forward"},
+        {"id": "trim-up", "name": "Trim wheel backward (nose up)", "kind": "Button", "suggestedInput": "button23", "location": "trim", "gestureLabel": "Backward"},
         {"id": "gear-up", "name": "Landing gear Up", "kind": "Button", "suggestedInput": "button31", "location": "gear", "isLatchingSwitch": true},
         {"id": "gear-down", "name": "Landing gear Down", "kind": "Button", "suggestedInput": "button32", "location": "gear", "isLatchingSwitch": true},
         {"id": "panel-switch-1-up", "name": "Panel switch 1 Up", "kind": "Button", "suggestedInput": "button34", "location": "panel-switch-1", "isLatchingSwitch": true},
@@ -343,7 +343,7 @@
             {"controlId": "lever-2-axis", "x": 0.4056, "y": 0.15, "width": 0.1119, "height": 0.0656},
             {"controlId": "lever-3-axis", "x": 0.595, "y": 0.1487, "width": 0.11, "height": 0.0669},
             {"controlId": "lever-4-axis", "x": 0.6138, "y": 0.3744, "width": 0.0537, "height": 0.0275},
-            {"controlId": "trim-down", "x": 0.2025, "y": 0.6531, "width": 0.0231, "height": 0.1444},
+            {"controlId": "trim-down", "x": 0.2025, "y": 0.6531, "width": 0.0231, "height": 0.1444, "forwardAngle": -90},
             {"controlId": "parking-brake-engaged", "x": 0.2056, "y": 0.475, "width": 0.075, "height": 0.0288},
             {"controlId": "gear-up", "x": 0.815, "y": 0.7425, "width": 0.0569, "height": 0.0587}
           ]
@@ -352,8 +352,8 @@
       "controls": [
         {"id": "gear-up", "name": "Landing gear Up", "kind": "Button", "suggestedInput": "button6", "location": "gear", "isLatchingSwitch": true},
         {"id": "gear-down", "name": "Landing gear Down", "kind": "Button", "suggestedInput": "button7", "location": "gear", "isLatchingSwitch": true},
-        {"id": "trim-down", "name": "Trim wheel nose Down", "kind": "Button", "suggestedInput": "button13", "location": "trim"},
-        {"id": "trim-up", "name": "Trim wheel nose Up", "kind": "Button", "suggestedInput": "button14", "location": "trim"},
+        {"id": "trim-down", "name": "Trim wheel forward (nose down)", "kind": "Button", "suggestedInput": "button13", "location": "trim", "gestureLabel": "Forward"},
+        {"id": "trim-up", "name": "Trim wheel backward (nose up)", "kind": "Button", "suggestedInput": "button14", "location": "trim", "gestureLabel": "Backward"},
         {"id": "parking-brake-engaged", "name": "Parking brake lever", "kind": "Button", "suggestedInput": "button1"},
         {"id": "lever-1-axis", "name": "Lever 1 axis", "kind": "Axis", "suggestedInput": "y", "location": "lever-1"},
         {"id": "lever-2-axis", "name": "Lever 2 axis", "kind": "Axis", "suggestedInput": "rotz", "location": "lever-2"},
@@ -399,7 +399,7 @@
             {"controlId": "slider-2-axis", "x": 0.5813, "y": 0.4369, "width": 0.0519, "height": 0.1037},
             {"controlId": "slider-3-axis", "x": 0.6369, "y": 0.4375, "width": 0.0519, "height": 0.1031},
             {"controlId": "slider-4-axis", "x": 0.6969, "y": 0.4394, "width": 0.0506, "height": 0.1037},
-            {"controlId": "trim-up", "x": 0.7744, "y": 0.3975, "width": 0.03, "height": 0.0956},
+            {"controlId": "trim-up", "x": 0.7744, "y": 0.3975, "width": 0.03, "height": 0.0956, "forwardAngle": -90},
             {"controlId": "parking-brake-out", "x": 0.375, "y": 0.6894, "width": 0.07, "height": 0.0213},
             {"controlId": "gear-up", "x": 0.4994, "y": 0.705, "width": 0.0369, "height": 0.0694},
             {"controlId": "flaps-up", "x": 0.6256, "y": 0.71, "width": 0.0494, "height": 0.0625}
@@ -439,7 +439,7 @@
             {"controlId": "slider-2-axis", "x": 0.58, "y": 0.4444, "width": 0.0519, "height": 0.0988},
             {"controlId": "slider-3-axis", "x": 0.6381, "y": 0.4444, "width": 0.0531, "height": 0.0988},
             {"controlId": "slider-4-axis", "x": 0.6963, "y": 0.4444, "width": 0.0506, "height": 0.0994},
-            {"controlId": "trim-up", "x": 0.7694, "y": 0.4062, "width": 0.0331, "height": 0.0956},
+            {"controlId": "trim-up", "x": 0.7694, "y": 0.4062, "width": 0.0331, "height": 0.0956, "forwardAngle": -90},
             {"controlId": "parking-brake-out", "x": 0.3738, "y": 0.7019, "width": 0.0719, "height": 0.0213},
             {"controlId": "gear-up", "x": 0.5, "y": 0.7169, "width": 0.0394, "height": 0.0612},
             {"controlId": "flaps-up", "x": 0.6256, "y": 0.7156, "width": 0.0488, "height": 0.0675}
@@ -465,8 +465,8 @@
         {"id": "parking-brake-in", "name": "Parking brake In", "kind": "Button", "suggestedInput": "button16", "location": "parking-brake", "isLatchingSwitch": true},
         {"id": "flaps-up", "name": "Flaps Up", "kind": "Button", "suggestedInput": "button17", "location": "flaps"},
         {"id": "flaps-down", "name": "Flaps Down", "kind": "Button", "suggestedInput": "button18", "location": "flaps"},
-        {"id": "trim-up", "name": "Trim wheel Up", "kind": "Button", "suggestedInput": "button23", "location": "trim"},
-        {"id": "trim-down", "name": "Trim wheel Down", "kind": "Button", "suggestedInput": "button24", "location": "trim"},
+        {"id": "trim-up", "name": "Trim wheel forward", "gestureLabel": "Forward", "kind": "Button", "suggestedInput": "button23", "location": "trim"},
+        {"id": "trim-down", "name": "Trim wheel backward", "gestureLabel": "Backward", "kind": "Button", "suggestedInput": "button24", "location": "trim"},
         {"id": "look-up", "name": "Left POV up", "kind": "Hat", "suggestedInput": "hat1_up", "location": "look"},
         {"id": "look-right", "name": "Left POV right", "kind": "Hat", "suggestedInput": "hat1_right", "location": "look"},
         {"id": "look-down", "name": "Left POV down", "kind": "Hat", "suggestedInput": "hat1_down", "location": "look"},
@@ -535,7 +535,7 @@
           "hotspots": [
             {"controlId": "trigger", "x": 0.6069, "y": 0.2944, "width": 0.0231, "height": 0.0519},
             {"controlId": "grip-right-rear", "x": 0.6575, "y": 0.2106, "width": 0.0175, "height": 0.0256},
-            {"controlId": "look-up", "x": 0.5806, "y": 0.1575, "width": 0.0456, "height": 0.035},
+            {"controlId": "look-up", "x": 0.5806, "y": 0.1575, "width": 0.0456, "height": 0.035, "rightAngle": 12, "upAngle": -64},
             {"controlId": "grip-white", "x": 0.6169, "y": 0.1869, "width": 0.0219, "height": 0.0225},
             {"controlId": "stick-twist", "x": 0.5319, "y": 0.4156, "width": 0.0869, "height": 0.0919},
             {"controlId": "stick-roll", "x": 0.4981, "y": 0.5419, "width": 0.1394, "height": 0.0638},
@@ -643,7 +643,7 @@
             {"controlId": "lever-2-axis", "x": 0.4594, "y": 0.3862, "width": 0.08, "height": 0.0731},
             {"controlId": "lever-3-axis", "x": 0.5088, "y": 0.4169, "width": 0.0794, "height": 0.0769},
             {"controlId": "lever-4-axis", "x": 0.5806, "y": 0.4412, "width": 0.0669, "height": 0.0681},
-            {"controlId": "gear-up", "x": 0.2863, "y": 0.4437, "width": 0.0619, "height": 0.0706},
+            {"controlId": "gear-up", "x": 0.2863, "y": 0.4437, "width": 0.0619, "height": 0.0706, "upAngle": -43},
             {"controlId": "engine-left", "x": 0.3619, "y": 0.5112, "width": 0.0312, "height": 0.0406},
             {"controlId": "engine-right", "x": 0.4119, "y": 0.5331, "width": 0.0294, "height": 0.0394},
             {"controlId": "parking-brake-engaged", "x": 0.4913, "y": 0.5681, "width": 0.0894, "height": 0.0362}
@@ -659,7 +659,7 @@
             {"controlId": "lever-2-axis", "x": 0.48, "y": 0.4512, "width": 0.0762, "height": 0.0944},
             {"controlId": "lever-3-axis", "x": 0.5581, "y": 0.4275, "width": 0.08, "height": 0.0981},
             {"controlId": "lever-4-axis", "x": 0.6369, "y": 0.41, "width": 0.0719, "height": 0.0781},
-            {"controlId": "gear-up", "x": 0.4769, "y": 0.6531, "width": 0.0694, "height": 0.0619},
+            {"controlId": "gear-up", "x": 0.4769, "y": 0.6531, "width": 0.0694, "height": 0.0619, "upAngle": -118},
             {"controlId": "engine-left", "x": 0.5319, "y": 0.6369, "width": 0.0338, "height": 0.0394},
             {"controlId": "engine-right", "x": 0.5988, "y": 0.6156, "width": 0.0344, "height": 0.0387},
             {"controlId": "parking-brake-engaged", "x": 0.6963, "y": 0.5587, "width": 0.0944, "height": 0.0475}
@@ -767,7 +767,7 @@
           "hotspots": [
             {"controlId": "trigger", "x": 0.6069, "y": 0.2944, "width": 0.0231, "height": 0.0519},
             {"controlId": "grip-right-rear", "x": 0.6575, "y": 0.2106, "width": 0.0175, "height": 0.0256},
-            {"controlId": "look-up", "x": 0.5806, "y": 0.1575, "width": 0.0456, "height": 0.035},
+            {"controlId": "look-up", "x": 0.5806, "y": 0.1575, "width": 0.0456, "height": 0.035, "rightAngle": 12, "upAngle": -64},
             {"controlId": "grip-white", "x": 0.6169, "y": 0.1869, "width": 0.0219, "height": 0.0225},
             {"controlId": "stick-twist", "x": 0.5319, "y": 0.4156, "width": 0.0869, "height": 0.0919},
             {"controlId": "stick-roll", "x": 0.4981, "y": 0.5419, "width": 0.1394, "height": 0.0638},
@@ -808,7 +808,7 @@
             {"controlId": "box-lever-2-axis", "x": 0.4594, "y": 0.3862, "width": 0.08, "height": 0.0731},
             {"controlId": "box-lever-3-axis", "x": 0.5088, "y": 0.4169, "width": 0.0794, "height": 0.0769},
             {"controlId": "box-lever-4-axis", "x": 0.5806, "y": 0.4412, "width": 0.0669, "height": 0.0681},
-            {"controlId": "box-gear-up", "x": 0.2863, "y": 0.4437, "width": 0.0619, "height": 0.0706},
+            {"controlId": "box-gear-up", "x": 0.2863, "y": 0.4437, "width": 0.0619, "height": 0.0706, "upAngle": -43},
             {"controlId": "box-engine-left", "x": 0.3619, "y": 0.5112, "width": 0.0312, "height": 0.0406},
             {"controlId": "box-engine-right", "x": 0.4119, "y": 0.5331, "width": 0.0294, "height": 0.0394},
             {"controlId": "box-parking-brake-engaged", "x": 0.4913, "y": 0.5681, "width": 0.0894, "height": 0.0362}
@@ -824,7 +824,7 @@
             {"controlId": "box-lever-2-axis", "x": 0.48, "y": 0.4512, "width": 0.0762, "height": 0.0944},
             {"controlId": "box-lever-3-axis", "x": 0.5581, "y": 0.4275, "width": 0.08, "height": 0.0981},
             {"controlId": "box-lever-4-axis", "x": 0.6369, "y": 0.41, "width": 0.0719, "height": 0.0781},
-            {"controlId": "box-gear-up", "x": 0.4769, "y": 0.6531, "width": 0.0694, "height": 0.0619},
+            {"controlId": "box-gear-up", "x": 0.4769, "y": 0.6531, "width": 0.0694, "height": 0.0619, "upAngle": -118},
             {"controlId": "box-engine-left", "x": 0.5319, "y": 0.6369, "width": 0.0338, "height": 0.0394},
             {"controlId": "box-engine-right", "x": 0.5988, "y": 0.6156, "width": 0.0344, "height": 0.0387},
             {"controlId": "box-parking-brake-engaged", "x": 0.6963, "y": 0.5587, "width": 0.0944, "height": 0.0475}

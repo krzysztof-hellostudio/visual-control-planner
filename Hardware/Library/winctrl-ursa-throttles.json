@@ -411,21 +411,27 @@
               "x": 0.709877,
               "y": 0.481651,
               "width": 0.101852,
-              "height": 0.142202
+              "height": 0.142202,
+              "rightAngle": 25,
+              "upAngle": -55
             },
             {
               "controlId": "hat-center",
               "x": 0.62037,
               "y": 0.62844,
               "width": 0.080247,
-              "height": 0.133028
+              "height": 0.133028,
+              "rightAngle": 25,
+              "upAngle": -55
             },
             {
               "controlId": "hat-lower",
               "x": 0.734568,
               "y": 0.729358,
               "width": 0.101852,
-              "height": 0.133028
+              "height": 0.133028,
+              "rightAngle": 25,
+              "upAngle": -55
             },
             {
               "controlId": "grip-slide",
@@ -482,7 +488,8 @@
               "x": 0.8739,
               "y": 0.689655,
               "width": 0.117302,
-              "height": 0.183908
+              "height": 0.183908,
+              "upAngle": -98
             }
           ]
         }
@@ -957,14 +964,18 @@
               "x": 0.866864,
               "y": 0.313808,
               "width": 0.118343,
-              "height": 0.221757
+              "height": 0.221757,
+              "arcAngle": -121,
+              "arcClockwise": true
             },
             {
               "controlId": "ex-wheel-rear",
               "x": 0.718935,
               "y": 0.456067,
               "width": 0.127219,
-              "height": 0.209205
+              "height": 0.209205,
+              "arcAngle": -121,
+              "arcClockwise": true
             },
             {
               "controlId": "ex-rocker-upper",
@@ -985,7 +996,8 @@
               "x": 0.127219,
               "y": 0.76569,
               "width": 0.195266,
-              "height": 0.242678
+              "height": 0.242678,
+              "rightAngle": 29
             }
           ]
         },
@@ -1099,21 +1111,27 @@
               "x": 0.709877,
               "y": 0.481651,
               "width": 0.101852,
-              "height": 0.142202
+              "height": 0.142202,
+              "rightAngle": 25,
+              "upAngle": -55
             },
             {
               "controlId": "hat-center",
               "x": 0.62037,
               "y": 0.62844,
               "width": 0.080247,
-              "height": 0.133028
+              "height": 0.133028,
+              "rightAngle": 25,
+              "upAngle": -55
             },
             {
               "controlId": "hat-lower",
               "x": 0.734568,
               "y": 0.729358,
               "width": 0.101852,
-              "height": 0.133028
+              "height": 0.133028,
+              "rightAngle": 25,
+              "upAngle": -55
             },
             {
               "controlId": "grip-slide",
@@ -1170,7 +1188,8 @@
               "x": 0.8739,
               "y": 0.689655,
               "width": 0.117302,
-              "height": 0.183908
+              "height": 0.183908,
+              "upAngle": -98
             }
           ]
         }
@@ -1814,7 +1833,8 @@
               "x": 0.572139,
               "y": 0.365123,
               "width": 0.146766,
-              "height": 0.13624
+              "height": 0.13624,
+              "rightAngle": -34
             },
             {
               "controlId": "pac-reset",

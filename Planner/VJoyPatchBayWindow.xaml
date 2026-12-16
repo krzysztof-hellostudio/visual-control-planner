@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="VJOY PATCH BAY" Width="900" Height="680" MinWidth="640" MinHeight="385"
-        WindowStartupLocation="CenterOwner" Background="{StaticResource WindowBackground}"
-        Foreground="{StaticResource TextPrimary}" FontFamily="Segoe UI" PreviewKeyDown="PatchBayKeyDown">
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource WindowBackground}"
+        Foreground="{DynamicResource TextPrimary}" FontFamily="Segoe UI" PreviewKeyDown="PatchBayKeyDown">
   <Grid Margin="22">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
@@ -14,7 +14,7 @@
     <StackPanel Margin="0,0,0,17">
       <TextBlock Text="VJOY PATCH BAY" FontWeight="SemiBold" FontSize="21" />
       <TextBlock x:Name="GameCaption" Style="{StaticResource SecondaryText}" Margin="0,4,12,0" />
-      <TextBlock x:Name="GremlinShiftCaption" Style="{StaticResource SecondaryText}" Foreground="{StaticResource GremlinShiftAccent}"
+      <TextBlock x:Name="GremlinShiftCaption" Style="{StaticResource SecondaryText}" Foreground="{DynamicResource GremlinShiftAccent}"
                  Visibility="Collapsed" Margin="0,4,12,0" />
     </StackPanel>
     <Grid Grid.Row="1" Margin="0,0,0,7">
@@ -24,7 +24,7 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <TextBlock Text="PHYSICAL INPUTS" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Text="PHYSICAL INPUTS" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" Margin="0,0,0,6" />
         <DockPanel>
           <ComboBox x:Name="LayerFilter" DockPanel.Dock="Right" Width="129" Margin="6,0,0,0" DisplayMemberPath="Label"
                     SelectionChanged="FilterChanged" AutomationProperties.Name="Physical input layer" />
@@ -33,12 +33,12 @@
         </DockPanel>
       </StackPanel>
       <StackPanel Grid.Column="2">
-        <TextBlock Text="VJOY OUTPUTS" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Text="VJOY OUTPUTS" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" Margin="0,0,0,6" />
         <ComboBox x:Name="OutputDevicePicker" DisplayMemberPath="Name" SelectionChanged="FilterChanged"
                   AutomationProperties.Name="vJoy patch bay device" />
       </StackPanel>
     </Grid>
-    <Border x:Name="PatchArea" Grid.Row="2" Background="{StaticResource CanvasBackground}" BorderBrush="{StaticResource PanelBorder}"
+    <Border x:Name="PatchArea" Grid.Row="2" Background="{DynamicResource CanvasBackground}" BorderBrush="{DynamicResource PanelBorder}"
             BorderThickness="1" CornerRadius="6" Padding="9" ClipToBounds="True"
             PreviewMouseLeftButtonDown="PatchMouseDown" PreviewMouseMove="PatchMouseMove"
             PreviewMouseLeftButtonUp="PatchMouseUp" PreviewMouseWheel="PatchMouseWheel" LostMouseCapture="PatchCaptureLost">

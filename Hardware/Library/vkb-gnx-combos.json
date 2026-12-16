@@ -1728,14 +1728,16 @@
               "x": 0.415,
               "y": 0.383,
               "width": 0.096,
-              "height": 0.071
+              "height": 0.071,
+              "upAngle": -135
             },
             {
               "controlId": "sem-sw2-up",
               "x": 0.482,
               "y": 0.353,
               "width": 0.091,
-              "height": 0.074
+              "height": 0.074,
+              "upAngle": -135
             },
             {
               "controlId": "sem-c1",
@@ -1763,7 +1765,8 @@
               "x": 0.792,
               "y": 0.476,
               "width": 0.1,
-              "height": 0.035
+              "height": 0.035,
+              "upAngle": -110
             }
           ]
         },

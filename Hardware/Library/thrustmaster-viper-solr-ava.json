@@ -66,10 +66,10 @@
           "hotspots": [
             {
               "controlId": "throttle-travel",
-              "x": 0.366755,
-              "y": 0.338983,
-              "width": 0.14248,
-              "height": 0.11138
+              "x": 0.527704,
+              "y": 0.320823,
+              "width": 0.184697,
+              "height": 0.09201
             },
             {
               "controlId": "finger-paddle",
@@ -82,17 +82,10 @@
         },
         {
           "id": "thumb",
-          "name": "Thumb controls and chaff/flare",
+          "name": "Thumb switches and dials",
           "image": "Hardware/Images/tm-viper-tqs-thumb-photo.png",
           "source": "https://aerosoft-shop.com/shop-rd/bilder/screenshots/hardware/thrustmaster-viper-tqs/tqs_01.jpg",
           "hotspots": [
-            {
-              "controlId": "thumb-hat-left",
-              "x": 0.735577,
-              "y": 0.24359,
-              "width": 0.100962,
-              "height": 0.147436
-            },
             {
               "controlId": "upper-rotary-axis",
               "x": 0.673077,
@@ -123,16 +116,16 @@
             },
             {
               "controlId": "lower-rocker-position-1",
-              "x": 0.730769,
-              "y": 0.698718,
-              "width": 0.120192,
-              "height": 0.141026
+              "x": 0.747596,
+              "y": 0.253205,
+              "width": 0.091346,
+              "height": 0.137821
             }
           ]
         },
         {
           "id": "fingers",
-          "name": "Slew and finger controls",
+          "name": "Slew, thumb hat and chaff/flare",
           "image": "Hardware/Images/tm-viper-tqs-fingers-photo.png",
           "source": "https://aerosoft-shop.com/shop-rd/bilder/screenshots/hardware/thrustmaster-viper-tqs/tqs_02.jpg",
           "hotspots": [
@@ -145,17 +138,25 @@
             },
             {
               "controlId": "slew-x",
-              "x": 0.26738,
-              "y": 0.587571,
-              "width": 0.219251,
-              "height": 0.237288
+              "x": 0.278075,
+              "y": 0.666667,
+              "width": 0.160428,
+              "height": 0.166667
             },
             {
               "controlId": "lower-push",
-              "x": 0.566845,
-              "y": 0.700565,
-              "width": 0.229947,
-              "height": 0.20904
+              "x": 0.574866,
+              "y": 0.731638,
+              "width": 0.192513,
+              "height": 0.129944
+            },
+            {
+              "controlId": "thumb-hat-left",
+              "x": 0.786096,
+              "y": 0.610169,
+              "width": 0.088235,
+              "height": 0.158192,
+              "placementNote": "The four-way switch below the top dial is shown edge-on. Confirm direction on your throttle."
             }
           ]
         }
@@ -781,14 +782,14 @@
         },
         {
           "id": "lower-encoder-left",
-          "name": "Lower encoder · Left",
+          "name": "Lower encoder · Counterclockwise",
           "kind": "Button",
           "suggestedInput": "button22",
           "location": "lower-encoder-left"
         },
         {
           "id": "lower-encoder-right",
-          "name": "Lower encoder · Right",
+          "name": "Lower encoder · Clockwise",
           "kind": "Button",
           "suggestedInput": "button21",
           "location": "lower-encoder-left"
@@ -821,10 +822,10 @@
           "hotspots": [
             {
               "controlId": "tqs-throttle-travel",
-              "x": 0.366755,
-              "y": 0.338983,
-              "width": 0.14248,
-              "height": 0.11138
+              "x": 0.527704,
+              "y": 0.320823,
+              "width": 0.184697,
+              "height": 0.09201
             },
             {
               "controlId": "tqs-finger-paddle",
@@ -837,17 +838,10 @@
         },
         {
           "id": "tqs-thumb",
-          "name": "TQS · Thumb controls and chaff/flare",
+          "name": "TQS · Thumb switches and dials",
           "image": "Hardware/Images/tm-viper-tqs-thumb-photo.png",
           "source": "https://aerosoft-shop.com/shop-rd/bilder/screenshots/hardware/thrustmaster-viper-tqs/tqs_01.jpg",
           "hotspots": [
-            {
-              "controlId": "tqs-thumb-hat-left",
-              "x": 0.735577,
-              "y": 0.24359,
-              "width": 0.100962,
-              "height": 0.147436
-            },
             {
               "controlId": "tqs-upper-rotary-axis",
               "x": 0.673077,
@@ -878,16 +872,16 @@
             },
             {
               "controlId": "tqs-lower-rocker-position-1",
-              "x": 0.730769,
-              "y": 0.698718,
-              "width": 0.120192,
-              "height": 0.141026
+              "x": 0.747596,
+              "y": 0.253205,
+              "width": 0.091346,
+              "height": 0.137821
             }
           ]
         },
         {
           "id": "tqs-fingers",
-          "name": "TQS · Slew and finger controls",
+          "name": "TQS · Slew, thumb hat and chaff/flare",
           "image": "Hardware/Images/tm-viper-tqs-fingers-photo.png",
           "source": "https://aerosoft-shop.com/shop-rd/bilder/screenshots/hardware/thrustmaster-viper-tqs/tqs_02.jpg",
           "hotspots": [
@@ -900,17 +894,25 @@
             },
             {
               "controlId": "tqs-slew-x",
-              "x": 0.26738,
-              "y": 0.587571,
-              "width": 0.219251,
-              "height": 0.237288
+              "x": 0.278075,
+              "y": 0.666667,
+              "width": 0.160428,
+              "height": 0.166667
             },
             {
               "controlId": "tqs-lower-push",
-              "x": 0.566845,
-              "y": 0.700565,
-              "width": 0.229947,
-              "height": 0.20904
+              "x": 0.574866,
+              "y": 0.731638,
+              "width": 0.192513,
+              "height": 0.129944
+            },
+            {
+              "controlId": "tqs-thumb-hat-left",
+              "x": 0.786096,
+              "y": 0.610169,
+              "width": 0.088235,
+              "height": 0.158192,
+              "placementNote": "The four-way switch below the top dial is shown edge-on. Confirm direction on your throttle."
             }
           ]
         },
@@ -1457,13 +1459,13 @@
         },
         {
           "id": "panel-lower-encoder-left",
-          "name": "Viper Panel · Lower encoder · Left",
+          "name": "Viper Panel · Lower encoder · Counterclockwise",
           "kind": "Button",
           "location": "panel-lower-encoder-left"
         },
         {
           "id": "panel-lower-encoder-right",
-          "name": "Viper Panel · Lower encoder · Right",
+          "name": "Viper Panel · Lower encoder · Clockwise",
           "kind": "Button",
           "location": "panel-lower-encoder-left"
         },
@@ -1631,7 +1633,8 @@
               "x": 0.168443,
               "y": 0.665948,
               "width": 0.102345,
-              "height": 0.094828
+              "height": 0.094828,
+              "arcAngle": 180
             },
             {
               "controlId": "rotary",
@@ -1666,67 +1669,75 @@
         },
         {
           "id": "toggle-1",
-          "name": "Toggle 1 · Position 1",
+          "name": "Left toggle 1 · up",
           "kind": "Button",
           "suggestedInput": "button1",
           "location": "toggle-1",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Up"
         },
         {
           "id": "toggle-1-position-2",
-          "name": "Toggle 1 · Position 2",
+          "name": "Left toggle 1 · down",
           "kind": "Button",
           "suggestedInput": "button2",
           "location": "toggle-1",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Down"
         },
         {
           "id": "toggle-2",
-          "name": "Toggle 2 · Position 1",
+          "name": "Left toggle 2 · up",
           "kind": "Button",
           "suggestedInput": "button3",
           "location": "toggle-2",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Up"
         },
         {
           "id": "toggle-2-position-2",
-          "name": "Toggle 2 · Position 2",
+          "name": "Left toggle 2 · down",
           "kind": "Button",
           "suggestedInput": "button4",
           "location": "toggle-2",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Down"
         },
         {
           "id": "toggle-3",
-          "name": "Toggle 3 · Position 1",
+          "name": "Right toggle 1 · up",
           "kind": "Button",
           "suggestedInput": "button14",
           "location": "toggle-3",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Up"
         },
         {
           "id": "toggle-3-position-2",
-          "name": "Toggle 3 · Position 2",
+          "name": "Right toggle 1 · down",
           "kind": "Button",
           "suggestedInput": "button15",
           "location": "toggle-3",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Down"
         },
         {
           "id": "toggle-4",
-          "name": "Toggle 4 · Position 1",
+          "name": "Right toggle 2 · up",
           "kind": "Button",
           "suggestedInput": "button12",
           "location": "toggle-4",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Up"
         },
         {
           "id": "toggle-4-position-2",
-          "name": "Toggle 4 · Position 2",
+          "name": "Right toggle 2 · down",
           "kind": "Button",
           "suggestedInput": "button13",
           "location": "toggle-4",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Down"
         },
         {
           "id": "button-5",
@@ -1778,14 +1789,14 @@
         },
         {
           "id": "encoder",
-          "name": "Encoder · Counterclockwise",
+          "name": "Encoder · Clockwise",
           "kind": "Button",
           "suggestedInput": "button9",
           "location": "encoder"
         },
         {
           "id": "encoder-position-2",
-          "name": "Encoder · Clockwise",
+          "name": "Encoder · Counterclockwise",
           "kind": "Button",
           "suggestedInput": "button10",
           "location": "encoder"

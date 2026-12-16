@@ -53,7 +53,7 @@
           "source": "https://www.thrustmaster.com/products/t-16000m-fcs/",
           "hotspots": [
             {"controlId": "trigger", "x": 0.346, "y": 0.166, "width": 0.065, "height": 0.122},
-            {"controlId": "pov-up", "x": 0.447, "y": 0.057, "width": 0.073, "height": 0.056},
+            {"controlId": "pov-up", "x": 0.447, "y": 0.057, "width": 0.073, "height": 0.056, "rightAngle": -34, "upAngle": -133},
             {"controlId": "grip-left", "x": 0.415, "y": 0.117, "width": 0.062, "height": 0.043},
             {"controlId": "grip-center", "x": 0.532, "y": 0.153, "width": 0.052, "height": 0.054},
             {"controlId": "twist", "x": 0.538, "y": 0.537, "width": 0.153, "height": 0.093},
@@ -143,7 +143,7 @@
           "source": "https://www.thrustmaster.com/products/t-16000m-fcs/",
           "hotspots": [
             {"controlId": "trigger", "x": 0.745, "y": 0.393, "width": 0.119, "height": 0.248},
-            {"controlId": "pov-up", "x": 0.489, "y": 0.154, "width": 0.181, "height": 0.123},
+            {"controlId": "pov-up", "x": 0.489, "y": 0.154, "width": 0.181, "height": 0.123, "rightAngle": 34, "upAngle": -47},
             {"controlId": "grip-right", "x": 0.569, "y": 0.285, "width": 0.154, "height": 0.094},
             {"controlId": "grip-center", "x": 0.279, "y": 0.364, "width": 0.129, "height": 0.118}
           ]
@@ -195,9 +195,9 @@
           "source": "https://eshop.thrustmaster.com/media/catalog/product/t/w/twcs-1b_1.jpg",
           "hotspots": [
             {"controlId": "throttle-axis", "x": 0.435, "y": 0.362, "width": 0.207, "height": 0.133},
-            {"controlId": "pov-up", "x": 0.652, "y": 0.289, "width": 0.047, "height": 0.061},
-            {"controlId": "upper-hat-up", "x": 0.626, "y": 0.365, "width": 0.058, "height": 0.072},
-            {"controlId": "lower-hat-up", "x": 0.624, "y": 0.457, "width": 0.058, "height": 0.059},
+            {"controlId": "pov-up", "x": 0.652, "y": 0.289, "width": 0.047, "height": 0.061, "rightAngle": 7, "upAngle": -79},
+            {"controlId": "upper-hat-up", "x": 0.626, "y": 0.365, "width": 0.058, "height": 0.072, "rightAngle": 7, "upAngle": -79},
+            {"controlId": "lower-hat-up", "x": 0.624, "y": 0.457, "width": 0.058, "height": 0.059, "rightAngle": 7, "upAngle": -79},
             {"controlId": "thumb-push", "x": 0.585, "y": 0.524, "width": 0.035, "height": 0.034}
           ]
         },
@@ -208,9 +208,9 @@
           "source": "https://eshop.thrustmaster.com/media/catalog/product/t/w/twcs-3b_1.jpg",
           "hotspots": [
             {"controlId": "throttle-axis", "x": 0.503, "y": 0.320, "width": 0.192, "height": 0.092},
-            {"controlId": "pov-up", "x": 0.344, "y": 0.341, "width": 0.035, "height": 0.052},
-            {"controlId": "upper-hat-up", "x": 0.301, "y": 0.385, "width": 0.035, "height": 0.057},
-            {"controlId": "lower-hat-up", "x": 0.276, "y": 0.458, "width": 0.029, "height": 0.042},
+            {"controlId": "pov-up", "x": 0.344, "y": 0.341, "width": 0.035, "height": 0.052, "rightAngle": 28, "upAngle": -71},
+            {"controlId": "upper-hat-up", "x": 0.301, "y": 0.385, "width": 0.035, "height": 0.057, "rightAngle": 28, "upAngle": -71},
+            {"controlId": "lower-hat-up", "x": 0.276, "y": 0.458, "width": 0.029, "height": 0.042, "rightAngle": 28, "upAngle": -71},
             {"controlId": "thumb-push", "x": 0.269, "y": 0.498, "width": 0.030, "height": 0.024},
             {"controlId": "ministick-x", "x": 0.501, "y": 0.426, "width": 0.046, "height": 0.055},
             {"controlId": "finger-slide-up", "x": 0.565, "y": 0.401, "width": 0.027, "height": 0.069},

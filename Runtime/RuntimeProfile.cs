@@ -32,9 +32,19 @@ internal readonly record struct RuntimeKey(int Code, bool Extended = false);
 
 internal sealed record RuntimeSource(string DeviceSlot, string Input);
 
+internal sealed record MacroStep(IReadOnlyList<RuntimeKey> Keys, int HoldMs, int PauseMs);
+internal sealed record KeyboardMacro(IReadOnlyList<MacroStep> Steps, int Repetitions)
+{
+    internal bool Valid => Repetitions is >= 0 and <= 100 && Steps is { Count: >= 1 and <= 64 } &&
+        Steps.All(step => step is { HoldMs: >= 10 and <= 60000, PauseMs: >= 0 and <= 60000, Keys.Count: >= 1 and <= 16 }
+            && step.Keys.All(key => key.Code is > 0 and <= 255));
+}
+
 internal sealed record RuntimeOutput(int DeviceId, RuntimeOutputKind Kind, int Index)
 {
     public IReadOnlyList<RuntimeKey> Keys { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public KeyboardMacro? Macro { get; init; }
     public int HatAngle { get; init; }
 }
 
@@ -57,6 +67,8 @@ internal sealed record RuntimeRoute(RuntimeSource Source, RuntimeRouteKind Kind,
 {
     public string? Label { get; init; }
     public string? Mode { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RuntimeScript? Script { get; init; }
     public RuntimeSource? Secondary { get; init; }
     public RuntimeOutput? SecondaryOutput { get; init; }
     public RuntimeAxisCurve? Curve { get; init; }
@@ -142,15 +154,23 @@ internal sealed record RuntimeShift(RuntimeSource Source, string TargetMode, Run
 
 internal sealed record RuntimeProfile
 {
+    internal bool ContainsScripts => Scripts.Count > 0 || Routes.Any(route => route.Script != null || HasScriptStep(route.Stack));
+
+    private static bool HasScriptStep(IReadOnlyList<RuntimeStackStep> steps) =>
+        steps.Any(step => step.Transform.Script != null || HasScriptStep(step.SecondaryBranch));
+
     public string BaseMode { get; init; } = "Default";
     public IReadOnlyList<RuntimeMode> Modes { get; init; } = [];
     public IReadOnlyList<RuntimeShift> Shifts { get; init; } = [];
+    public IReadOnlyList<RuntimeScript> Scripts { get; init; } = [];
     public IReadOnlyList<RuntimeRoute> Routes { get; init; } = [];
 }
 
 internal interface IRuntimeOutputSink : IDisposable
 {
     void Start(IReadOnlyCollection<int> vJoyDevices);
+    void Flush() { }
+    double NeutralAxis(int axis) => 0;
     void SetAxis(int device, int axis, double value);
     void SetButton(int device, int button, bool pressed);
     void SetHat(int device, int hat, int angle);

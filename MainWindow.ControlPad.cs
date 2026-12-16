@@ -9,16 +9,6 @@ namespace VisualControlsBinder;
 
 public partial class MainWindow
 {
-    private static readonly IReadOnlyDictionary<string, (int Row, int Column, string Glyph)> PadPositions =
-        new Dictionary<string, (int, int, string)>(StringComparer.Ordinal)
-        {
-            ["up"] = (0, 1, "▲"),
-            ["left"] = (1, 0, "◀"),
-            ["press"] = (1, 1, "●"),
-            ["right"] = (1, 2, "▶"),
-            ["down"] = (2, 1, "▼")
-        };
-
     private readonly Dictionary<string, Button> _padGestureButtons = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Button> _padLayerButtons = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Button> _padAxisButtons = new(StringComparer.Ordinal);
@@ -82,9 +72,7 @@ public partial class MainWindow
         if (controls.Length < 2)
             return;
 
-        var directions = controls.Select(control => GesturePart(control.Id)).ToHashSet(StringComparer.Ordinal);
-        if (directions.IsSupersetOf(["up", "left", "right", "down"]) &&
-            controls.All(control => PadPositions.ContainsKey(GesturePart(control.Id))))
+        if (ControlGesture.IsHat(controls))
         {
             var pad = new Grid { HorizontalAlignment = HorizontalAlignment.Center };
             KeyboardNavigation.SetDirectionalNavigation(pad, KeyboardNavigationMode.Contained);
@@ -95,7 +83,7 @@ public partial class MainWindow
             }
             foreach (var control in controls)
             {
-                var (row, column, glyph) = PadPositions[GesturePart(control.Id)];
+                var (_, row, column, glyph) = ControlGesture.HatCells.Single(cell => cell.Direction == ControlGesture.Part(control));
                 var button = CreateGestureButton(control, glyph);
                 button.FontFamily = new FontFamily("Segoe UI Symbol");
                 button.FontSize = 14;
@@ -111,7 +99,13 @@ public partial class MainWindow
         var gestures = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
         foreach (var control in controls)
         {
-            var button = CreateGestureButton(control, GestureLabel(control));
+            string shortName = ControlGesture.Label(control);
+            if (controls.Count(c => ControlGesture.Label(c) == shortName) > 1) shortName = control.Name;
+            var label = shortName switch
+            {
+                "Clockwise" => "↻ CW", "Counterclockwise" => "↺ CCW", var name => name
+            };
+            var button = CreateGestureButton(control, label);
             button.Margin = new Thickness(1);
             gestures.Children.Add(button);
         }
@@ -213,7 +207,14 @@ public partial class MainWindow
                     lines.Add($"Physical: {signal}");
                 else if (hint is not null && gesture == control && !_plan.IsHardwareShift(address))
                     lines.Add($"Physical reference: {hint}");
-                lines.AddRange(routes.Select(DescribeRoute).Distinct());
+                if (SelectedGame is { } pad && OutputFor(pad) == Planner.OutputMode.Xbox &&
+                    NativeSettings(pad).Xbox.FirstOrDefault(m => m.Address == address) is { } mapping)
+                    lines.Add($"Xbox · {Runtime.XboxRuntimeOutput.Labels[mapping.Target - 1]}");
+                else if (SelectedGame is { ClassicEdition: not null } classic && UsesVirtualRoutes(classic) &&
+                    NativeSettings(classic).Shortcuts.FirstOrDefault(item => item.Address == address) is { } shortcut)
+                    lines.Add($"{shortcut.Action.Name} · Keyboard {shortcut.Shortcut}");
+                else
+                    lines.AddRange(routes.Select(DescribeRoute).Distinct());
                 return gesture == control || lines.Count > 0
                     ? string.Join(Environment.NewLine, lines.Prepend(title)) : "";
             }
@@ -247,23 +248,4 @@ public partial class MainWindow
             button.ClearValue(StyleProperty);
         AutomationProperties.SetItemStatus(button, current ? "Selected" : "");
     }
-
-    private static string GesturePart(string id) => id[(id.LastIndexOf('-') + 1)..];
-
-    private static string GestureLabel(HardwareControl control) => control.GestureLabel ?? (GesturePart(control.Id) switch
-    {
-        "first" => "First detent",
-        "second" => "Second detent",
-        "cw" => "Clockwise",
-        "ccw" => "Counterclockwise",
-        "press" => "Press",
-        "center" => "Center",
-        "up" => "Up",
-        "down" => "Down",
-        "left" => "Left",
-        "right" => "Right",
-        "x" or "horizontal" when control.Kind == "Axis" => "Horizontal axis",
-        "y" or "vertical" when control.Kind == "Axis" => "Vertical axis",
-        _ => control.Name
-    });
 }

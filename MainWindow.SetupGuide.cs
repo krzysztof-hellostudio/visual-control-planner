@@ -56,8 +56,8 @@ public partial class MainWindow
             return;
         if (!await ReplacePlan(setup.Plan, null, game))
             return;
-        if (setup.Output == OutputMode.VcpNative)
-            OfferDriverSetup();
+        if (setup.Output is OutputMode.VcpNative or OutputMode.Xbox)
+            OfferDriverSetup(setup.Output);
     }
 
     private (JoystickDevice Device, HardwareDefinition Layout)[] DetectedSetupControllers(BindingPlan plan)
@@ -84,19 +84,23 @@ public partial class MainWindow
 
     private void RefreshDriverAvailability()
     {
-        _vjoyDriverMissing = DriverInstallation.MissingDrivers().Contains("vJoy");
+        _vjoyDriverMissing = DriverInstallation.MissingDrivers(OutputMode.VcpNative).Contains("vJoy");
         UpdateSetupGuide();
     }
 
-    private void OfferDriverSetup()
+    private void OfferDriverSetup(OutputMode output, bool notifyIfInstalled = false)
     {
         try
         {
-            var missing = DriverInstallation.MissingDrivers();
+            var missing = DriverInstallation.MissingDrivers(output);
             if (missing.Length > 0)
                 ShowDriverSetup(missing, resume: false);
             else
+            {
                 RefreshDriverAvailability();
+                if (notifyIfInstalled)
+                    Notify($"{string.Join(" and ", DriverInstallation.DriversFor(output))} already installed.");
+            }
         }
         catch (Exception error) { Notify($"Could not open driver setup. {error.Message}"); }
     }
@@ -132,13 +136,14 @@ public partial class MainWindow
             _exportInProgress || IsGuidedLearning)
             return;
 
+        if (OutputFor(game) == OutputMode.Xbox) return;
         if (game.UsesFileActionCatalog && _actions.Count == 0)
             Show("Choose the game executable so VCP can look for its controls.", "Find game controls…", DiscoverCustomGameActions);
         else if (UsesVirtualRoutes(game) && NativeSettings(game) is { } settings &&
             settings.Profile.Routes.Count == 0 && settings.ReservedOutputs.Count == 0)
             Show("Create vJoy outputs for your controllers, then assign game actions.");
         else if (UsesVirtualRoutes(game) && _vjoyDriverMissing)
-            Show("You can keep binding offline. Install vJoy when you’re ready to play.", "Set up vJoy…", (_, _) => OfferDriverSetup());
+            Show("You can keep binding offline. Install vJoy when you’re ready to play.", "Set up vJoy…", (_, _) => OfferDriverSetup(OutputMode.VcpNative));
         else if (_control is null && !_plan.Edits.Any(edit => edit.Game == ScopeOf(game)) &&
             NativeSettings(game).GameBindings.Count == 0)
             Show("Pick a control on the controller image, then choose a game action.");

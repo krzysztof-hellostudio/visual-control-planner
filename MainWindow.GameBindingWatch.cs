@@ -47,6 +47,7 @@ public partial class MainWindow
 
     private void WatchGameBindings(GameTarget game)
     {
+        if (OutputFor(game) == OutputMode.Xbox) return;
         if (_closed || !IsLoaded)
             return;
         var plan = _plan;

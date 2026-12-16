@@ -108,7 +108,78 @@ public partial class MainWindow
         }
     }
 
-    private static void ApplyVirtualDeviceSettings(NativePlanSettings settings, DriverVJoyState original)
+    private DriverVJoyState? _beforeClassic;
+    private NativePlanSettings? _lastClassic;
+
+    private async Task ConfigureClassicVJoy(GameTarget game, OutputMode mode)
+    {
+        if (_startingNative || _exportInProgress || _nativeEngine?.IsRunning == true)
+            return;
+        var edition = mode == OutputMode.VcpNative ? game.ClassicEdition : null;
+        if (edition is null && _beforeClassic is null)
+            return;
+        int overflow = 0;
+        if (edition is not null)
+            overflow = ClassicVJoy.Configure(_plan, ScopeOf(game), ClassicVJoy.Layout(edition));
+        if (!IsLoaded)
+            return;
+        var settings = NativeSettings(game);
+        bool applying = false;
+        try
+        {
+            var current = DriverVJoyConfiguration.Read();
+            if (!current.Installed)
+                return;
+            if (edition is null)
+            {
+                if (_beforeClassic is not { } original || _lastClassic is not { } previous)
+                    return;
+                if (!VirtualConfigurationChanges(previous, current))
+                {
+                    if (IsNativeGameRunning(GameKind.ClassicStarWars, previous.GameExecutable))
+                        throw new InvalidOperationException("Close the classic game before restoring the previous vJoy devices.");
+                    _startingNative = applying = true;
+                    StopInputMonitor();
+                    await Task.Run(() => RestoreVirtualConfiguration(original, previous));
+                }
+                _beforeClassic = null;
+                _lastClassic = null;
+                return;
+            }
+            if (!VirtualConfigurationChanges(settings, current))
+                return;
+            EnsureNativeGameClosed(game, settings);
+            _startingNative = applying = true;
+            StopInputMonitor();
+            UpdateNativePlayButton();
+            Notify("Setting up vJoy 1 for classic controls…");
+            var before = await Task.Run(() => ApplyVirtualDeviceSettings(settings, current));
+            _beforeClassic ??= before;
+            _lastClassic = settings;
+            ScanDevices();
+            Notify($"vJoy 1 ready · 28 buttons · 1 POV · {settings.VirtualDevices[0].Axes.Count} axes");
+        }
+        catch (Exception error)
+        {
+            Notify($"vJoy setup deferred. {error.Message}");
+            overflow = 0;
+        }
+        finally
+        {
+            if (applying)
+            {
+                _startingNative = false;
+                if (!_closed && _inputMonitorUsers > 0)
+                    StartInputMonitor();
+            }
+            if (applying && !_closed)
+                UpdateNativePlayButton();
+            if (overflow > 0)
+                Notify($"{overflow} outputs exceed this game's layout. Those routes are saved but inactive.");
+        }
+    }
+
+    private static DriverVJoyState ApplyVirtualDeviceSettings(NativePlanSettings settings, DriverVJoyState original)
     {
         var beforeLayouts = original;
         try
@@ -121,6 +192,7 @@ public partial class MainWindow
                 beforeLayouts = DriverVJoyConfiguration.Read();
             }
             SetVirtualConfiguration(settings, beforeLayouts, []);
+            return beforeLayouts;
         }
         catch (Exception error)
         {
@@ -291,7 +363,7 @@ public partial class MainWindow
             foreach (var (slot, name) in _monitorNames)
                 names.TryAdd(slot, name);
             return (label, snapshot, names);
-        }) { Owner = this };
+        }) { Owner = this, XboxActive = () => _liveXbox && _nativeEngine?.IsRunning == true };
         var capture = UseInputMonitor();
         _nativeMonitor = monitor;
         monitor.Closed += (_, _) =>
@@ -406,6 +478,8 @@ public partial class MainWindow
                 previous.RoutedOutput == edit.RoutedOutput && EditActivation(game, previous) == EditActivation(game, edit));
             desired.Add(edit);
         }
+        if (game.ClassicEdition is { } edition)
+            desired.RemoveAll(edit => edit.RoutedOutput is { } output && !ClassicVJoy.Fits(ClassicVJoy.Layout(edition), output));
         return desired.OrderBy(edit => edit.RemoveInput is null).ToArray();
     }
 
@@ -434,7 +508,9 @@ public partial class MainWindow
         plan.SetNativeSettings(scope, plan.NativeSettings(scope) with
         {
             StarCitizenVJoySlots = export.StarCitizenSlots ?? settings.StarCitizenVJoySlots,
-            GameBindings = export.ProfilePath is null ? edits.Where(edit => edit.RemoveInput is null).ToArray() : edits
+            GameBindings = export.ProfilePath is null ? edits.Where(edit => edit.RemoveInput is null)
+                .Concat(settings.GameBindings.Where(edit => SelectedGame?.ClassicEdition is { } edition &&
+                    edit.RoutedOutput is { } output && !ClassicVJoy.Fits(ClassicVJoy.Layout(edition), output))).ToArray() : edits
         });
         if (!ReferenceEquals(plan, _plan))
             return;
@@ -463,7 +539,7 @@ public partial class MainWindow
         {
             foreach (var device in settings.VirtualDevices)
                 DriverVJoyConfiguration.Configure(device, replaceExisting: true);
-            foreach (int id in settings.DisabledVirtualDevices)
+            foreach (int id in settings.DisabledVirtualDevices.Where(id => !current.Enabled || current.Devices.Any(d => d.Id == id)))
                 DriverVJoyConfiguration.Remove(id);
         }
         else if (current.Enabled)

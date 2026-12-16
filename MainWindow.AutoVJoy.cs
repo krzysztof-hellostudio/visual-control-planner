@@ -67,7 +67,7 @@ public partial class MainWindow
             }
 
             var registeredDevices = WarThunderRegisteredDevices(game, settings);
-            var plan = VJoyInputMap.Plan(inputs, settings, installed, selected, GremlinButtonLimit(game), fixedDeviceIds: registeredDevices);
+            var plan = VJoyInputMap.Plan(inputs, settings, installed, selected, GremlinButtonLimit(game), fixedDeviceIds: game.ClassicEdition is null ? registeredDevices : new HashSet<int> { 1 }, classic: game.ClassicEdition is not null);
             var routes = plan.Routes;
             var unmapped = plan.Unmapped;
             var stagedLayouts = plan.VirtualDevices.Except(settings.VirtualDevices).ToArray();
@@ -89,7 +89,7 @@ public partial class MainWindow
             }
             if (pending > 0)
                 preview.AppendLine("Learn each reserved physical input to finish its route.");
-            var usedDevices = settings.Profile.Routes.SelectMany(RuntimeStack.Outputs)
+            var usedDevices = settings.Profile.Routes.SelectMany(RuntimeStack.Outputs).Concat(settings.Profile.Scripts.SelectMany(s => s.Outputs.Values))
                 .Where(output => output.Kind != RuntimeOutputKind.Keyboard).Select(output => output.DeviceId)
                 .Concat(settings.ReservedOutputs.Select(reservation => reservation.Output.DeviceId))
                 .Concat(routes.Select(route => route.Output.DeviceId)).ToHashSet();
@@ -160,13 +160,9 @@ public partial class MainWindow
     {
         if (game.IsKerbal)
             return 20;
-        if (game.ClassicEdition is not { } edition)
+        if (game.ClassicEdition is null)
             return game.IsSwg ? 32 : 128;
-        if (edition.DosConfig is not null)
-            return 32;
-        if (edition.Id == "x-wing-alliance" && _profiles.AllianceUpgrade is { } hook)
-            return hook.ButtonCount;
-        return edition.BinaryConfig?.ButtonCount ?? 16;
+        return 28;
     }
 
     private sealed record AutoMapStartingDevice(int Id, int ButtonCount, int AxisCount)

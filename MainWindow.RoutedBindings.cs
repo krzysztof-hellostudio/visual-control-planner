@@ -212,7 +212,7 @@ public partial class MainWindow
         }
     }
 
-    private static int[] WarThunderPlanDevices(NativePlanSettings settings) => settings.Profile.Routes.SelectMany(RuntimeStack.Outputs)
+    private static int[] WarThunderPlanDevices(NativePlanSettings settings) => settings.Profile.Routes.SelectMany(RuntimeStack.Outputs).Concat(settings.Profile.Scripts.SelectMany(s => s.Outputs.Values))
         .Where(output => output.Kind is RuntimeOutputKind.Axis or RuntimeOutputKind.Button).Select(output => output.DeviceId)
         .Concat(settings.ReservedOutputs.Select(reservation => reservation.Output.DeviceId)).Distinct().Order().ToArray();
 
@@ -328,7 +328,12 @@ public partial class MainWindow
             .Concat(outputs.Select(output => output.DeviceId)).Distinct().ToArray();
     }
 
-    private GremlinOutput PrepareRoutedAssignment(GameTarget game, ControlAddress address, GameAction action)
+    private bool NeedsClassicShortcut(GameTarget game, GremlinOutput output) =>
+        game.ClassicEdition is { } edition &&
+        (!ClassicVJoy.Fits(ClassicVJoy.Layout(edition), output) ||
+         edition.WindowsConfig is not null && _profiles.AllianceUpgrade is null && output is { Kind: "button", InputId: > 16 });
+
+    private GremlinOutput? PrepareRoutedAssignment(GameTarget game, ControlAddress address, GameAction action)
     {
         var routes = ControlRoutes(game, address);
         var existing = routes.Select(row => row.Target).Distinct().ToArray();
@@ -337,9 +342,11 @@ public partial class MainWindow
         var legacySignal = native ? null : RequireMatchingSignal();
         bool needsSlider = game.IsSwg && action.Id == "CMD_shipThrottleSetSlider";
         if (native)
-            existing = existing.Where(target => target.Output?.Kind == kind).ToArray();
-        if (existing is [{ Output: { } saved }] && saved.Kind == kind)
+            existing = existing.Where(target => target.Output?.Kind == kind || game.ClassicEdition is not null && kind == "button" && target.Output?.Kind == "hat").ToArray();
+        if (existing is [{ Output: { } saved }] && (saved.Kind == kind || game.ClassicEdition is not null && kind == "button" && saved.Kind == "hat"))
         {
+            if (native && !action.IsAxis && NeedsClassicShortcut(game, saved))
+                return null;
             if (saved.Kind == "button" && saved.InputId > GremlinButtonLimit(game))
                 throw new InvalidOperationException($"Choose vJoy button 1–{GremlinButtonLimit(game)} for {game.Name}.");
             if (address.Layer == GremlinShiftLayer && routes.All(row => row.Inherited))
@@ -367,9 +374,13 @@ public partial class MainWindow
             device = available.Select(output => output.DeviceId).FirstOrDefault();
         var path = RoutedGameProfilePath(game);
         string? unavailable = null;
-        var candidates = available.Where(output => (autoWarThunder || output.DeviceId == device) && output.Kind == kind && !used.Contains(output) &&
+        var candidates = available.Where(output => (autoWarThunder || output.DeviceId == device) &&
+            (output.Kind == kind || game.ClassicEdition is not null && kind == "button" && output.Kind == "hat") && !used.Contains(output) &&
             (kind != "button" || output.InputId <= GremlinButtonLimit(game)) && (!needsSlider || output.InputId is 7 or 8));
-        var ordered = VJoyInputMap.OrderOutputs(candidates, signal).OrderBy(output => output.DeviceId != device).ToArray();
+        if (native && game.ClassicEdition is not null)
+            candidates = candidates.Where(output => !NeedsClassicShortcut(game, output));
+        var ordered = VJoyInputMap.OrderOutputs(candidates, signal).OrderBy(output => output.DeviceId != device)
+            .ThenBy(output => output.Kind == "hat" ? output.Direction == signal?.Direction ? -1 : 1 : 0).ToArray();
         var routedDevices = devices.Concat(ordered.Select(output => output.DeviceId)).Distinct().ToArray();
         var assignments = File.Exists(path) ? ReadRoutedGameBindings(game, path, ordered, routedDevices) : null;
         foreach (var next in ordered)
@@ -386,6 +397,8 @@ public partial class MainWindow
             SetVirtualRouteForPhysicalInput(game, address, next.DeviceId, next);
             return next;
         }
+        if (native && game.ClassicEdition is not null && !action.IsAxis && unavailable is null)
+            return null;
         throw new InvalidOperationException(unavailable ?? (needsSlider ? "Choose an available vJoy slider for this control."
             : $"Choose an available vJoy {kind} for this control."));
 
@@ -439,7 +452,7 @@ public partial class MainWindow
             if (!remove)
             {
                 var targets = ControlRoutes(game, edit.Address).Select(row => row.Target).Distinct().ToArray();
-                if (OutputFor(game) == OutputMode.VcpNative ? !targets.Any(target => target.Output == output) :
+                if (OutputFor(game) == OutputMode.VcpNative ? !targets.Any(target => target.Output == output) && !HasOutputInAnyMode(game, edit.Address, output) :
                     targets is not [{ Output: { } effective }] || effective != output)
                     throw new InvalidOperationException($"The route for {edit.Action.Name} changed. Unassign the action, then assign it to the new output.");
             }

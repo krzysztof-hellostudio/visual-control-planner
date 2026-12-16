@@ -6,6 +6,7 @@ namespace VisualControlsBinder.Planner;
 
 public partial class DriverSetupWindow : Window
 {
+    private readonly IReadOnlyList<string> _drivers;
     private bool _installing;
 
     internal DriverSetupWindow(Window owner, IReadOnlyList<string> missing, bool resume)
@@ -14,9 +15,22 @@ public partial class DriverSetupWindow : Window
         Owner = owner;
         FontFamily = owner.FontFamily;
         FontSize = owner.FontSize;
-        Description.Text = "VCP can plan and write bindings directly to supported game files for each physical controller.\n\n" +
-            "With vJoy, you can combine several controllers into one virtual joystick. HidHide can hide the physical controllers so a game sees just the virtual joystick.\n\n" +
-            $"VCP can download and run setup for {string.Join(" and ", missing)} now.";
+        _drivers = missing;
+        SetupProgress.Maximum = missing.Count;
+        if (missing.Count == 1)
+        {
+            Heading.Text = $"Set up {missing[0]}?";
+            InstallButton.Content = $"Install {missing[0]}";
+        }
+        var explanations = new List<string>();
+        if (missing.Contains("ViGEmBus"))
+            explanations.Add("ViGEmBus lets VCP create a virtual Xbox 360 controller for games that use XInput.");
+        if (missing.Contains("vJoy"))
+            explanations.Add("vJoy lets you combine several controllers into one virtual joystick.");
+        if (missing.Contains("HidHide"))
+            explanations.Add("HidHide can hide physical controllers from games to prevent duplicate input.");
+        Description.Text = string.Join(" ", explanations) + "\n\n" +
+            "VCP will download and verify each installer before opening Windows setup. You can keep planning without installing drivers.";
         if (resume)
             ContentRendered += Resume;
     }
@@ -39,7 +53,7 @@ public partial class DriverSetupWindow : Window
         var completed = new HashSet<string>(StringComparer.Ordinal);
         try
         {
-            bool restartRequired = await DriverInstallation.InstallAsync(new Progress<(string Stage, string Driver)>(update =>
+            bool restartRequired = await DriverInstallation.InstallAsync(_drivers, new Progress<(string Stage, string Driver)>(update =>
             {
                 if (!_installing)
                     return;
@@ -54,10 +68,10 @@ public partial class DriverSetupWindow : Window
                     _ => SetupStatus.Text
                 };
             }));
-            Heading.Text = restartRequired ? "Restart required" : "Game controller drivers are ready";
+            Heading.Text = restartRequired ? "Restart required" : "Driver setup complete";
             Description.Text = restartRequired
                 ? "Restart Windows to finish setup. Reopen VCP to install any remaining driver."
-                : "You can use vJoy as a game output and configure device hiding in VCP.";
+                : $"Installed {string.Join(" and ", _drivers)}.";
             SetupStatus.Text = restartRequired ? "Waiting for Windows restart" : "Setup complete";
             if (!restartRequired)
                 SetupProgress.Value = SetupProgress.Maximum;

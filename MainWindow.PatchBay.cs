@@ -115,7 +115,7 @@ public partial class MainWindow
     }
 
     private static string ShiftModifierLabel(GremlinShiftBehavior behavior) =>
-        behavior == GremlinShiftBehavior.Toggle ? "GREMLIN SHIFT TOGGLE" : "GREMLIN SHIFT HOLD";
+        behavior == GremlinShiftBehavior.Toggle ? "SOFTWARE SHIFT TOGGLE" : "SOFTWARE SHIFT HOLD";
 
     private ILookup<ControlAddress?, GremlinRouteView> PatchBayRoutes(GameTarget game, IReadOnlyList<HardwareDefinition> hardware) =>
         ReadGremlinRoutesForView(game, hardware).Where(row => row.Address is not null)
@@ -123,7 +123,7 @@ public partial class MainWindow
 
     private GremlinOutput[] PatchBayOutputs(GameTarget game) => (OutputFor(game) == OutputMode.VcpNative ? VisibleVJoyOutputs(game) : VJoyOutputs.Read() ?? _profiles.Gremlin?.ReferencedOutputs ?? [])
         .Where(output => output.DeviceId is >= 1 and <= 16 && output.InputId > 0 &&
-            (output.Kind == "axis" && output.InputId <= 8 || output.Kind == "button" && output.InputId <= GremlinButtonLimit(game)))
+            (output.Kind == "axis" && output.InputId <= 8 || output.Kind == "hat" && output.InputId <= 4 || output.Kind == "button" && output.InputId <= GremlinButtonLimit(game)))
         .ToArray();
 
     private string? ApplyPatchBayRoutes(string scope, IReadOnlyList<ControlAddress> addresses, GremlinOutput? output)
@@ -149,7 +149,7 @@ public partial class MainWindow
             bool native = OutputFor(game) == OutputMode.VcpNative;
             var settings = native ? NativeSettings(game) : null;
             bool isReservation = settings?.ReservedOutputs.Any(item => item.Address == address) == true;
-            bool compatible = signal?.Kind == output.Kind || native && output.Kind == "button" && signal?.Kind == "hat";
+            bool compatible = signal?.Kind == output.Kind || native && output.Kind is "hat" or "button" && signal?.Kind is "hat" or "button";
             if (!(isReservation || compatible) || !PatchBayOutputs(game).Contains(output))
                 return "Choose an available vJoy output compatible with this input.";
             if (isReservation && !CanReserveOutput(settings!, address, output))

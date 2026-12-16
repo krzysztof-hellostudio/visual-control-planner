@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Flight Simulator 2024 · Controller setup" Width="740" MinWidth="500"
         SizeToContent="Height" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource WindowBackground}" Foreground="{StaticResource TextPrimary}"
+        Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource TextPrimary}"
         FontFamily="Segoe UI" FontSize="14">
   <Window.Resources>
     <Style x:Key="Instruction" TargetType="TextBlock">
@@ -17,21 +17,21 @@
       <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" MinWidth="92"
               IsDefault="True" Click="Dismiss" Content="Got it" Margin="14,0,0,0"/>
       <TextBlock Style="{StaticResource Instruction}" VerticalAlignment="Center" FontSize="12"
-                 Foreground="{StaticResource TextSecondary}" Text="Reopen this guide from Binding location → Match presets."/>
+                 Foreground="{DynamicResource TextSecondary}" Text="Reopen this guide from Binding location → Match presets."/>
     </DockPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,5,0">
       <StackPanel>
         <TextBlock FontSize="21" FontWeight="SemiBold" Text="Match your controller presets in MSFS 2024" TextWrapping="Wrap"/>
-        <TextBlock Style="{StaticResource Instruction}" Margin="0,5,0,14" Foreground="{StaticResource TextSecondary}"
+        <TextBlock Style="{StaticResource Instruction}" Margin="0,5,0,14" Foreground="{DynamicResource TextSecondary}"
                    Text="Set up each controller once. VCP can reuse these presets the next time you write bindings."/>
         <TextBlock Style="{StaticResource Instruction}">
           <Bold>1. </Bold>In MSFS, select an airplane and open <Bold>Settings → Controls</Bold>.
           Select each controller and choose its matching presets.
         </TextBlock>
-        <Border x:Name="PresetTable" Margin="0,12,0,0" Background="{StaticResource PanelBackground}"
-                BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="5">
+        <Border x:Name="PresetTable" Margin="0,12,0,0" Background="{DynamicResource PanelBackground}"
+                BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" CornerRadius="5">
           <StackPanel>
-            <Grid Margin="12,9" TextBlock.FontWeight="SemiBold" TextBlock.Foreground="{StaticResource Accent}">
+            <Grid Margin="12,9" TextBlock.FontWeight="SemiBold" TextBlock.Foreground="{DynamicResource Accent}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="0.9*"/><ColumnDefinition/><ColumnDefinition/>
               </Grid.ColumnDefinitions>
@@ -42,7 +42,7 @@
             <ItemsControl x:Name="Presets" AutomationProperties.Name="Presets by controller">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource PanelBorder}" Padding="12,9">
+                  <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelBorder}" Padding="12,9">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="0.9*"/><ColumnDefinition/><ColumnDefinition/>

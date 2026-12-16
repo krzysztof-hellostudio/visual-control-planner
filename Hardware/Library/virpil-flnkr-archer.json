@@ -28,11 +28,11 @@
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_07.jpg?v=1785806065",
           "hotspots": [
             {"controlId": "autopilot-off","x": 0.39917,"y": 0.075,"width": 0.04,"height": 0.04},
-            {"controlId": "top-hat-up","x": 0.46,"y": 0.11417,"width": 0.06667,"height": 0.06667},
+            {"controlId": "top-hat-up","x": 0.46,"y": 0.11417,"width": 0.06667,"height": 0.06667,"rightAngle": 13,"upAngle": -69},
             {"controlId": "gray-face-button","x": 0.54333,"y": 0.08667,"width": 0.04667,"height": 0.04417},
             {"controlId": "cursor-stick-press","x": 0.37417,"y": 0.18667,"width": 0.065,"height": 0.07167},
-            {"controlId": "maneuver-hat-up","x": 0.53833,"y": 0.1975,"width": 0.06667,"height": 0.065},
-            {"controlId": "gun-hat-up","x": 0.66333,"y": 0.1825,"width": 0.0575,"height": 0.06417},
+            {"controlId": "maneuver-hat-up","x": 0.53833,"y": 0.1975,"width": 0.06667,"height": 0.065,"upAngle": -63},
+            {"controlId": "gun-hat-up","x": 0.66333,"y": 0.1825,"width": 0.0575,"height": 0.06417,"upAngle": -98},
             {"controlId": "stick-x","x": 0.44417,"y": 0.91833,"width": 0.09167,"height": 0.05083}
           ]
         },
@@ -42,7 +42,7 @@
           "image": "Hardware/Images/virpil-flnkr-grip-trigger.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_05.jpg?v=1785806064",
           "hotspots": [
-            {"controlId": "gun-hat-up","x": 0.53333,"y": 0.22,"width": 0.05917,"height": 0.06417},
+            {"controlId": "gun-hat-up","x": 0.53333,"y": 0.22,"width": 0.05917,"height": 0.06417,"upAngle": -98},
             {"controlId": "front-flip-up","x": 0.7175,"y": 0.3075,"width": 0.0725,"height": 0.04},
             {"controlId": "weapon-trigger-half","x": 0.62417,"y": 0.38083,"width": 0.05667,"height": 0.035},
             {"controlId": "autopilot-trigger","x": 0.555,"y": 0.37167,"width": 0.05667,"height": 0.05167},
@@ -117,11 +117,11 @@
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_07.jpg?v=1785806065",
           "hotspots": [
             {"controlId": "autopilot-off","x": 0.39917,"y": 0.075,"width": 0.04,"height": 0.04},
-            {"controlId": "top-hat-up","x": 0.46,"y": 0.11417,"width": 0.06667,"height": 0.06667},
+            {"controlId": "top-hat-up","x": 0.46,"y": 0.11417,"width": 0.06667,"height": 0.06667,"rightAngle": 13,"upAngle": -69},
             {"controlId": "gray-face-button","x": 0.54333,"y": 0.08667,"width": 0.04667,"height": 0.04417},
             {"controlId": "cursor-stick-press","x": 0.37417,"y": 0.18667,"width": 0.065,"height": 0.07167},
-            {"controlId": "maneuver-hat-up","x": 0.53833,"y": 0.1975,"width": 0.06667,"height": 0.065},
-            {"controlId": "gun-hat-up","x": 0.66333,"y": 0.1825,"width": 0.0575,"height": 0.06417},
+            {"controlId": "maneuver-hat-up","x": 0.53833,"y": 0.1975,"width": 0.06667,"height": 0.065,"rightAngle": 23,"upAngle": -63},
+            {"controlId": "gun-hat-up","x": 0.66333,"y": 0.1825,"width": 0.0575,"height": 0.06417,"rightAngle": -15,"upAngle": -98},
             {"controlId": "stick-x","x": 0.44417,"y": 0.91833,"width": 0.09167,"height": 0.05083}
           ]
         },
@@ -131,7 +131,7 @@
           "image": "Hardware/Images/virpil-flnkr-grip-trigger.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_05.jpg?v=1785806064",
           "hotspots": [
-            {"controlId": "gun-hat-up","x": 0.53333,"y": 0.22,"width": 0.05917,"height": 0.06417},
+            {"controlId": "gun-hat-up","x": 0.53333,"y": 0.22,"width": 0.05917,"height": 0.06417,"rightAngle": 169,"upAngle": -98},
             {"controlId": "front-flip-up","x": 0.7175,"y": 0.3075,"width": 0.0725,"height": 0.04},
             {"controlId": "weapon-trigger-half","x": 0.62417,"y": 0.38083,"width": 0.05667,"height": 0.035},
             {"controlId": "autopilot-trigger","x": 0.555,"y": 0.37167,"width": 0.05667,"height": 0.05167},
@@ -147,7 +147,7 @@
           "hotspots": [
             {"controlId": "front-flip-up","x": 0.1429167,"y": 0.2479167,"width": 0.0391667,"height": 0.0208333},
             {"controlId": "autopilot-trigger","x": 0.43667,"y": 0.37417,"width": 0.05,"height": 0.04333},
-            {"controlId": "task-reset-press","x": 0.63083,"y": 0.38,"width": 0.0475,"height": 0.045},
+            {"controlId": "task-reset-press","x": 0.63083,"y": 0.38,"width": 0.0475,"height": 0.045,"rightAngle": -15,"upAngle": -108},
             {"controlId": "lower-side-button","x": 0.59333,"y": 0.5775,"width": 0.045,"height": 0.0425},
             {"controlId": "brake-axis","x": 0.3675,"y": 0.58583,"width": 0.085,"height": 0.035},
             {"controlId": "stick-x","x": 0.58083,"y": 0.89667,"width": 0.09667,"height": 0.0525}
@@ -208,11 +208,11 @@
           "image": "Hardware/Images/virpil-archer-sf-cyclic-face.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-archer-sf-cyclic-grip.1615.jpg?v=1784073719",
           "hotspots": [
-            {"controlId": "force-trim-up","x": 0.38203,"y": 0.26094,"width": 0.06406,"height": 0.06172},
-            {"controlId": "weapon-action-up","x": 0.45,"y": 0.20547,"width": 0.06563,"height": 0.06484},
-            {"controlId": "symbology-up","x": 0.55703,"y": 0.19687,"width": 0.06719,"height": 0.06484},
-            {"controlId": "radio-up","x": 0.38125,"y": 0.36562,"width": 0.07031,"height": 0.06094},
-            {"controlId": "thumb-up","x": 0.49141,"y": 0.46875,"width": 0.06875,"height": 0.06094},
+            {"controlId": "force-trim-up","x": 0.38203,"y": 0.26094,"width": 0.06406,"height": 0.06172,"rightAngle": -18,"upAngle": -111},
+            {"controlId": "weapon-action-up","x": 0.45,"y": 0.20547,"width": 0.06563,"height": 0.06484,"rightAngle": -11,"upAngle": -103},
+            {"controlId": "symbology-up","x": 0.55703,"y": 0.19687,"width": 0.06719,"height": 0.06484,"rightAngle": 14,"upAngle": -76},
+            {"controlId": "radio-up","x": 0.38125,"y": 0.36562,"width": 0.07031,"height": 0.06094,"rightAngle": -18,"upAngle": -111},
+            {"controlId": "thumb-up","x": 0.49141,"y": 0.46875,"width": 0.06875,"height": 0.06094,"rightAngle": -10,"upAngle": -108},
             {"controlId": "red-face-button","x": 0.45391,"y": 0.29375,"width": 0.04531,"height": 0.04141},
             {"controlId": "stick-x","x": 0.55547,"y": 0.85313,"width": 0.08203,"height": 0.04844}
           ]

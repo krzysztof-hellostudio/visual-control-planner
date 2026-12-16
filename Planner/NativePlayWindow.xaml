@@ -3,12 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="vJoy Settings" Width="1080" Height="710" MinWidth="820" MinHeight="560"
         Icon="../Brand/VCP.ico" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource WindowBackground}" Foreground="{StaticResource TextPrimary}"
+        Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource TextPrimary}"
         FontFamily="Segoe UI" FontSize="14">
   <Window.Resources>
     <Style x:Key="PlayCard" TargetType="Border">
-      <Setter Property="Background" Value="{StaticResource PanelBackground}" />
-      <Setter Property="BorderBrush" Value="{StaticResource PanelBorder}" />
+      <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PanelBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="16" />
@@ -22,27 +22,27 @@
       <Setter Property="Margin" Value="0,0,12,0" />
     </Style>
     <Style x:Key="DeviceTabItem" TargetType="{x:Type TabItem}">
-      <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
       <Setter Property="Padding" Value="10,7" />
       <Setter Property="Margin" Value="0,0,4,0" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="{x:Type TabItem}">
-            <Border x:Name="TabSurface" Background="{StaticResource ControlBackground}" BorderBrush="{StaticResource PanelBorder}"
+            <Border x:Name="TabSurface" Background="{DynamicResource ControlBackground}" BorderBrush="{DynamicResource PanelBorder}"
                     Padding="{TemplateBinding Padding}" BorderThickness="1" CornerRadius="5,5,0,0">
               <ContentPresenter ContentSource="Header" />
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource HoverBackground}" />
+                <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource HoverBackground}" />
               </Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-                <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource SelectionBackground}" />
-                <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource ControlOutline}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource SelectionBackground}" />
+                <Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource ControlOutline}" />
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource Accent}" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -123,7 +123,7 @@
             <TextBlock Grid.Column="1" Text="TRANSFORM" Style="{StaticResource PlayLabel}" />
             <TextBlock Grid.Column="2" Text="OUTPUT" Style="{StaticResource PlayLabel}" />
           </Grid>
-          <Border Grid.Row="4" Background="{StaticResource CanvasBackground}" BorderBrush="{StaticResource PanelBorder}"
+          <Border Grid.Row="4" Background="{DynamicResource CanvasBackground}" BorderBrush="{DynamicResource PanelBorder}"
                   BorderThickness="1" CornerRadius="5">
             <Grid>
               <ListBox x:Name="Routes" SelectionChanged="RouteSelectionChanged" MouseDoubleClick="EditRoute"
@@ -135,12 +135,12 @@
                       <StackPanel Margin="0,1,0,1" ToolTip="{Binding Device}">
                         <TextBlock Text="{Binding Input}" Style="{StaticResource RouteCell}" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding Device}" Style="{StaticResource RouteCell}" FontSize="11"
-                                   Foreground="{StaticResource TextSecondary}" />
+                                   Foreground="{DynamicResource TextSecondary}" />
                       </StackPanel>
                       <TextBlock Grid.Column="1" Text="{Binding Transform}" ToolTip="{Binding Transform}" Style="{StaticResource RouteCell}"
-                                 Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                 Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="2" Text="{Binding Output}" ToolTip="{Binding Output}" Style="{StaticResource RouteCell}"
-                                 Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
+                                 Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
                       <Button Grid.Column="3" Content="{Binding EditAction}" Click="InlineEditRoute" Margin="2,0,0,0" Padding="7,3"
                               MinHeight="26" VerticalAlignment="Center" IsEnabled="{Binding CanEdit}"
                               ToolTip="Edit this input’s mapping, including its steps and output.">
@@ -171,7 +171,7 @@
                     ToolTip="Choose where to apply the mapping settings you copied." />
             <Button x:Name="RemoveButton" Content="Remove route" Click="RemoveRoute" Margin="0,0,7,4" IsEnabled="False"
                     ToolTip="Remove the selected mapping or reserved vJoy output from this plan." />
-            <Button Content="Layers and shift buttons…" Click="EditModes" Margin="0,0,0,4"
+            <Button Content="Modes and shift buttons…" Click="EditModes" Margin="0,0,0,4"
                     ToolTip="Create mapping layers and choose the physical controls that switch between them." />
           </WrapPanel>
         </Grid>
@@ -183,11 +183,13 @@
                     ToolTip="Enable or disable virtual devices and choose their axes, buttons, and hats." />
             <Button x:Name="PatchBayButton" Content="Patch Bay…" Click="OpenPatchBay" HorizontalContentAlignment="Left" Margin="0,0,0,5"
                     ToolTip="View the connections between physical inputs and vJoy outputs. Drag between them to add a connection." />
+            <Button Content="Python scripts…" Click="OpenScripts" HorizontalContentAlignment="Left" Margin="0,0,0,5"
+                    ToolTip="Run a Python script across controllers or import a compatible Gremlin plugin." />
             <TextBlock x:Name="DeviceSummary" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" FontSize="12" Margin="0,9,0,0" />
           </StackPanel>
         </Border>
     </Grid>
-    <TextBlock x:Name="Message" Grid.Row="2" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}"
+    <TextBlock x:Name="Message" Grid.Row="2" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondary}"
                FontSize="12" Margin="1,10,1,0" MinHeight="18" AutomationProperties.LiveSetting="Polite" />
   </Grid>
 </Window>

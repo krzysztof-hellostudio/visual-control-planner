@@ -66,8 +66,8 @@
             {"controlId": "control-24", "x": 0.43182, "y": 0.48636, "width": 0.05, "height": 0.04},
             {"controlId": "control-26", "x": 0.74455, "y": 0.62727, "width": 0.05273, "height": 0.05273},
             {"controlId": "control-30", "x": 0.70727, "y": 0.65455, "width": 0.02273, "height": 0.03273},
-            {"controlId": "control-32", "x": 0.63091, "y": 0.64364, "width": 0.07364, "height": 0.04273},
-            {"controlId": "control-39", "x": 0.56727, "y": 0.56364, "width": 0.03364, "height": 0.06091}
+            {"controlId": "control-32", "x": 0.63091, "y": 0.64364, "width": 0.07364, "height": 0.04273, "upAngle": -73},
+            {"controlId": "control-39", "x": 0.56727, "y": 0.56364, "width": 0.03364, "height": 0.06091, "upAngle": 107}
           ]
         }
       ],
@@ -103,15 +103,15 @@
         {"id": "control-29", "name": "F/D OFF Left", "kind": "Switch", "suggestedInput": "button29", "location": "flight-director-left", "isLatchingSwitch": true},
         {"id": "control-30", "name": "F/D ON Right", "kind": "Switch", "suggestedInput": "button30", "location": "flight-director-right", "isLatchingSwitch": true},
         {"id": "control-31", "name": "F/D OFF Right", "kind": "Switch", "suggestedInput": "button31", "location": "flight-director-right", "isLatchingSwitch": true},
-        {"id": "control-32", "name": "Disengage Up", "kind": "Switch", "suggestedInput": "button32", "location": "disengage", "isLatchingSwitch": true},
-        {"id": "control-33", "name": "Disengage Down", "kind": "Switch", "suggestedInput": "button33", "location": "disengage", "isLatchingSwitch": true},
+        {"id": "control-32", "name": "Disengage Up", "kind": "Switch", "suggestedInput": "button32", "location": "disengage", "isLatchingSwitch": true, "gestureLabel": "Up"},
+        {"id": "control-33", "name": "Disengage Down", "kind": "Switch", "suggestedInput": "button33", "location": "disengage", "isLatchingSwitch": true, "gestureLabel": "Down"},
         {"id": "control-34", "name": "Bank Angle 10", "kind": "Encoder", "suggestedInput": "button34", "location": "heading-and-bank"},
         {"id": "control-35", "name": "Bank Angle 15", "kind": "Encoder", "suggestedInput": "button35", "location": "heading-and-bank"},
         {"id": "control-36", "name": "Bank Angle 20", "kind": "Encoder", "suggestedInput": "button36", "location": "heading-and-bank"},
         {"id": "control-37", "name": "Bank Angle 25", "kind": "Encoder", "suggestedInput": "button37", "location": "heading-and-bank"},
         {"id": "control-38", "name": "Bank Angle 30", "kind": "Encoder", "suggestedInput": "button38", "location": "heading-and-bank"},
-        {"id": "control-39", "name": "VS DN", "kind": "Encoder", "suggestedInput": "button39", "location": "vertical-speed"},
-        {"id": "control-40", "name": "VS UP", "kind": "Encoder", "suggestedInput": "button40", "location": "vertical-speed"},
+        {"id": "control-39", "name": "VS DN", "kind": "Encoder", "suggestedInput": "button39", "location": "vertical-speed", "gestureLabel": "Down"},
+        {"id": "control-40", "name": "VS UP", "kind": "Encoder", "suggestedInput": "button40", "location": "vertical-speed", "gestureLabel": "Up"},
         {"id": "control-41", "name": "A/T ARM", "kind": "Switch", "suggestedInput": "button41", "location": "autothrottle"},
         {"id": "control-42", "name": "A/T Off", "kind": "Switch", "suggestedInput": "button42", "location": "autothrottle"}
       ]

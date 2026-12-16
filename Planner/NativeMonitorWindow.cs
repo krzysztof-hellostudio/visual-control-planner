@@ -17,7 +17,7 @@ internal sealed class NativeMonitorWindow : Window
     private readonly TextBlock _status = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _keys = new() { TextWrapping = TextWrapping.Wrap };
     private readonly MonitorPane _physical = new("Physical inputs", "Connect a controller to see its inputs.");
-    private readonly MonitorPane _virtual = new("vJoy outputs", "Activate remapping to see its outputs.");
+    private readonly MonitorPane _virtual = new("Virtual outputs", "Activate remapping to see its outputs.");
     private readonly Func<(string State, RuntimeSnapshot Snapshot, IReadOnlyDictionary<string, string> Names)> _read;
 
     public NativeMonitorWindow(Func<(string State, RuntimeSnapshot Snapshot, IReadOnlyDictionary<string, string> Names)> read)
@@ -73,8 +73,11 @@ internal sealed class NativeMonitorWindow : Window
         Closed += (_, _) => _timer.Stop();
     }
 
+    internal Func<bool>? XboxActive { get; init; }
+
     private void Update()
     {
+        bool xbox = XboxActive?.Invoke() == true;
         var (state, snapshot, names) = _read();
         _status.Text = state;
         var inputs = snapshot.Inputs.GroupBy(input => input.DeviceSlot).Select(group => new DeviceSignals(
@@ -88,9 +91,9 @@ internal sealed class NativeMonitorWindow : Window
                     control?.ToString() ?? $"POV {input.Input[3..]}", kind, input.Value, control?.Index ?? int.MaxValue);
             }).OrderBy(signal => signal.Kind).ThenBy(signal => signal.Index).ToArray())).ToArray();
         var outputs = snapshot.Outputs.GroupBy(output => output.DeviceId).OrderBy(group => group.Key)
-            .Select(group => new DeviceSignals(new DeviceChoice(group.Key.ToString(CultureInfo.InvariantCulture), $"vJoy {group.Key}"),
+            .Select(group => new DeviceSignals(new DeviceChoice(group.Key.ToString(CultureInfo.InvariantCulture), xbox ? "Xbox 360 Controller" : $"vJoy {group.Key}"),
                 group.OrderBy(output => output.Kind).ThenBy(output => output.Index).Select(output =>
-                    new Signal($"{output.Kind}{output.Index}", output.Kind == RuntimeOutputKind.Axis
+                    new Signal($"{output.Kind}{output.Index}", xbox ? XboxRuntimeOutput.OutputLabel(output.Kind, output.Index) : output.Kind == RuntimeOutputKind.Axis
                         ? GremlinOutput.AxisLabel(output.Index) : $"{output.Kind} {output.Index}", output.Kind, output.Value, output.Index)).ToArray()))
             .ToArray();
         _physical.Update(inputs);

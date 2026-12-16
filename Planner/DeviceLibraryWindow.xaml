@@ -3,8 +3,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DEVICE LIBRARY" Width="1060" Height="698" MinWidth="630" MinHeight="390"
-        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Background="{StaticResource WindowBackground}"
-        Foreground="{StaticResource TextPrimary}" FontFamily="Segoe UI" FontSize="14">
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Background="{DynamicResource WindowBackground}"
+        Foreground="{DynamicResource TextPrimary}" FontFamily="Segoe UI" FontSize="14">
   <DockPanel Margin="22">
     <TextBlock DockPanel.Dock="Top" Text="DEVICE LIBRARY" FontFamily="Bahnschrift, Segoe UI"
                FontSize="22" FontWeight="Bold" Margin="0,0,0,14" />
@@ -16,27 +16,27 @@
       </TabControl.Template>
       <TabControl.ItemContainerStyle>
         <Style TargetType="TabItem">
-          <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+          <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
           <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI" />
           <Setter Property="FontWeight" Value="SemiBold" />
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="TabItem">
                 <Border x:Name="Tab" Margin="0,0,6,0" Padding="14,8" CornerRadius="5"
-                        Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1">
+                        Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1">
                   <ContentPresenter ContentSource="Header" />
                 </Border>
                 <ControlTemplate.Triggers>
                   <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Tab" Property="Background" Value="{StaticResource HoverBackground}" />
+                    <Setter TargetName="Tab" Property="Background" Value="{DynamicResource HoverBackground}" />
                   </Trigger>
                   <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-                    <Setter TargetName="Tab" Property="Background" Value="{StaticResource SelectionBackground}" />
-                    <Setter TargetName="Tab" Property="BorderBrush" Value="{StaticResource Accent}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                    <Setter TargetName="Tab" Property="Background" Value="{DynamicResource SelectionBackground}" />
+                    <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource Accent}" />
                   </Trigger>
                   <Trigger Property="IsKeyboardFocused" Value="True">
-                    <Setter TargetName="Tab" Property="BorderBrush" Value="{StaticResource Accent}" />
+                    <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource Accent}" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
@@ -57,17 +57,17 @@
                 ToolTip="Add all selected controllers to the plan. Click a controller again to deselect it." />
       </StackPanel>
       <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-        <TextBlock x:Name="SelectionStatus" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
-        <TextBlock x:Name="LibraryStatus" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+        <TextBlock x:Name="SelectionStatus" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+        <TextBlock x:Name="LibraryStatus" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
       </StackPanel>
     </DockPanel>
     <Border DockPanel.Dock="Left" Width="158" Margin="0,0,15,0" Padding="9,12,9,8"
-            Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}"
+            Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}"
             BorderThickness="1" CornerRadius="7">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="MANUFACTURERS" FontFamily="Bahnschrift, Segoe UI"
                    FontWeight="SemiBold" FontSize="12" Margin="6,0,0,10"
-                   Foreground="{StaticResource TextSecondary}" />
+                   Foreground="{DynamicResource TextSecondary}" />
         <ListBox x:Name="Manufacturers" AutomationProperties.Name="Manufacturers"
                  ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="FilterByManufacturer">
           <ListBox.ItemTemplate>
@@ -98,14 +98,14 @@
           <Setter Property="Template">
             <Setter.Value>
               <ControlTemplate TargetType="ListBoxItem">
-                <Border x:Name="Tile" CornerRadius="7" BorderThickness="1" BorderBrush="{StaticResource PanelBorder}"
-                        Background="{StaticResource PanelBackground}" Padding="11">
+                <Border x:Name="Tile" CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource PanelBorder}"
+                        Background="{DynamicResource PanelBackground}" Padding="11">
                   <Grid>
                     <ContentPresenter />
                     <Border x:Name="SelectionMark" Width="22" Height="22" CornerRadius="11"
-                            HorizontalAlignment="Right" VerticalAlignment="Top" Background="{StaticResource Accent}"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource Accent}"
                             IsHitTestVisible="False" Visibility="Collapsed">
-                      <TextBlock Text="&#x2713;" Foreground="{StaticResource WindowBackground}"
+                      <TextBlock Text="&#x2713;" Foreground="{DynamicResource WindowBackground}"
                                  FontFamily="Segoe UI Symbol" FontSize="14" FontWeight="Bold"
                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -113,16 +113,16 @@
                 </Border>
                 <ControlTemplate.Triggers>
                   <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource HoverBackground}" />
-                    <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource ControlOutline}" />
+                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource HoverBackground}" />
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource ControlOutline}" />
                   </Trigger>
                   <Trigger Property="IsSelected" Value="True">
-                    <Setter TargetName="Tile" Property="Background" Value="{StaticResource SelectionBackground}" />
-                    <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Accent}" />
+                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource SelectionBackground}" />
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Accent}" />
                     <Setter TargetName="SelectionMark" Property="Visibility" Value="Visible" />
                   </Trigger>
                   <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Accent}" />
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Accent}" />
                   </Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
@@ -143,7 +143,7 @@
                        FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                        TextAlignment="Center" VerticalAlignment="Center" />
             <TextBlock Grid.Row="2" Text="{Binding BaseName}" FontSize="11" TextAlignment="Center"
-                       Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis">
+                       Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis">
               <TextBlock.Style>
                 <Style TargetType="TextBlock">
                   <Style.Triggers>
@@ -159,7 +159,7 @@
       </ListBox.ItemTemplate>
     </ListBox>
     <TextBlock x:Name="EmptyMyDevices" Text="Add a controller from All Devices to start your list."
-               Visibility="Collapsed" IsHitTestVisible="False" Foreground="{StaticResource TextSecondary}"
+               Visibility="Collapsed" IsHitTestVisible="False" Foreground="{DynamicResource TextSecondary}"
                HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="18" />
     </Grid>
   </DockPanel>

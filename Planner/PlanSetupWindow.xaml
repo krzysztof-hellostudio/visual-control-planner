@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Set up a plan" Width="620" Height="470" MinWidth="520" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource WindowBackground}" Foreground="{StaticResource TextPrimary}"
+        Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource TextPrimary}"
         FontFamily="Segoe UI" FontSize="14">
   <DockPanel Margin="24">
     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
@@ -36,6 +36,10 @@
                        Content="Use a virtual joystick (vJoy)" />
           <TextBlock x:Name="VirtualHelp"
                      Style="{StaticResource SecondaryText}" Margin="21,0,0,0" />
+          <RadioButton x:Name="XboxOutput" GroupName="Output" Checked="OutputSelected" Margin="0,16,0,3"
+                       Content="Use an Xbox gamepad" />
+          <TextBlock Style="{StaticResource SecondaryText}" Margin="21,0,0,0"
+                     Text="Map your controls to one virtual Xbox 360 controller for games that use XInput. Requires ViGEmBus to play." />
         </StackPanel>
         <StackPanel x:Name="ControllerStep" Visibility="Collapsed">
           <TextBlock Text="Add the controllers you want in this plan. VCP pairs matches automatically, and you can add disconnected controllers for offline planning."

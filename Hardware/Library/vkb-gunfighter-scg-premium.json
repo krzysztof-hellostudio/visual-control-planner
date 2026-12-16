@@ -27,11 +27,11 @@
           "image": "Hardware/Images/vkb-gunfighter-scg-premium-face.png",
           "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/SCG-R-P_For_GF_1200_02_4269d6df-80ba-4b3e-a544-c7085e5cf10c.webp?v=1769871977",
           "hotspots": [
-            {"controlId": "a1-press", "x": 0.393, "y": 0.21, "width": 0.065, "height": 0.06},
+            {"controlId": "a1-press", "x": 0.393, "y": 0.21, "width": 0.065, "height": 0.06, "rightAngle": -4, "upAngle": -100},
             {"controlId": "a2", "x": 0.382, "y": 0.303, "width": 0.05, "height": 0.047},
-            {"controlId": "a3-press", "x": 0.468, "y": 0.28, "width": 0.075, "height": 0.07},
-            {"controlId": "a4-press", "x": 0.517, "y": 0.202, "width": 0.06, "height": 0.058},
-            {"controlId": "c1-press", "x": 0.435, "y": 0.487, "width": 0.067, "height": 0.053},
+            {"controlId": "a3-press", "x": 0.468, "y": 0.28, "width": 0.075, "height": 0.07, "rightAngle": -4, "upAngle": -100},
+            {"controlId": "a4-press", "x": 0.517, "y": 0.202, "width": 0.06, "height": 0.058, "rightAngle": -4, "upAngle": -100},
+            {"controlId": "c1-press", "x": 0.435, "y": 0.487, "width": 0.067, "height": 0.053, "rightAngle": -15, "upAngle": -105},
             {"controlId": "stick-x", "x": 0.547, "y": 0.625, "width": 0.17, "height": 0.133},
             {"controlId": "twist", "x": 0.548, "y": 0.85, "width": 0.123, "height": 0.06}
           ]
@@ -42,7 +42,7 @@
           "image": "Hardware/Images/vkb-gunfighter-scg-premium-trigger.png",
           "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/SCG-R-P_For_GF_1200_04_1f4ea01f-8414-4fae-813d-d777fea1c8bb.webp?v=1769872524",
           "hotspots": [
-            {"controlId": "c1-press", "x": 0.593, "y": 0.497, "width": 0.072, "height": 0.055},
+            {"controlId": "c1-press", "x": 0.593, "y": 0.497, "width": 0.072, "height": 0.055, "rightAngle": -15, "upAngle": -105},
             {"controlId": "trigger-first", "x": 0.365, "y": 0.452, "width": 0.072, "height": 0.095},
             {"controlId": "rapid-fire-up", "x": 0.263, "y": 0.418, "width": 0.04, "height": 0.068},
             {"controlId": "twist", "x": 0.615, "y": 0.853, "width": 0.123, "height": 0.058}

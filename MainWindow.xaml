@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:games="clr-namespace:VisualControlsBinder.Games"
         Title="VISUAL CONTROL PLANNER" Icon="Brand/VCP.ico" Width="1380" Height="870" MinWidth="960" MinHeight="660"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource WindowBackground}"
-        Foreground="{StaticResource TextPrimary}" FontFamily="Segoe UI" FontSize="14">
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBackground}"
+        Foreground="{DynamicResource TextPrimary}" FontFamily="Segoe UI" FontSize="14">
   <Window.Resources>
     <Style x:Key="ProfileHeading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
       <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI" />
@@ -14,13 +14,13 @@
       <Setter Property="Margin" Value="0,0,10,0" />
     </Style>
   </Window.Resources>
-  <Grid Background="{StaticResource WindowBackground}">
+  <Grid Background="{DynamicResource WindowBackground}">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
       <RowDefinition Height="*" /><RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <Border Padding="24,12,24,12" BorderBrush="{StaticResource PanelBorder}" BorderThickness="0,0,0,1">
+    <Border Padding="24,12,24,12" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="0,0,0,1">
       <StackPanel>
         <Grid>
           <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
@@ -30,7 +30,7 @@
             <ColumnDefinition Width="0.90*" MinWidth="239" />
           </Grid.ColumnDefinitions>
           <DockPanel Grid.ColumnSpan="2" Margin="0,0,16,6">
-            <Grid DockPanel.Dock="Left" Width="134" Margin="0,0,14,0">
+            <Grid x:Name="BrandBacking" DockPanel.Dock="Left" Width="134" Margin="0,0,14,0">
               <Image x:Name="BrandTitle" Source="Brand/VCP-Title.png" Height="39" HorizontalAlignment="Left"
                      RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="VCP Visual Control Planner" />
             </Grid>
@@ -95,11 +95,13 @@
       </StackPanel>
     </Border>
 
-    <Border Grid.Row="1" Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="0,0,0,1" Padding="24,10">
+    <Border Grid.Row="1" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="0,0,0,1" Padding="24,10">
       <DockPanel LastChildFill="True">
         <StackPanel DockPanel.Dock="Right" Orientation="Vertical" Margin="12,0,0,0" VerticalAlignment="Center">
           <Button x:Name="DeviceLibraryButton" Content="Add controllers…" Click="AddLibraryDevice" Margin="0,0,0,4"
                   ToolTip="Add one or more controller layouts to the plan. Connected hardware is optional." />
+          <Button Content="Migrate controls…" Click="MigrateControls" Margin="0,0,0,4"
+                  ToolTip="Drag bindings from the selected controller onto other controllers in this plan." />
           <Button x:Name="ControllerToolsButton" Content="Controller tools ▾" Click="OpenAttachedMenu"
                   ToolTip="Refresh connected devices, read supported controller mappings, or build a custom layout." >
             <Button.ContextMenu>
@@ -145,17 +147,17 @@
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13" />
-                  <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" FontSize="11" />
+                  <TextBlock Text="{Binding Status}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" FontSize="11" />
                 </StackPanel>
               </DockPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
           </ListBox>
           <Canvas IsHitTestVisible="False" ClipToBounds="True">
-            <Border x:Name="DeviceStripDropCue" Width="3" CornerRadius="1.5" Background="{StaticResource Accent}" Visibility="Collapsed" />
+            <Border x:Name="DeviceStripDropCue" Width="3" CornerRadius="1.5" Background="{DynamicResource Accent}" Visibility="Collapsed" />
           </Canvas>
           <TextBlock x:Name="EmptyDeviceRoster" Text="Add a controller from the device library to start planning."
-                     Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextWrapping="Wrap"
                      Margin="10,4" IsHitTestVisible="False" />
         </Grid>
       </DockPanel>
@@ -166,7 +168,7 @@
       <Grid Margin="24,14,18,12">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
         <DockPanel Margin="0,0,0,10">
-          <ComboBox x:Name="ControlPicker" DockPanel.Dock="Right" Width="165" DisplayMemberPath="Name"
+          <ComboBox x:Name="ControlPicker" DockPanel.Dock="Right" Width="195" DisplayMemberPath="Name"
                     SelectionChanged="ControlChanged" AutomationProperties.Name="Physical control" />
           <Button x:Name="SelectByInputButton" DockPanel.Dock="Right" Content="Select by input" Click="ToggleSelectByInput"
                   IsEnabled="False" Margin="0,0,6,0" FontWeight="SemiBold" ToolTipService.ShowOnDisabled="True"
@@ -175,18 +177,19 @@
             <StackPanel x:Name="ViewTabs" Orientation="Horizontal" />
           </ScrollViewer>
         </DockPanel>
-        <Border Grid.Row="1" Background="{StaticResource CanvasBackground}" CornerRadius="7" ClipToBounds="True">
+        <Border Grid.Row="1" Background="{DynamicResource CanvasBackground}" CornerRadius="7" ClipToBounds="True">
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <Canvas x:Name="PhotoCanvas" SizeChanged="PhotoSizeChanged" ClipToBounds="True" Background="Transparent"
                     MouseLeftButtonDown="StartPhotoDrag" MouseMove="MovePhotoDrag" MouseLeftButtonUp="FinishPhotoDrag"
                     LostMouseCapture="CancelPhotoDrag" />
             <TextBlock x:Name="PhotoTurnHint" Text="Drag sideways to turn" Style="{StaticResource SecondaryText}"
-                       FontSize="11" Margin="10,8,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                       FontSize="11" Margin="6,6,0,0" Padding="4,2" Background="{DynamicResource CanvasBackground}"
+                       HorizontalAlignment="Left" VerticalAlignment="Top"
                        IsHitTestVisible="False" Visibility="Collapsed" />
             <Border x:Name="ControlPadPanel" Grid.Column="1" Width="180" Margin="4,4,12,4" Padding="7"
                     VerticalAlignment="Center" Visibility="Collapsed" CornerRadius="9" BorderThickness="1"
-                    Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}"
+                    Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}"
                     AutomationProperties.Name="Hardware control pad">
               <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
@@ -205,7 +208,7 @@
                                       ToolTip="The physical controller handles this shift." />
                       </ComboBox>
                     </DockPanel>
-                    <TextBlock x:Name="ControlTitle" FontWeight="SemiBold" FontSize="14" TextWrapping="NoWrap"
+                    <TextBlock x:Name="ControlTitle" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" MaxHeight="51"
                                TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                VerticalAlignment="Center" />
                   </DockPanel>
@@ -223,6 +226,8 @@
                     <TextBlock x:Name="InputSummary" Style="{StaticResource SecondaryText}" FontSize="12"
                                VerticalAlignment="Center" AutomationProperties.Name="Physical input" />
                   </DockPanel>
+                  <TextBlock x:Name="PlacementHint" TextWrapping="Wrap" Visibility="Collapsed"
+                             FontSize="12" Foreground="{DynamicResource Accent}" Margin="0,0,0,5" />
                   <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel x:Name="ControlPadGestures" Visibility="Collapsed" Margin="0,0,4,0" VerticalAlignment="Center" />
@@ -232,35 +237,35 @@
                                    FontWeight="SemiBold" Margin="3,0,0,4" />
                         <UniformGrid x:Name="ControlPadAxisButtons" Columns="3" />
                       </StackPanel>
-                      <Border Background="{StaticResource CanvasBackground}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1"
+                      <Border Background="{DynamicResource CanvasBackground}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1"
                               CornerRadius="6" Padding="3">
                         <Grid>
                           <ToggleButton x:Name="ShiftLayerToggle" Content="HARDWARE SHIFT" Checked="ShiftLayerChanged"
                                         Unchecked="ShiftLayerChanged" Height="28" FontSize="12" FontWeight="SemiBold"
-                                        Foreground="{StaticResource TextSecondary}" Cursor="Hand"
+                                        Foreground="{DynamicResource TextSecondary}" Cursor="Hand"
                                         ToolTip="View the shift layer reported by the controller itself" AutomationProperties.Name="Hardware shift layer">
                             <ToggleButton.Template>
                               <ControlTemplate TargetType="ToggleButton">
-                                <Border x:Name="ShiftSurface" Background="{StaticResource ControlBackground}"
-                                        BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="4">
+                                <Border x:Name="ShiftSurface" Background="{DynamicResource ControlBackground}"
+                                        BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" CornerRadius="4">
                                   <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <ControlTemplate.Triggers>
                                   <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="ShiftSurface" Property="Background" Value="{StaticResource ShiftBackground}" />
-                                    <Setter TargetName="ShiftSurface" Property="BorderBrush" Value="{StaticResource ShiftAccent}" />
-                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                                    <Setter TargetName="ShiftSurface" Property="Background" Value="{DynamicResource ShiftBackground}" />
+                                    <Setter TargetName="ShiftSurface" Property="BorderBrush" Value="{DynamicResource ShiftAccent}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                                     <Setter TargetName="ShiftSurface" Property="Effect">
                                       <Setter.Value>
-                                        <DropShadowEffect Color="{StaticResource ShiftAccentColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.55" />
+                                        <DropShadowEffect Color="{DynamicResource ShiftAccentColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.55" />
                                       </Setter.Value>
                                     </Setter>
                                   </Trigger>
                                   <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="ShiftSurface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                    <Setter TargetName="ShiftSurface" Property="BorderBrush" Value="{DynamicResource Accent}" />
                                   </Trigger>
                                   <Trigger Property="IsKeyboardFocused" Value="True">
-                                    <Setter TargetName="ShiftSurface" Property="BorderBrush" Value="{StaticResource TextPrimary}" />
+                                    <Setter TargetName="ShiftSurface" Property="BorderBrush" Value="{DynamicResource TextPrimary}" />
                                   </Trigger>
                                 </ControlTemplate.Triggers>
                               </ControlTemplate>
@@ -341,7 +346,7 @@
                       <DataTemplate>
                         <StackPanel AutomationProperties.Name="{Binding Label}">
                           <StackPanel.ToolTip>
-                            <ToolTip Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}">
+                            <ToolTip Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}">
                               <TextBlock Text="{Binding Label}" TextWrapping="Wrap" MaxWidth="340" />
                             </ToolTip>
                           </StackPanel.ToolTip>
@@ -383,14 +388,34 @@
         </Border>
       </Grid>
 
-      <Border Grid.Column="1" Background="{StaticResource PanelBackground}" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1,0,0,0" Padding="20,18,20,14">
+      <Border Grid.Column="1" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1,0,0,0" Padding="20,18,20,14">
         <Grid>
+        <ScrollViewer x:Name="XboxPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="XBOX GAMEPAD" Style="{StaticResource SectionTitle}" />
+            <TextBlock x:Name="XboxHint" Margin="0,6,0,12" Style="{StaticResource SecondaryText}" />
+            <StackPanel x:Name="XboxLayout" />
+            <CheckBox x:Name="XboxInvert" Content="Reverse axis" Click="ReverseXbox" Margin="0,10,0,0" />
+            <Button x:Name="XboxClear" Content="Clear selected mapping" Margin="0,10,0,0" Click="ClearXbox" />
+            <TextBlock Margin="0,12,0,6" Style="{StaticResource SecondaryText}" Text="Activate before launching your game. Choose Xbox 360 Controller in the game. Requires ViGEmBus." />
+            <Button Content="Set up ViGEmBus…" Click="XboxDrivers" />
+          </StackPanel>
+        </ScrollViewer>
+        <Grid x:Name="GameActionsPanel">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
             <RowDefinition Height="*" /><RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <StackPanel>
-            <StackPanel x:Name="VirtualRoutingPanel" Margin="0,0,0,10" Visibility="Collapsed">
+            <StackPanel x:Name="VirtualRoutingPanel" Margin="0,0,0,6" Visibility="Collapsed">
+              <DockPanel Margin="0,0,0,5">
+                <Button DockPanel.Dock="Right" x:Name="MacroButton" Content="Macro…" Click="EditControlMacro" Margin="5,0,0,0"
+                        ToolTipService.ShowOnDisabled="True" ToolTip="Select a learned button or hat direction to record keyboard combinations and pauses." />
+                <Button DockPanel.Dock="Right" Content="Modes…" Click="ManageModes" Margin="5,0,0,0"
+                        ToolTip="Create modes and choose which buttons hold, toggle or switch them." />
+                <ComboBox x:Name="EditModePicker" SelectionChanged="EditModeChanged" AutomationProperties.Name="Editing mode"
+                          ToolTip="Choose the mode to edit. During play, the assigned mode switches control the active mode." />
+              </DockPanel>
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="130" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <ComboBox x:Name="VJoyDevicePicker" SelectionChanged="VJoyDeviceChanged" DisplayMemberPath="Label"
@@ -449,14 +474,14 @@
                           <Setter TargetName="RowSurface" Property="ToolTip" Value="{Binding UnavailableHint}" />
                         </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                          <Setter TargetName="RowSurface" Property="Background" Value="{StaticResource HoverBackground}" />
+                          <Setter TargetName="RowSurface" Property="Background" Value="{DynamicResource HoverBackground}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                          <Setter TargetName="RowSurface" Property="Background" Value="{StaticResource SelectionBackground}" />
-                          <Setter TargetName="RowSurface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                          <Setter TargetName="RowSurface" Property="Background" Value="{DynamicResource SelectionBackground}" />
+                          <Setter TargetName="RowSurface" Property="BorderBrush" Value="{DynamicResource Accent}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                          <Setter TargetName="RowSurface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                          <Setter TargetName="RowSurface" Property="BorderBrush" Value="{DynamicResource Accent}" />
                         </Trigger>
                       </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -478,18 +503,23 @@
                             <Expander.Template>
                               <ControlTemplate TargetType="Expander">
                                 <StackPanel>
+                                  <Grid>
+                                  <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                  </Grid.ColumnDefinitions>
                                   <ToggleButton x:Name="HeaderSite" Content="{TemplateBinding Header}"
                                                 AutomationProperties.Name="{TemplateBinding Header}"
                                                 IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                                 MouseDoubleClick="ActionGroupHeaderDoubleClicked">
                                     <ToggleButton.Template>
                                       <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="HeaderSurface" Background="{StaticResource ControlBackground}"
-                                                BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="4" Padding="8,6">
+                                        <Border x:Name="HeaderSurface" Background="{DynamicResource ControlBackground}"
+                                                BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" CornerRadius="4" Padding="8,6">
                                           <DockPanel>
-                                            <Path x:Name="Chevron" Data="M 2 1 L 6 5 L 2 9" Stroke="{StaticResource Accent}"
+                                            <Path x:Name="Chevron" Data="M 2 1 L 6 5 L 2 9" Stroke="{DynamicResource Accent}"
                                                   StrokeThickness="1.5" Width="9" Height="10" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="{TemplateBinding Content}" Foreground="{StaticResource Accent}"
+                                            <TextBlock Text="{TemplateBinding Content}" Foreground="{DynamicResource Accent}"
                                                        FontWeight="SemiBold" TextWrapping="Wrap" />
                                           </DockPanel>
                                         </Border>
@@ -498,15 +528,21 @@
                                             <Setter TargetName="Chevron" Property="Data" Value="M 1 3 L 5 7 L 9 3" />
                                           </Trigger>
                                           <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="HeaderSurface" Property="BorderBrush" Value="{StaticResource Accent}" />
+                                            <Setter TargetName="HeaderSurface" Property="BorderBrush" Value="{DynamicResource Accent}" />
                                           </Trigger>
                                           <Trigger Property="IsKeyboardFocused" Value="True">
-                                            <Setter TargetName="HeaderSurface" Property="BorderBrush" Value="{StaticResource TextPrimary}" />
+                                            <Setter TargetName="HeaderSurface" Property="BorderBrush" Value="{DynamicResource TextPrimary}" />
                                           </Trigger>
                                         </ControlTemplate.Triggers>
                                       </ControlTemplate>
                                     </ToggleButton.Template>
                                   </ToggleButton>
+                                  <Button Grid.Column="1" Content="{Binding Items[0].ModeLabel}" Width="100" Margin="4,0,0,0"
+                                          Padding="4,2" FontSize="11" FontWeight="SemiBold"
+                                          Visibility="{Binding Items[0].ModeVisibility, FallbackValue=Collapsed}"
+                                          Click="ToggleClassicInput" MouseDoubleClick="ClassicModeDoubleClick"
+                                          ToolTip="Switch between joystick commands and keyboard shortcuts sent by VCP while active." />
+                                  </Grid>
                                   <ContentPresenter x:Name="ExpandSite" ContentSource="Content" Visibility="Collapsed" />
                                 </StackPanel>
                                 <ControlTemplate.Triggers>
@@ -535,17 +571,20 @@
                     ToolTip="Add the selected game action to this control in your plan. Use Apply to game to write the assignment immediately." />
           </StackPanel>
         </Grid>
+        </Grid>
       </Border>
     </Grid>
 
-    <Border Grid.Row="3" Padding="24,10" BorderBrush="{StaticResource PanelBorder}" BorderThickness="0,1,0,0">
+    <Border Grid.Row="3" Padding="24,10" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="0,1,0,0">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-        <TextBlock x:Name="StatusText" Height="34" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center" Margin="0,0,10,0" Style="{StaticResource SecondaryText}" />
+        <Button x:Name="ThemeButton" Content="☀" Click="ChangeTheme" Width="30" Height="30" HorizontalAlignment="Left"
+                FontFamily="Segoe UI Symbol" FontSize="17" Padding="0" ToolTip="Switch to light theme" />
+        <TextBlock x:Name="StatusText" Height="34" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center" Margin="38,0,10,0" Style="{StaticResource SecondaryText}" />
         <DockPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center">
           <TextBlock Text="CURRENT PLAN" Style="{StaticResource ProfileHeading}" FontSize="11" Margin="0,0,7,0" />
           <TextBlock x:Name="CurrentPlanName" Text="Untitled" TextTrimming="CharacterEllipsis"
-                     VerticalAlignment="Center" Foreground="{StaticResource Accent}" />
+                     VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
         </DockPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal">
           <Button x:Name="UpdateAvailable" Visibility="Collapsed" Click="OpenRelease" Margin="0,0,8,0"
@@ -558,10 +597,11 @@
           <Button x:Name="PlanMenuButton" Content="Plan ▾" Click="OpenAttachedMenu" ToolTip="Start a new plan, open a saved one, or save a copy to share.">
             <Button.ContextMenu>
               <ContextMenu>
+                <MenuItem Header="Reassign controllers across plans…" Click="ReassignControllers" />
                 <MenuItem Header="New plan…" Click="NewPlan" />
                 <MenuItem Header="Open plan…" Click="OpenPlan" />
                 <MenuItem Header="Save shareable copy…" Click="SharePlan"
-                          ToolTip="Include bindings shown on your controllers. Leave out local file paths and Windows device pairings." />
+                          ToolTip="Include controller bindings and scripts. Omit game paths and Windows device pairings." />
               </ContextMenu>
             </Button.ContextMenu>
           </Button>

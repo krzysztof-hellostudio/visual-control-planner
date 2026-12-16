@@ -77,18 +77,38 @@ public partial class MainWindow
             var routes = ReadGremlinRoutesForView(game, hardware);
             (bindings, _) = DiagramBindings.ForGremlin(scope, _plan, hardware, routes, PlannedOutputBindings(game),
                 _actions, null, CanUseReferenceInputs, IncludeGremlinAddress, edit => EditForOutput(game, edit));
+            if (game.ClassicEdition is not null)
+            {
+                var shortcuts = NativeSettings(game).Shortcuts;
+                bindings = [.. bindings.Where(row => !shortcuts.Any(item => item.Address == row.Address)),
+                    .. shortcuts.Select(item => new DiagramBinding(item.Address.Device, item.Address,
+                        $"{KnownSignal(item.Address)} → Keyboard {item.Shortcut}", item.Action))];
+            }
             shiftDescription = GremlinShiftDescription;
             if (ActiveGremlinShift is { Behavior: { } behavior, Address: { } address } &&
                 hardware.FirstOrDefault(device => device.Id == address.Device) is { } source &&
                 source.Controls.Any(control => control.Id == address.Control))
             {
-                string label = behavior == GremlinShiftBehavior.Momentary ? "GREMLIN SHIFT HOLD" : "GREMLIN SHIFT TOGGLE";
+                string label = behavior == GremlinShiftBehavior.Momentary ? "SOFTWARE SHIFT HOLD" : "SOFTWARE SHIFT TOGGLE";
                 bindings = [.. bindings, new DiagramBinding(source.Id, address, KnownSignal(address, source)?.ToString(),
                     Action: null, ShiftModifier: label)];
             }
         }
+        if (gremlin && game.ClassicEdition is { DosConfig: null } edition && _profiles.AllianceUpgrade == null)
+        {
+            var axes = ClassicStarWarsGame.FlightAxes(edition);
+            bindings = [.. bindings.Select(row => row.Action == null && row.Route is { Kind: "axis", DeviceId: 1 } route
+                ? row with { Action = axes.FirstOrDefault(a => ClassicStarWarsGame.FixedAxis(a) == route.InputId) } : row)];
+        }
+        if (OutputFor(game) == OutputMode.Xbox)
+        {
+            shiftDescription = GremlinShiftDescription;
+            bindings = [.. NativeSettings(game).Xbox.Select(m => new DiagramBinding(m.Address.Device,
+                m.Address, $"{KnownSignal(m.Address)}", new GameAction("Xbox", m.Target.ToString(), "Xbox", "",
+                    "Xbox · " + Runtime.XboxRuntimeOutput.Labels[m.Target - 1])))];
+        }
         var devices = hardware.Select(device => new DiagramDevice(device, FindCustom(device))).ToArray();
-        string? path = game.Kind == GameKind.Dcs ? null : CurrentProfilePath(game);
+        string? path = game.Kind == GameKind.Dcs || OutputFor(game) == OutputMode.Xbox ? null : CurrentProfilePath(game);
         string subtitle = path is not null && File.Exists(path)
             ? $"{ActiveGameLabel(game)} · {FriendlyProfile(path)}" : ActiveGameLabel(game);
         window.UpdatePlan(scope, subtitle, devices, bindings, _hardware?.Id, shiftDescription);

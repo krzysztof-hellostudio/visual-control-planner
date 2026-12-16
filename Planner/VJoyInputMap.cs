@@ -22,20 +22,20 @@ internal static class VJoyInputMap
     private const int ButtonLimit = 128;
 
     public static VJoyInputPlan Plan(IEnumerable<VJoyPhysicalInput> source, NativePlanSettings settings,
-        IReadOnlyList<DriverVJoyDevice> installed, int startingDevice, int buttonLimit, IReadOnlySet<int>? fixedDeviceIds = null)
+        IReadOnlyList<DriverVJoyDevice> installed, int startingDevice, int buttonLimit, IReadOnlySet<int>? fixedDeviceIds = null, bool classic = false)
     {
         buttonLimit = Math.Clamp(buttonLimit, 0, ButtonLimit);
-        var assigned = settings.ReservedOutputs.Select(reservation => reservation.Address).ToHashSet();
+        var assigned = settings.ReservedOutputs.Select(reservation => reservation.Address).Concat(settings.Shortcuts.Select(item => item.Address)).ToHashSet();
         var assignedSources = settings.Profile.Routes.SelectMany(RuntimeStack.Sources)
             .Concat(settings.Profile.Shifts.Select(shift => shift.Source)).ToHashSet();
-        var occupied = settings.Profile.Routes.SelectMany(RuntimeStack.Outputs)
+        var occupied = settings.Profile.Routes.SelectMany(RuntimeStack.Outputs).Concat(settings.Profile.Scripts.SelectMany(s => s.Outputs.Values))
             .Where(output => output.Kind != RuntimeOutputKind.Keyboard).Select(output =>
                 new GremlinOutput(output.DeviceId, output.Kind switch
                 {
                     RuntimeOutputKind.Axis => "axis",
                     RuntimeOutputKind.Button => "button",
                     _ => "hat"
-                }, output.Index))
+                }, output.Index) { HatAngle = output.HatAngle })
             .Concat(settings.ReservedOutputs.Select(item => item.Output))
             .Concat(settings.GameBindings.Where(edit => edit.RemoveInput is null).Select(edit => edit.RoutedOutput)
                 .OfType<GremlinOutput>()).ToHashSet();
@@ -86,6 +86,9 @@ internal static class VJoyInputMap
                 bool useConfigured = configuredOnly || fixedDeviceIds?.Contains(id) == true;
                 if (useConfigured && device is null)
                     continue;
+                if (classic && input.Signal is { Kind: "hat" } hat && device?.Hats > 0 &&
+                    GremlinOutput.HatDirections(id, 1).FirstOrDefault(output => output.Direction == hat.Direction && !occupied.Contains(output)) is { } matching)
+                    return matching;
                 IEnumerable<int> indices = axis
                     ? useConfigured ? device!.Axes : Enumerable.Range(1, AxisLimit)
                     : Enumerable.Range(1, useConfigured ? Math.Min(buttonLimit, device!.Buttons) : buttonLimit);
@@ -97,6 +100,9 @@ internal static class VJoyInputMap
                     if (!occupied.Contains(output))
                         return output;
                 }
+                if (classic && !axis && device?.Hats > 0 &&
+                    GremlinOutput.HatDirections(id, 1).FirstOrDefault(output => !occupied.Contains(output)) is { } available)
+                    return available;
             }
             return null;
         }

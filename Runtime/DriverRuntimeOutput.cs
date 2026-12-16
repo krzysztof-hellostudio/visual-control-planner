@@ -57,6 +57,8 @@ internal sealed class WindowsRuntimeOutputSink : IRuntimeOutputSink
         _started = true;
     }
 
+    internal bool HasAxis(int device, int axis) => _axisRanges.ContainsKey((device, axis));
+
     public void SetAxis(int device, int axis, double value)
     {
         if (!_axisRanges.TryGetValue((device, axis), out var range))

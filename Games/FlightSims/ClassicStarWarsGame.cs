@@ -77,6 +77,17 @@ internal sealed record ClassicStarWarsEdition(string Id, string Name, string Ste
 internal static partial class ClassicStarWarsGame
 {
     internal const string Map = "Classic Star Wars";
+    internal const string AxisMap = "Classic flight axes";
+    internal static GameAction[] FlightAxes(ClassicStarWarsEdition edition) => edition.DosConfig != null ? [] :
+        new[] { ("Yaw", "Yaw · Turn left / right"), ("Pitch", "Pitch · Up / down"),
+            ("Throttle", "Throttle"), ("Rudder", "Roll · Rudder") }
+        .Take(edition.Id == "x-wing-alliance" ? 4 : 3)
+        .Select(a => new GameAction(AxisMap, a.Item1, "Flight axes", "", a.Item2, true)).ToArray();
+
+    internal static int FixedAxis(GameAction action) => action.Map != AxisMap ? 0 : action.Id switch
+    {
+        "Yaw" => 1, "Pitch" => 2, "Throttle" => 3, "Rudder" => 6, _ => 0
+    };
     private const string XWing = "STAR WARS X-Wing";
     private const string Tie = "STAR WARS Tie Fighter";
     private const string Xvt = "STAR WARS X-Wing vs TIE Fighter";
@@ -97,7 +108,7 @@ internal static partial class ClassicStarWarsGame
             "Star Wars - TIE Fighter CD (1995)", "collectors_cd", "DOSBox", DosConfig: "dosbox_tiecd", TieFighter: true),
         new("tie-fighter-1998", "Star Wars: TIE Fighter (1998 Windows)", Tie, "355250", "1207666413",
             "Star Wars - TIE Fighter (1998)", "remastered", "TIE95",
-            BinaryConfig: new("foption.cfg", 62, 26), TieFighter: true),
+            BinaryConfig: new("foption.cfg", 62, 26, ButtonCount: 28, HasHat: true), TieFighter: true),
         new("x-wing-vs-tie-fighter", "Star Wars: X-Wing vs. TIE Fighter", Xvt, "361690", "1421404508",
             "Star Wars - XvT", "", "z_xvt__", WindowsConfig: "Config.cfg"),
         new("x-wing-balance-of-power", "Star Wars: X-Wing vs. TIE Fighter · Balance of Power", Xvt, "361690", "1421404508",
@@ -105,6 +116,11 @@ internal static partial class ClassicStarWarsGame
         new("x-wing-alliance", "Star Wars: X-Wing Alliance", Xwa, "361670", "1421404763",
             "Star Wars - X-Wing Alliance", "", "xwingalliance", WindowsConfig: "config.cfg")
     ];
+
+    // JOYSTICK.TXT lists keyboard aliases as separate command codes. Keep the
+    // full catalog for reading existing bindings and collapse aliases for display.
+    internal static IEnumerable<GameAction> PickerCommands(IEnumerable<GameAction> commands) =>
+        commands.DistinctBy(a => (a.Map, a.Category, a.Section, a.Name.Trim().ToUpperInvariant(), a.IsAxis));
 
     public static IReadOnlyList<GameAction> ReadActions(ClassicStarWarsEdition edition, string root)
     {
@@ -117,7 +133,7 @@ internal static partial class ClassicStarWarsGame
             .DistinctBy(action => action.Id).ToArray();
         if (actions.Length == 0)
             throw new InvalidDataException("No joystick commands were found in JOYSTICK.TXT.");
-        return actions;
+        return [.. FlightAxes(edition), .. actions];
     }
 
     private static GameAction? ReadAction(string line)

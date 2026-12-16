@@ -103,14 +103,14 @@ public partial class MainWindow
                 "axis" when input.InputId is >= 1 and <= 8 => InputSignal.Axis(input.InputId),
                 _ => null
             };
-            string label = input.Mode == childMode ? $"{device.Name} · Gremlin Shift" : device.Name;
+            string label = input.Mode == childMode ? $"{device.Name} · Software Shift" : device.Name;
             string? layoutId = layoutIds.GetValueOrDefault(device.Id);
             foreach (var target in input.Targets)
             {
                 rows.Add(new GremlinRouteView(layoutId, null, signal, target, false, false, false, label, input.Mode));
                 if (input.Mode == baseMode && shiftEnabled &&
                     (childMode is null || !saved.Contains((device.Id, input.Kind, input.InputId, childMode))))
-                    rows.Add(new GremlinRouteView(layoutId, null, signal, target, true, false, false, $"{device.Name} · Gremlin Shift", input.Mode));
+                    rows.Add(new GremlinRouteView(layoutId, null, signal, target, true, false, false, $"{device.Name} · Software Shift", input.Mode));
             }
         }
         return rows;

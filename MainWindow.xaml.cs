@@ -30,7 +30,11 @@ public partial class MainWindow : Window
     internal MainWindow(PlanSessionStore sessions)
     {
         _planSessions = sessions;
+        // Detached menus resolve their brushes while XAML is constructed.
+        if (Application.Current?.TryFindResource("Palette") is ThemePalette palette)
+            palette.Apply(Application.Current.Resources);
         InitializeComponent();
+        RefreshTheme();
         PreviewKeyDown += CancelPhotoTurnWithEscape;
         SourceInitialized += (_, _) => StartControllerArrivalListener();
         Activated += async (_, _) =>
@@ -94,8 +98,7 @@ public partial class MainWindow : Window
         _view = _hardware?.Views.FirstOrDefault();
         _control = null;
         _updatingControls = true;
-        ControlPicker.ItemsSource = _hardware?.Controls
-            .GroupBy(control => control.Location ?? control.Id).Select(group => group.First()).ToArray();
+        ControlPicker.ItemsSource = _hardware?.Controls;
         LayerPicker.ItemsSource = InputLayers(_hardware);
         LayerPicker.SelectedIndex = 0;
         _updatingControls = false;
@@ -118,6 +121,7 @@ public partial class MainWindow : Window
                 tab.SetResourceReference(StyleProperty, "PrimaryButton");
             tab.Click += (_, _) => ShowPhotoView(view);
             ViewTabs.Children.Add(tab);
+            if (view == _view) tab.Loaded += (_, _) => tab.BringIntoView();
         }
     }
 
@@ -156,8 +160,8 @@ public partial class MainWindow : Window
         var group = chosen is null || _hardware is null ? [] : _hardware.Controls
             .Where(item => (item.Location ?? item.Id) == (chosen.Location ?? chosen.Id)).ToArray();
         _updatingControls = true;
-        ControlPicker.SelectedItem = (ControlPicker.ItemsSource as IEnumerable<HardwareControl>)?
-            .FirstOrDefault(item => (item.Location ?? item.Id) == (chosen?.Location ?? chosen?.Id));
+        ControlPicker.SelectedItem = chosen;
+        ControlPicker.ToolTip = chosen?.Name;
         GestureRow.Visibility = group.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
         GesturePicker.ItemsSource = group;
         GesturePicker.SelectedItem = chosen;
@@ -183,8 +187,13 @@ public partial class MainWindow : Window
         return control?.Location ?? control?.Id;
     }
 
+    private readonly List<(string Location, HardwareHotspot Spot, Rect Bounds)> _photoRegions = [];
+    private System.Windows.Shapes.Path? _learnPhotoArrow;
+
     private void DrawPhoto()
     {
+        _photoRegions.Clear();
+        _learnPhotoArrow = null;
         PhotoCanvas.Children.Clear();
         if (_hardware is null || _view is null || PhotoCanvas.ActualWidth < 1 || PhotoCanvas.ActualHeight < 1)
             return;
@@ -248,7 +257,9 @@ public partial class MainWindow : Window
                 continue;
             var control = CreateHotspot(target, selected, part, bounds.Width, bounds.Height);
             Place(control, bounds.Left, bounds.Top);
+            _photoRegions.Add((target.Location ?? target.Id, spot, bounds));
         }
+        RefreshDirectionCue();
     }
 
     private Button CreateHotspot(HardwareControl target, bool selected, CustomPart? part, double width, double height)

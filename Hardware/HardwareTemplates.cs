@@ -28,7 +28,16 @@ public sealed record HardwareDefinition(
 public sealed record HardwareView(
     string Id, string Name, string Image, IReadOnlyList<HardwareHotspot> Hotspots);
 
-public sealed record HardwareHotspot(string ControlId, double X, double Y, double Width, double Height);
+public sealed record HardwareHotspot(string ControlId, double X, double Y, double Width, double Height)
+{
+    // Physical directions projected onto the source photo, clockwise degrees from screen right.
+    public double RightAngle { get; init; }
+    public double UpAngle { get; init; } = -90;
+    public double? ForwardAngle { get; init; }
+    public double ArcAngle { get; init; } = -90;
+    public bool ArcClockwise { get; init; } = true;
+    public string? PlacementNote { get; init; }
+}
 
 public sealed record HardwareControl(
     string Id, string Name, string Kind, string? SuggestedInput, string? Location)

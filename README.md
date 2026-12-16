@@ -1,8 +1,8 @@
 # Visual Control Planner
 
-[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.4/VCP-1.4-Windows-x64.zip)
+[![Download for Windows](docs/downloads/windows.svg)](https://github.com/thetrufflegouda/visual-control-planner/releases/download/v1.5/VCP-1.5-Windows-x64.zip)
 
-Visual Control Planner is an open source Windows app for mapping flight and space sim controls. Choose your devices, select controls on their photos, and assign game actions. Use your physical devices directly or route them through vJoy.
+Visual Control Planner is an open source Windows app for mapping flight and space sim controls. Choose your devices, select controls on their photos, and assign game actions. Use physical controllers, a virtual joystick (vJoy), or an emulated Xbox 360 gamepad.
 
 [Screenshots](#screenshots) · [vJoy editors](#editing-vjoy-controls) · [Features](#features) · [Supported games](#supported-games) · [Download and install](#download-and-install) · [Changelog](CHANGELOG.md)
 
@@ -66,7 +66,9 @@ The patch bay shows which physical controls route to each vJoy button or axis. Y
 
 ### Creating and sharing plans
 
-Use **Plan → Save shareable copy…** to save a `.vbind` with your assignments, learned inputs, and vJoy routes. VCP omits local paths and controller pairings so the recipient can match their own devices and game files. Use **Save plan…** to keep your working copy. You can add devices from the library and plan bindings offline.
+Use **Plan → Save shareable copy…** to save a `.vbind` with your assignments, learned inputs, and vJoy routes. VCP omits game file paths and Windows device pairings. Script code and settings travel with the plan, so check them for personal details before sharing. Use **Save plan…** to keep your working copy. You can add devices from the library and plan bindings offline.
+
+If you replace a controller, add the new one to the plan and use **Migrate controls** to drag bindings between the two photos. Pick the shift layer on each side. To update device pairings across several plans, use **Plan → Reassign controllers across plans**.
 
 ### Learning your controls
 
@@ -87,6 +89,10 @@ To bring existing game assignments into a plan, choose **Binding location → Re
 ### Live remapping
 
 Use **Auto-map…** to reserve vJoy outputs or map known inputs, including supported hardware-shifted buttons. Edit response curves, axis splits and merges, thresholds, relative axes, and keyboard outputs in **vJoy settings…**. **Live monitor…** shows physical input and virtual output. You can import compatible mappings from an existing Joystick Gremlin profile.
+
+For games that expect a gamepad, select **Xbox gamepad**, choose a control on your device and click its destination on the Xbox layout. **Activate** connects the virtual controller. **Deactivate** disconnects it.
+
+In vJoy mode you can use **Macro…** for a sequence of keystrokes or **Modes…** to switch between sets of assignments. **Python scripts…** in vJoy settings supports plan scripts and compatible Gremlin plugins. Use **Add Python…** in a route to transform one input. [Read the scripting guide](docs/usage.md#python-scripts) before running a script. Python runs with your Windows permissions. Only run code you trust.
 
 ### Custom games
 
@@ -110,20 +116,20 @@ Profile formats, device setup, and export options vary by game. See [Using VCP](
 
 ## Download and install
 
-1. Download `VCP-1.4-Windows-x64.zip` using the Windows button at the top of this page.
+1. Download `VCP-1.5-Windows-x64.zip` using the Windows button at the top of this page.
 2. Extract the ZIP and run `VisualControlPlanner.exe`.
-3. Keep `Support` and `Install-Drivers.ps1` beside the EXE. The package includes the .NET Desktop Runtime.
-4. If you choose vJoy and the drivers are missing, VCP offers to install vJoy and HidHide. You can also run the included driver setup script.
+3. Keep `Support` and `Install-Drivers.ps1` beside the EXE. The package includes the .NET Desktop Runtime and Python.
+4. VCP offers to download and install missing drivers for the output you choose. Virtual joystick uses vJoy and HidHide. Xbox gamepad uses ViGEmBus. Physical controllers need no extra drivers from VCP.
 
 VCP checks GitHub for new releases. Select **Update available** to open the download page. To upgrade, extract the new release into its own folder. VCP reopens your working plan from your Windows account’s app data.
 
 ## Build from source
 
-Build on Windows with the .NET 8 SDK. Use PowerShell 7 to create the portable ZIP.
+Build on Windows with the .NET 8 SDK. Use PowerShell 7 to create the portable ZIP. The packaging step downloads the embedded Windows Python runtime from python.org and verifies its SHA-256 hash. Run the portable build to use Python scripts.
 
 ```powershell
 dotnet build -c Release
-./Publish-Portable.ps1 -Destination dist/VCP-1.4-Windows-x64
+./Publish-Portable.ps1 -Destination dist/VCP-1.5-Windows-x64
 ```
 
 ## License

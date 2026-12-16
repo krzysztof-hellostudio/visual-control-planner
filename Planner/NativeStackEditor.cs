@@ -33,7 +33,7 @@ internal static class NativeStackEditor
         private readonly Button _edit = new() { Content = "Edit step…", ToolTip = "Change the settings for the selected step." };
         private readonly Button _curve = new() { Content = "Add curve…", ToolTip = "Shape the axis response with draggable points." };
         private readonly Button _branch = new() { Content = "Second branch…", ToolTip = "Edit the steps and output for the second path from this split." };
-        private readonly Button _output = new() { Content = "Change output…", ToolTip = "Choose the vJoy axis that receives this curve’s result." };
+        private readonly Button _output = new() { Content = "Change output…", ToolTip = "Choose the destination for this step." };
         private readonly Button _remove = new() { Content = "Remove step", ToolTip = "Remove the selected step from this mapping." };
         private readonly Button _earlier = new() { Content = "Move up", ToolTip = "Run this step before the one above it." };
         private readonly Button _later = new() { Content = "Move down", ToolTip = "Run this step after the one below it." };
@@ -117,6 +117,7 @@ internal static class NativeStackEditor
             var tools = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 7) };
             AddButton(tools, new Button { Content = "Add step…", ToolTip = "Add another operation after the current steps." }, () => EditStep(append: true));
             AddButton(tools, _curve, AddCurve);
+            AddButton(tools, new Button { Content = "Add Python…", ToolTip = "Transform this input using a Python script." }, () => EditStep(true, true));
             DockPanel.SetDock(tools, Dock.Top);
             root.Children.Add(tools);
 
@@ -136,7 +137,7 @@ internal static class NativeStackEditor
 
             var selectedActions = new StackPanel { Margin = new Thickness(9, 0, 0, 0) };
             AddButton(selectedActions, _edit, () => EditStep(append: false));
-            AddButton(selectedActions, _output, ChangeCurveOutput);
+            AddButton(selectedActions, _output, ChangeStepOutput);
             AddButton(selectedActions, _branch, EditBranch);
             AddButton(selectedActions, _earlier, () => MoveSelected(-1));
             AddButton(selectedActions, _later, () => MoveSelected(1));
@@ -221,7 +222,7 @@ internal static class NativeStackEditor
             int index = _rows.SelectedIndex;
             _edit.IsEnabled = _remove.IsEnabled = index >= 0;
             _edit.Content = index >= 0 && IsCurveStep(_steps[index]) ? "Edit curve…" : "Edit step…";
-            _output.Visibility = index >= 0 && index == _steps.Count - 1 && IsCurveStep(_steps[index])
+            _output.Visibility = index >= 0 && index == _steps.Count - 1 && (IsCurveStep(_steps[index]) || _steps[index].Transform.Script != null)
                 ? Visibility.Visible : Visibility.Collapsed;
             _branch.IsEnabled = index >= 0 && CanBranch(_steps[index].Transform.Kind);
             _branch.Visibility = _branch.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
@@ -240,7 +241,7 @@ internal static class NativeStackEditor
             return new RuntimeSource("__stack_signal", input);
         }
 
-        private void EditStep(bool append)
+        private void EditStep(bool append, bool python = false)
         {
             int index = append ? _steps.Count : _rows.SelectedIndex;
             if (index < 0)
@@ -248,6 +249,17 @@ internal static class NativeStackEditor
             var source = Incoming(index);
             var current = append ? null : _steps[index];
             var template = current?.Transform ?? NewStep(source, append && index > 0 ? _steps[index - 1].Transform.Output : null);
+            if (python || template.Script != null)
+            {
+                if (ScriptEditor.Edit(this, template.Script, null) is { } script)
+                {
+                    var stepScript = new RuntimeStackStep(template with { Script = script });
+                    if (append) _steps.Add(stepScript);
+                    else _steps[index] = stepScript;
+                    RenderRows(index);
+                }
+                return;
+            }
             if (current is not null && IsCurveStep(current))
             {
                 if (NativeRouteEditor.EditCurve(this, template.Curve!, AxisReader(index)) is { } curve)
@@ -347,7 +359,7 @@ internal static class NativeStackEditor
             var first = _steps[0].Transform;
             var revised = first with
             {
-                Source = _source, Label = _route.Label, Mode = _mode?.SelectedItem as string,
+                Script = null, Source = _source, Label = _route.Label, Mode = _mode?.SelectedItem as string,
                 Stack = _steps.ToArray()
             };
             try
@@ -429,13 +441,20 @@ internal static class NativeStackEditor
                 InsertCurve(index, curve);
         }
 
-        private void ChangeCurveOutput()
+        private void ChangeStepOutput()
         {
             int index = _rows.SelectedIndex;
-            if (index < 0 || index != _steps.Count - 1 || !IsCurveStep(_steps[index]))
+            if (index < 0 || index != _steps.Count - 1)
                 return;
             var step = _steps[index];
-            if (NativeRouteEditor.EditAxisOutput(this, step.Transform.Output) is not { } output)
+            if (step.Transform.Script == null && !IsCurveStep(step)) return;
+            var source = Incoming(index);
+            var selectedOutput = SourceType(source.Input) == RuntimeOutputKind.Axis
+                ? NativeRouteEditor.EditAxisOutput(this, step.Transform.Output)
+                : NativeRouteEditor.Edit(this, step.Transform with { Script = null, Source = source }, _devices, _modes,
+                    fixedPrimarySource: source, stackStep: true) is { Kind: RuntimeRouteKind.PassThrough } edited
+                    ? edited.Output : null;
+            if (selectedOutput is not { } output)
                 return;
             _steps[index] = step with { Transform = step.Transform with { Output = output } };
             _message.Text = "";

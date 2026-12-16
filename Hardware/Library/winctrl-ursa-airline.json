@@ -45,7 +45,9 @@
               "x": 0.56986,
               "y": 0.10962,
               "width": 0.18356,
-              "height": 0.1
+              "height": 0.1,
+              "rightAngle": 19,
+              "upAngle": -80
             },
             {
               "controlId": "twist",
@@ -382,7 +384,9 @@
               "x": 0.68022,
               "y": 0.125,
               "width": 0.18699,
-              "height": 0.10577
+              "height": 0.10577,
+              "rightAngle": 17,
+              "upAngle": -73
             },
             {
               "controlId": "twist",

@@ -52,9 +52,9 @@
           "image": "Hardware/Images/virpil-b-jet-yoke-handle-face-cutout.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/BJET_01.jpg?v=1785903688",
           "hotspots": [
-            {"controlId": "trim-inner-up","x": 0.20417,"y": 0.3625,"width": 0.06583,"height": 0.07083},
-            {"controlId": "hat8-up","x": 0.72083,"y": 0.32833,"width": 0.04083,"height": 0.04},
-            {"controlId": "hat4-up","x": 0.76667,"y": 0.33333,"width": 0.0375,"height": 0.0375},
+            {"controlId": "trim-inner-up","x": 0.205,"y": 0.34583,"width": 0.06583,"height": 0.07083,"upAngle": -101},
+            {"controlId": "hat8-up","x": 0.72083,"y": 0.32833,"width": 0.04083,"height": 0.04,"rightAngle": 8,"upAngle": -114},
+            {"controlId": "hat4-up","x": 0.76667,"y": 0.33333,"width": 0.0375,"height": 0.0375,"rightAngle": 8,"upAngle": -114},
             {"controlId": "left-grip-button","x": 0.34,"y": 0.4625,"width": 0.02417,"height": 0.02667},
             {"controlId": "right-grip-button","x": 0.7125,"y": 0.4375,"width": 0.035,"height": 0.035}
           ]
@@ -65,8 +65,8 @@
           "image": "Hardware/Images/virpil-b-jet-yoke-handle-rear-cutout.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/BJET_02.jpg?v=1785903688",
           "hotspots": [
-            {"controlId": "right-rocker-trigger-up","x": 0.27333,"y": 0.45417,"width": 0.04583,"height": 0.05},
-            {"controlId": "left-rocker-trigger-up","x": 0.715,"y": 0.51333,"width": 0.04667,"height": 0.05583},
+            {"controlId": "right-rocker-trigger-up","x": 0.27333,"y": 0.45417,"width": 0.04583,"height": 0.05,"upAngle": -112},
+            {"controlId": "left-rocker-trigger-up","x": 0.715,"y": 0.51333,"width": 0.04667,"height": 0.05583,"upAngle": -100},
             {"controlId": "right-grip-button","x": 0.39167,"y": 0.41917,"width": 0.03,"height": 0.02917}
           ]
         }
@@ -114,9 +114,9 @@
           "image": "Hardware/Images/virpil-p-jet-yoke-handle-face.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/PJET_01.jpg?v=1785903510",
           "hotspots": [
-            {"controlId": "trim-inner-up","x": 0.36,"y": 0.31667,"width": 0.0675,"height": 0.06417},
-            {"controlId": "left-hat-up","x": 0.44083,"y": 0.35083,"width": 0.04,"height": 0.04083},
-            {"controlId": "right-hat-up","x": 0.66083,"y": 0.31333,"width": 0.04583,"height": 0.04667},
+            {"controlId": "trim-inner-up","x": 0.36,"y": 0.31667,"width": 0.0675,"height": 0.06417,"upAngle": -129},
+            {"controlId": "left-hat-up","x": 0.44083,"y": 0.35083,"width": 0.04,"height": 0.04083,"upAngle": -129},
+            {"controlId": "right-hat-up","x": 0.66083,"y": 0.31333,"width": 0.04583,"height": 0.04667,"rightAngle": 38,"upAngle": -52},
             {"controlId": "red-face-button","x": 0.40667,"y": 0.38833,"width": 0.02833,"height": 0.02833},
             {"controlId": "white-face-button","x": 0.435,"y": 0.4275,"width": 0.03083,"height": 0.03}
           ]
@@ -159,7 +159,7 @@
             {"controlId": "left-face-button","x": 0.27083,"y": 0.28333,"width": 0.0325,"height": 0.03},
             {"controlId": "right-face-button","x": 0.66,"y": 0.26333,"width": 0.03333,"height": 0.02917},
             {"controlId": "scroll-wheel-up","x": 0.29917,"y": 0.32083,"width": 0.04,"height": 0.04167},
-            {"controlId": "left-module-up","x": 0.35,"y": 0.3325,"width": 0.04583,"height": 0.04417},
+            {"controlId": "left-module-up","x": 0.35,"y": 0.3325,"width": 0.04583,"height": 0.04417,"rightAngle": 8,"upAngle": -88},
             {"controlId": "right-module-x","x": 0.61333,"y": 0.31,"width": 0.04917,"height": 0.04833},
             {"controlId": "left-rgb-1","x": 0.42583,"y": 0.42083,"width": 0.04,"height": 0.04083},
             {"controlId": "left-rgb-2","x": 0.42333,"y": 0.47917,"width": 0.04,"height": 0.04083},
@@ -183,8 +183,8 @@
       "controls": [
         {"id": "left-face-button","name": "Left red push button","kind": "Button"},
         {"id": "right-face-button","name": "Right black push button","kind": "Button"},
-        {"id": "scroll-wheel-up","name": "Scroll wheel wheel up","kind": "Button","location": "scroll-wheel"},
-        {"id": "scroll-wheel-down","name": "Scroll wheel wheel down","kind": "Button","location": "scroll-wheel"},
+        {"id": "scroll-wheel-up","name": "Scroll wheel up","kind": "Button","location": "scroll-wheel"},
+        {"id": "scroll-wheel-down","name": "Scroll wheel down","kind": "Button","location": "scroll-wheel"},
         {"id": "scroll-wheel-press-up","name": "Scroll wheel upper press","kind": "Button","location": "scroll-wheel"},
         {"id": "scroll-wheel-press-down","name": "Scroll wheel lower press","kind": "Button","location": "scroll-wheel"},
         {"id": "left-module-up","name": "Left 8-way hat up","kind": "Button","location": "left-module"},
@@ -228,7 +228,7 @@
           "image": "Hardware/Images/virpil-vector-gear-mcp-plate-cutout.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-002_01.jpg?v=1785904048",
           "hotspots": [
-            {"controlId": "gear-lever-up","x": 0.61583,"y": 0.79667,"width": 0.1425,"height": 0.14333},
+            {"controlId": "gear-lever-up","x": 0.61583,"y": 0.79667,"width": 0.1425,"height": 0.14333,"upAngle": -98},
             {"controlId": "emergency-extension","x": 0.64667,"y": 0.52167,"width": 0.055,"height": 0.05333}
           ]
         }
@@ -257,12 +257,12 @@
           "image": "Hardware/Images/virpil-vector-lighting-mcp-plate-cutout.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-001_01.jpg?v=1785903971",
           "hotspots": [
-            {"controlId": "nav-up","x": 0.43167,"y": 0.37417,"width": 0.07833,"height": 0.05167},
-            {"controlId": "beacon-up","x": 0.5475,"y": 0.36917,"width": 0.07833,"height": 0.0525},
-            {"controlId": "wing-up","x": 0.65917,"y": 0.35917,"width": 0.07833,"height": 0.05333},
-            {"controlId": "runway-turnoff-up","x": 0.47833,"y": 0.675,"width": 0.07833,"height": 0.05583},
-            {"controlId": "landing-light-up","x": 0.5925,"y": 0.65917,"width": 0.07833,"height": 0.05667},
-            {"controlId": "taxi-light-up","x": 0.69667,"y": 0.64583,"width": 0.07833,"height": 0.05667}
+            {"controlId": "nav-up","x": 0.43167,"y": 0.37417,"width": 0.07833,"height": 0.05167,"upAngle": -98},
+            {"controlId": "beacon-up","x": 0.5475,"y": 0.36917,"width": 0.07833,"height": 0.0525,"upAngle": -98},
+            {"controlId": "wing-up","x": 0.65917,"y": 0.35917,"width": 0.07833,"height": 0.05333,"upAngle": -98},
+            {"controlId": "runway-turnoff-up","x": 0.47833,"y": 0.675,"width": 0.07833,"height": 0.05583,"upAngle": -98},
+            {"controlId": "landing-light-up","x": 0.5925,"y": 0.65917,"width": 0.07833,"height": 0.05667,"upAngle": -98},
+            {"controlId": "taxi-light-up","x": 0.69667,"y": 0.64583,"width": 0.07833,"height": 0.05667,"upAngle": -98}
           ]
         }
       ],
@@ -305,9 +305,9 @@
           "image": "Hardware/Images/virpil-vector-engine-mcp-plate-cutout.png",
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-003_01.jpg?v=1785904152",
           "hotspots": [
-            {"controlId": "engine-master-1-up","x": 0.41667,"y": 0.35,"width": 0.07917,"height": 0.05583},
-            {"controlId": "engine-master-2-up","x": 0.525,"y": 0.34333,"width": 0.07917,"height": 0.05583},
-            {"controlId": "engine-selector-left","x": 0.65083,"y": 0.33583,"width": 0.07917,"height": 0.05583},
+            {"controlId": "engine-master-1-up","x": 0.41667,"y": 0.35,"width": 0.07917,"height": 0.05583,"upAngle": -98},
+            {"controlId": "engine-master-2-up","x": 0.525,"y": 0.34333,"width": 0.07917,"height": 0.05583,"upAngle": -98},
+            {"controlId": "engine-selector-left","x": 0.65083,"y": 0.33583,"width": 0.07917,"height": 0.05583,"rightAngle": -5},
             {"controlId": "starter-off","x": 0.56333,"y": 0.67583,"width": 0.135,"height": 0.08333}
           ]
         }
@@ -319,9 +319,9 @@
         {"id": "engine-master-2-up","name": "Engine master 2 ON","kind": "Button","location": "engine-master-2", "isLatchingSwitch": true},
         {"id": "engine-master-2-center","name": "Engine master 2 center","kind": "Button","location": "engine-master-2", "isLatchingSwitch": true},
         {"id": "engine-master-2-down","name": "Engine master 2 OFF","kind": "Button","location": "engine-master-2", "isLatchingSwitch": true},
-        {"id": "engine-selector-left","name": "Engine selector L","kind": "Button","location": "engine-selector", "isLatchingSwitch": true},
+        {"id": "engine-selector-left","name": "Engine selector L","kind": "Button","location": "engine-selector", "isLatchingSwitch": true,"gestureLabel": "Left"},
         {"id": "engine-selector-both","name": "Engine selector BOTH","kind": "Button","location": "engine-selector", "isLatchingSwitch": true},
-        {"id": "engine-selector-right","name": "Engine selector R","kind": "Button","location": "engine-selector", "isLatchingSwitch": true},
+        {"id": "engine-selector-right","name": "Engine selector R","kind": "Button","location": "engine-selector", "isLatchingSwitch": true,"gestureLabel": "Right"},
         {"id": "starter-off","name": "Starter dial OFF","kind": "Button","location": "starter", "isLatchingSwitch": true},
         {"id": "starter-crank","name": "Starter dial CRANK","kind": "Button","location": "starter", "isLatchingSwitch": true},
         {"id": "starter-norm","name": "Starter dial NORM","kind": "Button","location": "starter", "isLatchingSwitch": true},

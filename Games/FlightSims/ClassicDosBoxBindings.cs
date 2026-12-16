@@ -10,6 +10,7 @@ internal sealed partial class ClassicDosBoxBindings
 {
     internal const string Map = "DOSBox";
     private const int MaxHostButtons = 32;
+    private static readonly string[] Directions = ["up", "right", "down", "left"];
     private readonly string _path;
     private readonly byte[]? _original;
     private readonly string _newline;
@@ -74,6 +75,30 @@ internal sealed partial class ClassicDosBoxBindings
         }
     }
 
+    internal string? KeyboardShortcut(string action)
+    {
+        foreach (var input in _rows.Where(row => row.Event == action).SelectMany(row => row.Inputs))
+        {
+            string[] fields = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (fields is not ["key", var number] || !int.TryParse(number, out int code))
+                continue;
+            var name = code switch
+            {
+                >= 97 and <= 122 or >= 48 and <= 57 => ((char)code).ToString(),
+                >= 282 and <= 293 => $"F{code - 281}",
+                >= 256 and <= 265 => $"Pad-{code - 256}",
+                8 => "Backspace", 9 => "Tab", 13 => "Enter", 27 => "Escape", 32 => "Space",
+                39 => "quote", 44 => "comma", 45 => "minus", 46 => "period", 59 => "semicolon",
+                61 => "equals", 91 => "lbracket", 92 => "backslash", 93 => "rbracket",
+                127 => "delete", 267 => "Pad-/", 268 => "Pad-*", 277 => "insert", 278 => "home",
+                279 => "end", 280 => "pageup", 281 => "pagedown", _ => null
+            };
+            if (name is not null)
+                return name;
+        }
+        return null;
+    }
+
     public IReadOnlyList<GameBinding> Bindings(IEnumerable<GameAction> actions)
     {
         var matches = new List<GameBinding>();
@@ -85,6 +110,9 @@ internal sealed partial class ClassicDosBoxBindings
                 var button = HostButton().Match(input);
                 if (!action.IsAxis && button.Success)
                     matches.Add(new GameBinding(Map, action.Id, $"button{1 + int.Parse(button.Groups[1].Value, CultureInfo.InvariantCulture)}"));
+                if (!action.IsAxis && input.StartsWith("stick_0 hat 0 ", StringComparison.Ordinal) &&
+                    input.Length == 15 && Array.IndexOf(new[] { '1', '2', '4', '8' }, input[^1]) is int direction && direction >= 0)
+                    matches.Add(new GameBinding(Map, action.Id, InputSignal.Hat(1, Directions[direction]).Token));
                 var axis = HostAxis().Match(input);
                 if (action.IsAxis && axis.Success && input.EndsWith('0') && _rows.Any(row =>
                     row.Event == action.Id + "+" && row.Inputs.Contains(input[..^1] + "1", StringComparer.Ordinal)))
@@ -102,13 +130,15 @@ internal sealed partial class ClassicDosBoxBindings
         {
             MapInput(action.Id, $"stick_0 button {input.Index - 1}", remove);
         }
+        else if (input is { Kind: "hat", Index: 1 } && !action.IsAxis && Array.IndexOf(Directions, input.Direction) is int direction && direction >= 0)
+            MapInput(action.Id, $"stick_0 hat 0 {1 << direction}", remove);
         else if (input is { Kind: "axis", Index: 1 or 2 } && action.IsAxis)
         {
             MapInput(action.Id + "-", $"stick_0 axis {input.Index - 1} 0", remove, replaceAxis: true);
             MapInput(action.Id + "+", $"stick_0 axis {input.Index - 1} 1", remove, replaceAxis: true);
         }
         else
-            throw new InvalidOperationException("DOSBox direct mapping supports buttons 1–32 and the physical X and Y axes.");
+            throw new InvalidOperationException("DOSBox direct mapping supports buttons 1–32, the first POV hat and the physical X and Y axes.");
     }
 
     private void MapInput(string destination, string input, bool remove, bool replaceAxis = false)

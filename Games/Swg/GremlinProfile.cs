@@ -7,6 +7,12 @@ namespace VisualControlsBinder.Games;
 public sealed record GremlinDevice(Guid Id, string Name);
 public sealed record GremlinOutput(int DeviceId, string Kind, int InputId)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int HatAngle { get; init; }
+    internal static IEnumerable<GremlinOutput> HatDirections(int device, int index) =>
+        Enumerable.Range(0, 4).Select(i => new GremlinOutput(device, "hat", index) { HatAngle = i * 9000 });
+    internal string Direction => HatAngle switch { 0 => "up", 9000 => "right", 18000 => "down", 27000 => "left", _ => "" };
+
     private static readonly string[] AxisNames = ["X", "Y", "Z", "Rx", "Ry", "Rz", "Slider 1", "Slider 2"];
 
     internal static string AxisLabel(int index) => index >= 1 && index <= AxisNames.Length
@@ -16,7 +22,7 @@ public sealed record GremlinOutput(int DeviceId, string Kind, int InputId)
     {
         "axis" => AxisLabel(InputId),
         "button" => $"Button {InputId}",
-        "hat" => $"POV {InputId}",
+        "hat" => $"POV {InputId} {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Direction)}",
         _ => $"{Kind} {InputId}"
     };
 

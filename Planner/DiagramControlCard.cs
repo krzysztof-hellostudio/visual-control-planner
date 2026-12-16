@@ -8,28 +8,13 @@ namespace VisualControlsBinder.Planner;
 
 internal static class DiagramControlCard
 {
-    private static readonly (string Direction, int Row, int Column, string Glyph)[] HatCells =
-    [
-        ("up", 0, 1, "▲"),
-        ("left", 1, 0, "◀"),
-        ("press", 1, 1, "●"),
-        ("right", 1, 2, "▶"),
-        ("down", 2, 1, "▼")
-    ];
-
     private static readonly Brush Mode2 = ColorBrush(183, 211, 218);
     private static readonly Brush Mode3 = ColorBrush(232, 196, 127);
     private static readonly Brush Mode4 = ColorBrush(179, 206, 162);
     private static readonly Brush Mode5 = ColorBrush(211, 190, 217);
 
-    public static bool IsDirectionalHat(IReadOnlyList<HardwareControl> gestures)
-    {
-        if (gestures.Count is < 4 or > 5)
-            return false;
-        var directions = gestures.Select(gesture => Suffix(gesture.Id)).ToHashSet(StringComparer.Ordinal);
-        return directions.Count == gestures.Count && directions.IsSupersetOf(["up", "right", "down", "left"]) &&
-            directions.All(direction => HatCells.Any(cell => cell.Direction == direction));
-    }
+    public static bool IsDirectionalHat(IReadOnlyList<HardwareControl> gestures) => ControlGesture.IsHat(gestures);
+
 
     public static FrameworkElement Create(IReadOnlyList<HardwareControl> gestures, IReadOnlyList<DiagramBinding> rows,
         string? heading = null, int? marker = null)
@@ -77,8 +62,8 @@ internal static class DiagramControlCard
             cross.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             cross.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         }
-        var directions = gestures.ToDictionary(gesture => Suffix(gesture.Id), StringComparer.Ordinal);
-        foreach (var (direction, row, column, glyph) in HatCells)
+        var directions = gestures.ToDictionary(gesture => ControlGesture.Part(gesture), StringComparer.Ordinal);
+        foreach (var (direction, row, column, glyph) in ControlGesture.HatCells)
         {
             if (!directions.TryGetValue(direction, out var control))
                 continue;
@@ -112,7 +97,9 @@ internal static class DiagramControlCard
                 continue;
             if (gestures.Count > 1)
             {
-                var label = Text(ShortGesture(gesture), Resource("TextSecondary"), 10);
+                var caption = ShortGesture(gesture);
+                if (gestures.Count(item => ShortGesture(item) == caption) > 1) caption = gesture.Name;
+                var label = Text(caption, Resource("TextSecondary"), 10);
                 LimitLines(label, 12);
                 GiveDetails(label, gesture.Name);
                 label.Margin = new Thickness(2, 2, 2, 0);
@@ -235,22 +222,7 @@ internal static class DiagramControlCard
         return gesture.Name;
     }
 
-    internal static string ShortGesture(HardwareControl gesture) => gesture.GestureLabel ?? (Suffix(gesture.Id) switch
-    {
-        "first" => "First detent",
-        "second" => "Second detent",
-        "up" => "Up",
-        "down" => "Down",
-        "left" => "Left",
-        "right" => "Right",
-        "press" => "Press",
-        "center" => "Center",
-        "cw" => "Clockwise",
-        "ccw" => "Counterclockwise",
-        "x" or "horizontal" => "X axis",
-        "y" or "vertical" => "Y axis",
-        _ => gesture.Name
-    });
+    internal static string ShortGesture(HardwareControl gesture) => ControlGesture.Label(gesture);
 
     private static string Suffix(string id) => id[(id.LastIndexOf('-') + 1)..];
 

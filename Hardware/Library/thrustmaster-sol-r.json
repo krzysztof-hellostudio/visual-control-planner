@@ -232,7 +232,8 @@
               "x": 0.181572,
               "y": 0.559322,
               "width": 0.108401,
-              "height": 0.128814
+              "height": 0.128814,
+              "arcAngle": 180
             },
             {
               "controlId": "selector-1",
@@ -587,21 +588,27 @@
               "x": 0.691466,
               "y": 0.144543,
               "width": 0.070022,
-              "height": 0.106195
+              "height": 0.106195,
+              "rightAngle": 7,
+              "upAngle": -79
             },
             {
               "controlId": "upper-hat-up",
               "x": 0.658643,
               "y": 0.268437,
               "width": 0.087527,
-              "height": 0.112094
+              "height": 0.112094,
+              "rightAngle": 7,
+              "upAngle": -79
             },
             {
               "controlId": "lower-hat-up",
               "x": 0.656455,
               "y": 0.415929,
               "width": 0.087527,
-              "height": 0.106195
+              "height": 0.106195,
+              "rightAngle": 7,
+              "upAngle": -79
             },
             {
               "controlId": "button-1",
@@ -630,21 +637,22 @@
               "x": 0.451613,
               "y": 0.303763,
               "width": 0.064516,
-              "height": 0.104839
+              "height": 0.104839,
+              "upAngle": -74
             },
             {
               "controlId": "button-2",
-              "x": 0.544086,
-              "y": 0.33871,
-              "width": 0.047312,
-              "height": 0.056452
-            },
-            {
-              "controlId": "button-3",
               "x": 0.610753,
               "y": 0.384409,
               "width": 0.049462,
               "height": 0.05914
+            },
+            {
+              "controlId": "button-3",
+              "x": 0.544086,
+              "y": 0.33871,
+              "width": 0.047312,
+              "height": 0.056452
             },
             {
               "controlId": "antenna",

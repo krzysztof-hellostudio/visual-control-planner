@@ -37,22 +37,22 @@
       "views": [
         {"id": "modern-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-right-index-photo", "name": "Mk.II right index ministick", "image": "Hardware/Images/vkb-stecs-modern-right-index-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -64,16 +64,21 @@
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "modern-aft-triggers", "name": "Left and right aft trigger paddles", "image": "Hardware/Images/vkb-stecs-modern-mini-aft-paddles-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=1200",
          "hotspots": [
            {"controlId": "left-trigger-aft", "x": 0.6513, "y": 0.4068, "width": 0.0881, "height": 0.2627},
            {"controlId": "right-aft-trigger", "x": 0.4636, "y": 0.3729, "width": 0.092, "height": 0.2797}
          ]},
-        {"id": "modern-right-module-bank", "name": "Right grip swappable module bank", "image": "Hardware/Images/vkb-stecs-modern-standard-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=900",
+        {"id": "modern-right-module-bank", "name": "Right grip · MB1 and MB2", "image": "Hardware/Images/vkb-stecs-modern-standard-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=900",
          "hotspots": [
-           {"controlId": "right-hat-a-push", "x": 0.475, "y": 0.488, "width": 0.238, "height": 0.211}
+           {"controlId": "right-hat-a-push", "x": 0.47701, "y": 0.48889, "width": 0.22414, "height": 0.22222, "rightAngle": 180},
+           {"controlId": "right-hat-b-push", "x": 0.74138, "y": 0.53333, "width": 0.22414, "height": 0.23333, "rightAngle": 180}
+         ]},
+        {"id": "modern-right-button-modules", "name": "Optional button modules · A–D", "image": "Hardware/Images/vkb-stecs-modern-standard-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-button-a", "x": 0.60920, "y": 0.51111, "width": 0.48276, "height": 0.26667}
          ]},
         {"id": "modern-right-thumb-wheel", "name": "Right grip thumb wheel", "image": "Hardware/Images/vkb-stecs-modern-right-thumb-wheel-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -94,10 +99,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "right-forward-trigger", "name": "Right grip forward trigger", "kind": "Button"},
         {"id": "right-aft-trigger", "name": "Right grip aft trigger", "kind": "Button"},
         {"id": "right-thumb-wheel", "name": "Right grip thumb wheel axis", "kind": "Axis"},
@@ -107,16 +112,16 @@
         {"id": "right-ots-x", "name": "Optional OTS ministick X axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-y", "name": "Optional OTS ministick Y axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-push", "name": "Optional OTS ministick push", "kind": "Button", "location": "right-ots"},
-        {"id": "right-hat-a-push", "name": "Right grip hat A push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-up", "name": "Right grip hat A up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-down", "name": "Right grip hat A down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-left", "name": "Right grip hat A left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-right", "name": "Right grip hat A right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-push", "name": "Right grip hat B push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-up", "name": "Right grip hat B up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-down", "name": "Right grip hat B down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-left", "name": "Right grip hat B left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-right", "name": "Right grip hat B right", "kind": "Button", "location": "right-module-bank"},
+        {"id": "right-hat-a-push", "name": "MB1 hat push", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-up", "name": "MB1 hat up", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-down", "name": "MB1 hat down", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-left", "name": "MB1 hat left", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-right", "name": "MB1 hat right", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-b-push", "name": "MB2 hat push", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-up", "name": "MB2 hat up", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-down", "name": "MB2 hat down", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-left", "name": "MB2 hat left", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-right", "name": "MB2 hat right", "kind": "Button", "location": "right-hat-b"},
         {"id": "right-button-a", "name": "Right grip button A", "kind": "Button", "location": "right-module-bank"},
         {"id": "right-button-b", "name": "Right grip button B", "kind": "Button", "location": "right-module-bank"},
         {"id": "right-button-c", "name": "Right grip button C", "kind": "Button", "location": "right-module-bank"},
@@ -138,13 +143,13 @@
         {"id": "space-left-grip", "name": "Left Space grip", "image": "Hardware/Images/vkb-stecs-space-left-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-LH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.4515789473684211, "y": 0.8262626262626263, "width": 0.22105263157894736, "height": 0.20202020202020204},
-           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567},
-           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273},
+           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273, "rightAngle": 9, "upAngle": -72},
+           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567, "rightAngle": -11, "upAngle": -103},
+           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273, "upAngle": -101},
            {"controlId": "grip-b1", "x": 0.7273684210526316, "y": 0.4343434343434344, "width": 0.06526315789473684, "height": 0.11717171717171718},
            {"controlId": "grip-b2", "x": 0.588421052631579, "y": 0.5616161616161616, "width": 0.07052631578947369, "height": 0.11515151515151516},
-           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516}
+           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536, "forwardAngle": -66},
+           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516, "rightAngle": 12}
          ]},
         {"id": "space-left-trigger", "name": "Left Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-left-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-L_01_1200.webp?width=900",
          "hotspots": [
@@ -183,8 +188,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -215,13 +220,13 @@
         {"id": "space-right-grip", "name": "Right Space grip", "image": "Hardware/Images/vkb-stecs-space-right-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-RH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.548421052631579, "y": 0.802020202020202, "width": 0.18947368421052632, "height": 0.20808080808080806},
-           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596},
-           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525},
+           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273, "rightAngle": -9, "upAngle": -108},
+           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596, "rightAngle": 11, "upAngle": -77},
+           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525, "upAngle": -79},
            {"controlId": "grip-b1", "x": 0.2673684210526316, "y": 0.4181818181818182, "width": 0.06526315789473684, "height": 0.11515151515151516},
            {"controlId": "grip-b2", "x": 0.42526315789473684, "y": 0.5151515151515151, "width": 0.07263157894736844, "height": 0.11111111111111112},
-           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122}
+           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536, "forwardAngle": -114},
+           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122, "rightAngle": -12}
          ]},
         {"id": "space-right-trigger", "name": "Right Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-right-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-R_01_1200.webp?width=900",
          "hotspots": [
@@ -260,8 +265,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -295,22 +300,22 @@
       "views": [
         {"id": "modern-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-right-index-photo", "name": "Mk.II right index ministick", "image": "Hardware/Images/vkb-stecs-modern-right-index-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -322,7 +327,7 @@
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "atem", "name": "ATEM panel", "image": "Hardware/Images/vkb-stecs-atem.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-ATEM-v1.0_acb05368-4f92-479a-a89c-1563ffa23cd5.pdf?v=1769327159",
          "hotspots": [
@@ -339,9 +344,14 @@
            {"controlId": "left-trigger-aft", "x": 0.6513, "y": 0.4068, "width": 0.0881, "height": 0.2627},
            {"controlId": "right-aft-trigger", "x": 0.4636, "y": 0.3729, "width": 0.092, "height": 0.2797}
          ]},
-        {"id": "modern-right-module-bank", "name": "Right grip swappable module bank", "image": "Hardware/Images/vkb-stecs-modern-standard-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=900",
+        {"id": "modern-right-module-bank", "name": "Right grip · MB1 and MB2", "image": "Hardware/Images/vkb-stecs-modern-standard-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=900",
          "hotspots": [
-           {"controlId": "right-hat-a-push", "x": 0.475, "y": 0.488, "width": 0.238, "height": 0.211}
+           {"controlId": "right-hat-a-push", "x": 0.47701, "y": 0.48889, "width": 0.22414, "height": 0.22222, "rightAngle": 180},
+           {"controlId": "right-hat-b-push", "x": 0.74138, "y": 0.53333, "width": 0.22414, "height": 0.23333, "rightAngle": 180}
+         ]},
+        {"id": "modern-right-button-modules", "name": "Optional button modules · A–D", "image": "Hardware/Images/vkb-stecs-modern-standard-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-button-a", "x": 0.60920, "y": 0.51111, "width": 0.48276, "height": 0.26667}
          ]},
         {"id": "modern-right-thumb-wheel", "name": "Right grip thumb wheel", "image": "Hardware/Images/vkb-stecs-modern-right-thumb-wheel-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -362,10 +372,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "right-forward-trigger", "name": "Right grip forward trigger", "kind": "Button"},
         {"id": "right-aft-trigger", "name": "Right grip aft trigger", "kind": "Button"},
         {"id": "right-thumb-wheel", "name": "Right grip thumb wheel axis", "kind": "Axis"},
@@ -375,16 +385,16 @@
         {"id": "right-ots-x", "name": "Optional OTS ministick X axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-y", "name": "Optional OTS ministick Y axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-push", "name": "Optional OTS ministick push", "kind": "Button", "location": "right-ots"},
-        {"id": "right-hat-a-push", "name": "Right grip hat A push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-up", "name": "Right grip hat A up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-down", "name": "Right grip hat A down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-left", "name": "Right grip hat A left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-right", "name": "Right grip hat A right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-push", "name": "Right grip hat B push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-up", "name": "Right grip hat B up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-down", "name": "Right grip hat B down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-left", "name": "Right grip hat B left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-right", "name": "Right grip hat B right", "kind": "Button", "location": "right-module-bank"},
+        {"id": "right-hat-a-push", "name": "MB1 hat push", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-up", "name": "MB1 hat up", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-down", "name": "MB1 hat down", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-left", "name": "MB1 hat left", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-right", "name": "MB1 hat right", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-b-push", "name": "MB2 hat push", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-up", "name": "MB2 hat up", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-down", "name": "MB2 hat down", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-left", "name": "MB2 hat left", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-right", "name": "MB2 hat right", "kind": "Button", "location": "right-hat-b"},
         {"id": "right-button-a", "name": "Right grip button A", "kind": "Button", "location": "right-module-bank"},
         {"id": "right-button-b", "name": "Right grip button B", "kind": "Button", "location": "right-module-bank"},
         {"id": "right-button-c", "name": "Right grip button C", "kind": "Button", "location": "right-module-bank"},
@@ -421,13 +431,13 @@
         {"id": "space-left-grip", "name": "Left Space grip", "image": "Hardware/Images/vkb-stecs-space-left-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-LH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.4515789473684211, "y": 0.8262626262626263, "width": 0.22105263157894736, "height": 0.20202020202020204},
-           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567},
-           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273},
+           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273, "rightAngle": 9, "upAngle": -72},
+           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567, "rightAngle": -11, "upAngle": -103},
+           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273, "upAngle": -101},
            {"controlId": "grip-b1", "x": 0.7273684210526316, "y": 0.4343434343434344, "width": 0.06526315789473684, "height": 0.11717171717171718},
            {"controlId": "grip-b2", "x": 0.588421052631579, "y": 0.5616161616161616, "width": 0.07052631578947369, "height": 0.11515151515151516},
-           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516}
+           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536, "forwardAngle": -66},
+           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516, "rightAngle": 12}
          ]},
         {"id": "space-left-trigger", "name": "Left Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-left-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-L_01_1200.webp?width=900",
          "hotspots": [
@@ -476,8 +486,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -523,13 +533,13 @@
         {"id": "space-right-grip", "name": "Right Space grip", "image": "Hardware/Images/vkb-stecs-space-right-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-RH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.548421052631579, "y": 0.802020202020202, "width": 0.18947368421052632, "height": 0.20808080808080806},
-           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596},
-           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525},
+           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273, "rightAngle": -9, "upAngle": -108},
+           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596, "rightAngle": 11, "upAngle": -77},
+           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525, "upAngle": -79},
            {"controlId": "grip-b1", "x": 0.2673684210526316, "y": 0.4181818181818182, "width": 0.06526315789473684, "height": 0.11515151515151516},
            {"controlId": "grip-b2", "x": 0.42526315789473684, "y": 0.5151515151515151, "width": 0.07263157894736844, "height": 0.11111111111111112},
-           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122}
+           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536, "forwardAngle": -114},
+           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122, "rightAngle": -12}
          ]},
         {"id": "space-right-trigger", "name": "Right Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-right-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-R_01_1200.webp?width=900",
          "hotspots": [
@@ -578,8 +588,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -626,22 +636,22 @@
       "views": [
         {"id": "modern-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-right-index-photo", "name": "Mk.II right index ministick", "image": "Hardware/Images/vkb-stecs-modern-right-index-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -653,7 +663,7 @@
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "stem", "name": "STEM panel", "image": "Hardware/Images/vkb-stecs-stem.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-STEM-v1.0_1d344eed-eb3d-4326-bff2-541f981d4e2a.pdf?v=1769327160",
          "hotspots": [
@@ -677,9 +687,22 @@
            {"controlId": "left-trigger-aft", "x": 0.641, "y": 0.4646, "width": 0.1026, "height": 0.2727},
            {"controlId": "right-aft-trigger", "x": 0.4786, "y": 0.4141, "width": 0.1026, "height": 0.303}
          ]},
-        {"id": "modern-right-module-bank", "name": "Right grip swappable module bank", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+        {"id": "modern-right-module-bank", "name": "Right grip · MB1 and MB2", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
          "hotspots": [
-           {"controlId": "right-hat-a-push", "x": 0.459, "y": 0.379, "width": 0.212, "height": 0.197}
+           {"controlId": "right-hat-a-push", "x": 0.45402, "y": 0.38043, "width": 0.20115, "height": 0.19022, "rightAngle": 180},
+           {"controlId": "right-hat-b-push", "x": 0.68391, "y": 0.42391, "width": 0.19540, "height": 0.20652, "rightAngle": 180}
+         ]},
+        {"id": "modern-right-hat-c", "name": "Optional module · Hat C", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-hat-c-push", "x": 0.56897, "y": 0.40217, "width": 0.44828, "height": 0.26087, "rightAngle": 180}
+         ]},
+        {"id": "modern-right-rocker", "name": "Optional module · Rocker", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-rocker-push", "x": 0.56897, "y": 0.40217, "width": 0.44828, "height": 0.26087}
+         ]},
+        {"id": "modern-right-button-modules", "name": "Optional button modules · A–B", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-button-a", "x": 0.56897, "y": 0.40217, "width": 0.44828, "height": 0.26087}
          ]},
         {"id": "modern-right-thumb-wheel", "name": "Right grip thumb wheel", "image": "Hardware/Images/vkb-stecs-modern-right-thumb-wheel-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -700,10 +723,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "right-forward-trigger", "name": "Right grip forward trigger", "kind": "Button"},
         {"id": "right-aft-trigger", "name": "Right grip aft trigger", "kind": "Button"},
         {"id": "right-thumb-wheel", "name": "Right grip thumb wheel axis", "kind": "Axis"},
@@ -713,24 +736,24 @@
         {"id": "right-ots-x", "name": "Optional OTS ministick X axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-y", "name": "Optional OTS ministick Y axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-push", "name": "Optional OTS ministick push", "kind": "Button", "location": "right-ots"},
-        {"id": "right-hat-a-push", "name": "Right grip hat A push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-up", "name": "Right grip hat A up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-down", "name": "Right grip hat A down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-left", "name": "Right grip hat A left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-right", "name": "Right grip hat A right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-push", "name": "Right grip hat B push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-up", "name": "Right grip hat B up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-down", "name": "Right grip hat B down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-left", "name": "Right grip hat B left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-right", "name": "Right grip hat B right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-push", "name": "Right grip hat C push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-up", "name": "Right grip hat C up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-down", "name": "Right grip hat C down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-left", "name": "Right grip hat C left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-right", "name": "Right grip hat C right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-rocker-push", "name": "Right grip rocker push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-rocker-up", "name": "Right grip rocker up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-rocker-down", "name": "Right grip rocker down", "kind": "Button", "location": "right-module-bank"},
+        {"id": "right-hat-a-push", "name": "MB1 hat push", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-up", "name": "MB1 hat up", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-down", "name": "MB1 hat down", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-left", "name": "MB1 hat left", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-right", "name": "MB1 hat right", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-b-push", "name": "MB2 hat push", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-up", "name": "MB2 hat up", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-down", "name": "MB2 hat down", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-left", "name": "MB2 hat left", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-right", "name": "MB2 hat right", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-c-push", "name": "Right grip hat C push", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-up", "name": "Right grip hat C up", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-down", "name": "Right grip hat C down", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-left", "name": "Right grip hat C left", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-right", "name": "Right grip hat C right", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-rocker-push", "name": "Right grip rocker push", "kind": "Button", "location": "right-rocker"},
+        {"id": "right-rocker-up", "name": "Right grip rocker up", "kind": "Button", "location": "right-rocker"},
+        {"id": "right-rocker-down", "name": "Right grip rocker down", "kind": "Button", "location": "right-rocker"},
         {"id": "right-button-a", "name": "Right grip button A", "kind": "Button", "location": "right-module-bank"},
         {"id": "right-button-b", "name": "Right grip button B", "kind": "Button", "location": "right-module-bank"},
         {"id": "stem-toggle-up", "name": "STEM toggle up", "kind": "Button", "location": "stem-toggle"},
@@ -778,13 +801,13 @@
         {"id": "space-left-grip", "name": "Left Space grip", "image": "Hardware/Images/vkb-stecs-space-left-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-LH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.4515789473684211, "y": 0.8262626262626263, "width": 0.22105263157894736, "height": 0.20202020202020204},
-           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567},
-           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273},
+           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273, "rightAngle": 9, "upAngle": -72},
+           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567, "rightAngle": -11, "upAngle": -103},
+           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273, "upAngle": -101},
            {"controlId": "grip-b1", "x": 0.7273684210526316, "y": 0.4343434343434344, "width": 0.06526315789473684, "height": 0.11717171717171718},
            {"controlId": "grip-b2", "x": 0.588421052631579, "y": 0.5616161616161616, "width": 0.07052631578947369, "height": 0.11515151515151516},
-           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516}
+           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536, "forwardAngle": -66},
+           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516, "rightAngle": 12}
          ]},
         {"id": "space-left-trigger", "name": "Left Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-left-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-L_01_1200.webp?width=900",
          "hotspots": [
@@ -840,8 +863,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -900,13 +923,13 @@
         {"id": "space-right-grip", "name": "Right Space grip", "image": "Hardware/Images/vkb-stecs-space-right-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-RH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.548421052631579, "y": 0.802020202020202, "width": 0.18947368421052632, "height": 0.20808080808080806},
-           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596},
-           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525},
+           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273, "rightAngle": -9, "upAngle": -108},
+           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596, "rightAngle": 11, "upAngle": -77},
+           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525, "upAngle": -79},
            {"controlId": "grip-b1", "x": 0.2673684210526316, "y": 0.4181818181818182, "width": 0.06526315789473684, "height": 0.11515151515151516},
            {"controlId": "grip-b2", "x": 0.42526315789473684, "y": 0.5151515151515151, "width": 0.07263157894736844, "height": 0.11111111111111112},
-           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122}
+           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536, "forwardAngle": -114},
+           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122, "rightAngle": -12}
          ]},
         {"id": "space-right-trigger", "name": "Right Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-right-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-R_01_1200.webp?width=900",
          "hotspots": [
@@ -962,8 +985,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -1025,22 +1048,22 @@
       "views": [
         {"id": "modern-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-right-index-photo", "name": "Mk.II right index ministick", "image": "Hardware/Images/vkb-stecs-modern-right-index-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -1052,7 +1075,7 @@
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "atem", "name": "ATEM panel", "image": "Hardware/Images/vkb-stecs-atem.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-ATEM-v1.0_acb05368-4f92-479a-a89c-1563ffa23cd5.pdf?v=1769327159",
          "hotspots": [
@@ -1086,9 +1109,22 @@
            {"controlId": "left-trigger-aft", "x": 0.641, "y": 0.4646, "width": 0.1026, "height": 0.2727},
            {"controlId": "right-aft-trigger", "x": 0.4786, "y": 0.4141, "width": 0.1026, "height": 0.303}
          ]},
-        {"id": "modern-right-module-bank", "name": "Right grip swappable module bank", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+        {"id": "modern-right-module-bank", "name": "Right grip · MB1 and MB2", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
          "hotspots": [
-           {"controlId": "right-hat-a-push", "x": 0.459, "y": 0.379, "width": 0.212, "height": 0.197}
+           {"controlId": "right-hat-a-push", "x": 0.45402, "y": 0.38043, "width": 0.20115, "height": 0.19022, "rightAngle": 180},
+           {"controlId": "right-hat-b-push", "x": 0.68391, "y": 0.42391, "width": 0.19540, "height": 0.20652, "rightAngle": 180}
+         ]},
+        {"id": "modern-right-hat-c", "name": "Optional module · Hat C", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-hat-c-push", "x": 0.56897, "y": 0.40217, "width": 0.44828, "height": 0.26087, "rightAngle": 180}
+         ]},
+        {"id": "modern-right-rocker", "name": "Optional module · Rocker", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-rocker-push", "x": 0.56897, "y": 0.40217, "width": 0.44828, "height": 0.26087}
+         ]},
+        {"id": "modern-right-button-modules", "name": "Optional button modules · A–B", "image": "Hardware/Images/vkb-stecs-modern-premium-module-bank-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_02.webp?width=900",
+         "hotspots": [
+           {"controlId": "right-button-a", "x": 0.56897, "y": 0.40217, "width": 0.44828, "height": 0.26087}
          ]},
         {"id": "modern-right-thumb-wheel", "name": "Right grip thumb wheel", "image": "Hardware/Images/vkb-stecs-modern-right-thumb-wheel-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
@@ -1109,10 +1145,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "right-forward-trigger", "name": "Right grip forward trigger", "kind": "Button"},
         {"id": "right-aft-trigger", "name": "Right grip aft trigger", "kind": "Button"},
         {"id": "right-thumb-wheel", "name": "Right grip thumb wheel axis", "kind": "Axis"},
@@ -1122,24 +1158,24 @@
         {"id": "right-ots-x", "name": "Optional OTS ministick X axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-y", "name": "Optional OTS ministick Y axis", "kind": "Axis", "location": "right-ots"},
         {"id": "right-ots-push", "name": "Optional OTS ministick push", "kind": "Button", "location": "right-ots"},
-        {"id": "right-hat-a-push", "name": "Right grip hat A push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-up", "name": "Right grip hat A up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-down", "name": "Right grip hat A down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-left", "name": "Right grip hat A left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-a-right", "name": "Right grip hat A right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-push", "name": "Right grip hat B push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-up", "name": "Right grip hat B up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-down", "name": "Right grip hat B down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-left", "name": "Right grip hat B left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-b-right", "name": "Right grip hat B right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-push", "name": "Right grip hat C push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-up", "name": "Right grip hat C up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-down", "name": "Right grip hat C down", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-left", "name": "Right grip hat C left", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-hat-c-right", "name": "Right grip hat C right", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-rocker-push", "name": "Right grip rocker push", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-rocker-up", "name": "Right grip rocker up", "kind": "Button", "location": "right-module-bank"},
-        {"id": "right-rocker-down", "name": "Right grip rocker down", "kind": "Button", "location": "right-module-bank"},
+        {"id": "right-hat-a-push", "name": "MB1 hat push", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-up", "name": "MB1 hat up", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-down", "name": "MB1 hat down", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-left", "name": "MB1 hat left", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-a-right", "name": "MB1 hat right", "kind": "Button", "location": "right-hat-a"},
+        {"id": "right-hat-b-push", "name": "MB2 hat push", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-up", "name": "MB2 hat up", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-down", "name": "MB2 hat down", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-left", "name": "MB2 hat left", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-b-right", "name": "MB2 hat right", "kind": "Button", "location": "right-hat-b"},
+        {"id": "right-hat-c-push", "name": "Right grip hat C push", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-up", "name": "Right grip hat C up", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-down", "name": "Right grip hat C down", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-left", "name": "Right grip hat C left", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-hat-c-right", "name": "Right grip hat C right", "kind": "Button", "location": "right-hat-c"},
+        {"id": "right-rocker-push", "name": "Right grip rocker push", "kind": "Button", "location": "right-rocker"},
+        {"id": "right-rocker-up", "name": "Right grip rocker up", "kind": "Button", "location": "right-rocker"},
+        {"id": "right-rocker-down", "name": "Right grip rocker down", "kind": "Button", "location": "right-rocker"},
         {"id": "right-button-a", "name": "Right grip button A", "kind": "Button", "location": "right-module-bank"},
         {"id": "right-button-b", "name": "Right grip button B", "kind": "Button", "location": "right-module-bank"},
         {"id": "atem-armed", "name": "ATEM guarded ARMED button", "kind": "Button"},
@@ -1202,13 +1238,13 @@
         {"id": "space-left-grip", "name": "Left Space grip", "image": "Hardware/Images/vkb-stecs-space-left-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-LH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.4515789473684211, "y": 0.8262626262626263, "width": 0.22105263157894736, "height": 0.20202020202020204},
-           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567},
-           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273},
+           {"controlId": "pointer-hat-push", "x": 0.888421052631579, "y": 0.11515151515151514, "width": 0.10526315789473685, "height": 0.1272727272727273, "rightAngle": 9, "upAngle": -72},
+           {"controlId": "hat1-push", "x": 0.7726315789473684, "y": 0.24242424242424246, "width": 0.1, "height": 0.16565656565656567, "rightAngle": -11, "upAngle": -103},
+           {"controlId": "h1-push", "x": 0.6526315789473685, "y": 0.2747474747474748, "width": 0.07789473684210527, "height": 0.1272727272727273, "upAngle": -101},
            {"controlId": "grip-b1", "x": 0.7273684210526316, "y": 0.4343434343434344, "width": 0.06526315789473684, "height": 0.11717171717171718},
            {"controlId": "grip-b2", "x": 0.588421052631579, "y": 0.5616161616161616, "width": 0.07052631578947369, "height": 0.11515151515151516},
-           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516}
+           {"controlId": "speed-limit-push", "x": 0.7010526315789474, "y": 0.6060606060606061, "width": 0.06315789473684211, "height": 0.13535353535353536, "forwardAngle": -66},
+           {"controlId": "h2-push", "x": 0.6421052631578947, "y": 0.7474747474747475, "width": 0.08105263157894738, "height": 0.11515151515151516, "rightAngle": 12}
          ]},
         {"id": "space-left-trigger", "name": "Left Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-left-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-L_01_1200.webp?width=900",
          "hotspots": [
@@ -1274,8 +1310,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -1349,13 +1385,13 @@
         {"id": "space-right-grip", "name": "Right Space grip", "image": "Hardware/Images/vkb-stecs-space-right-grip.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-SpaceThrottleGrip-RH-v1.0.pdf?v=1769327143",
          "hotspots": [
            {"controlId": "stg-x", "x": 0.548421052631579, "y": 0.802020202020202, "width": 0.18947368421052632, "height": 0.20808080808080806},
-           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273},
-           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596},
-           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525},
+           {"controlId": "pointer-hat-push", "x": 0.08210526315789472, "y": 0.13131313131313133, "width": 0.09368421052631579, "height": 0.1272727272727273, "rightAngle": -9, "upAngle": -108},
+           {"controlId": "hat1-push", "x": 0.22105263157894736, "y": 0.24040404040404043, "width": 0.10421052631578949, "height": 0.1595959595959596, "rightAngle": 11, "upAngle": -77},
+           {"controlId": "h1-push", "x": 0.32105263157894737, "y": 0.2787878787878788, "width": 0.07789473684210527, "height": 0.12525252525252525, "upAngle": -79},
            {"controlId": "grip-b1", "x": 0.2673684210526316, "y": 0.4181818181818182, "width": 0.06526315789473684, "height": 0.11515151515151516},
            {"controlId": "grip-b2", "x": 0.42526315789473684, "y": 0.5151515151515151, "width": 0.07263157894736844, "height": 0.11111111111111112},
-           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536},
-           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122}
+           {"controlId": "speed-limit-push", "x": 0.28421052631578947, "y": 0.61010101010101, "width": 0.06631578947368422, "height": 0.13535353535353536, "forwardAngle": -114},
+           {"controlId": "h2-push", "x": 0.38105263157894737, "y": 0.7272727272727273, "width": 0.07789473684210527, "height": 0.12121212121212122, "rightAngle": -12}
          ]},
         {"id": "space-right-trigger", "name": "Right Space trigger from above", "image": "Hardware/Images/vkb-stecs-space-right-trigger.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS-Mini-STG-R_01_1200.webp?width=900",
          "hotspots": [
@@ -1421,8 +1457,8 @@
         {"id": "grip-b1", "name": "Grip B1 button", "kind": "Button"},
         {"id": "grip-b2", "name": "Grip B2 button", "kind": "Button"},
         {"id": "speed-limit-push", "name": "Speed limiter encoder push", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-cw", "name": "Speed limiter encoder clockwise", "kind": "Button", "location": "speed-limit"},
-        {"id": "speed-limit-ccw", "name": "Speed limiter encoder counterclockwise", "kind": "Button", "location": "speed-limit"},
+        {"id": "speed-limit-cw", "name": "Speed limiter wheel forward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Forward"},
+        {"id": "speed-limit-ccw", "name": "Speed limiter wheel backward", "kind": "Button", "location": "speed-limit", "gestureLabel": "Backward"},
         {"id": "h2-push", "name": "H2 push", "kind": "Button", "location": "h2"},
         {"id": "h2-left", "name": "H2 left", "kind": "Button", "location": "h2"},
         {"id": "h2-right", "name": "H2 right", "kind": "Button", "location": "h2"},
@@ -1592,37 +1628,37 @@
       "views": [
         {"id": "modern-mki-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-mki-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-mki-right-photo", "name": "Mk.I right grip modules", "image": "Hardware/Images/vkb-stecs-modern-mki-right-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
            {"controlId": "right-mki-thumb-ots-x", "x": 0.342, "y": 0.388, "width": 0.215, "height": 0.27},
            {"controlId": "right-mki-thumb-wheel", "x": 0.119, "y": 0.702, "width": 0.151, "height": 0.195},
-           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162},
-           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163},
-           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085},
-           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173},
-           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178},
+           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173, "rightAngle": 149, "upAngle": -98},
+           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178, "rightAngle": 149, "upAngle": -98},
            {"controlId": "right-mki-fixed-button", "x": 0.795, "y": 0.28, "width": 0.1, "height": 0.161}
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-mki-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-mki-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "modern-aft-triggers", "name": "Left and right aft trigger paddles", "image": "Hardware/Images/vkb-stecs-modern-mini-aft-paddles-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_02.webp?width=1200",
          "hotspots": [
@@ -1644,10 +1680,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "right-mki-thumb-ots-x", "name": "Original OTS thumb ministick X axis", "kind": "Axis", "location": "right-mki-thumb-ots"},
         {"id": "right-mki-thumb-ots-y", "name": "Original OTS thumb ministick Y axis", "kind": "Axis", "location": "right-mki-thumb-ots"},
         {"id": "right-mki-thumb-ots-push", "name": "Original OTS thumb ministick push", "kind": "Button", "location": "right-mki-thumb-ots"},
@@ -1702,37 +1738,37 @@
       "views": [
         {"id": "modern-mki-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-mki-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-mki-right-photo", "name": "Mk.I right grip modules", "image": "Hardware/Images/vkb-stecs-modern-mki-right-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
            {"controlId": "right-mki-thumb-ots-x", "x": 0.342, "y": 0.388, "width": 0.215, "height": 0.27},
            {"controlId": "right-mki-thumb-wheel", "x": 0.119, "y": 0.702, "width": 0.151, "height": 0.195},
-           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162},
-           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163},
-           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085},
-           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173},
-           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178},
+           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173, "rightAngle": 149, "upAngle": -98},
+           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178, "rightAngle": 149, "upAngle": -98},
            {"controlId": "right-mki-fixed-button", "x": 0.795, "y": 0.28, "width": 0.1, "height": 0.161}
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-mki-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-mki-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "atem", "name": "ATEM panel", "image": "Hardware/Images/vkb-stecs-atem.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-ATEM-v1.0_acb05368-4f92-479a-a89c-1563ffa23cd5.pdf?v=1769327159",
          "hotspots": [
@@ -1764,10 +1800,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "atem-armed", "name": "ATEM guarded ARMED button", "kind": "Button"},
         {"id": "atem-safe", "name": "ATEM guarded SAFE button", "kind": "Button"},
         {"id": "atem-button-1", "name": "ATEM button 1", "kind": "Button"},
@@ -1835,37 +1871,37 @@
       "views": [
         {"id": "modern-mki-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-mki-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-mki-right-photo", "name": "Mk.I right grip modules", "image": "Hardware/Images/vkb-stecs-modern-mki-right-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
            {"controlId": "right-mki-thumb-ots-x", "x": 0.342, "y": 0.388, "width": 0.215, "height": 0.27},
            {"controlId": "right-mki-thumb-wheel", "x": 0.119, "y": 0.702, "width": 0.151, "height": 0.195},
-           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162},
-           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163},
-           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085},
-           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173},
-           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178},
+           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173, "rightAngle": 149, "upAngle": -98},
+           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178, "rightAngle": 149, "upAngle": -98},
            {"controlId": "right-mki-fixed-button", "x": 0.795, "y": 0.28, "width": 0.1, "height": 0.161}
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-mki-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-mki-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "stem", "name": "STEM panel", "image": "Hardware/Images/vkb-stecs-stem.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-STEM-v1.0_1d344eed-eb3d-4326-bff2-541f981d4e2a.pdf?v=1769327160",
          "hotspots": [
@@ -1904,10 +1940,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "stem-toggle-up", "name": "STEM toggle up", "kind": "Button", "location": "stem-toggle"},
         {"id": "stem-toggle-down", "name": "STEM toggle down", "kind": "Button", "location": "stem-toggle"},
         {"id": "stem-gear-up", "name": "STEM gear lever up", "kind": "Button", "location": "stem-gear", "isLatchingSwitch": true},
@@ -1990,37 +2026,37 @@
       "views": [
         {"id": "modern-mki-base", "name": "Throttle levers and base controls", "image": "Hardware/Images/vkb-stecs-modern-mki-base.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
-           {"controlId": "throttle-left", "x": 0.63, "y": 0.207, "width": 0.13, "height": 0.22},
-           {"controlId": "throttle-right", "x": 0.549, "y": 0.358, "width": 0.13, "height": 0.22},
+           {"controlId": "throttle-left", "x": 0.703, "y": 0.123, "width": 0.094, "height": 0.144},
+           {"controlId": "throttle-right", "x": 0.582, "y": 0.237, "width": 0.098, "height": 0.15},
            {"controlId": "base-mode-1", "x": 0.332, "y": 0.291, "width": 0.111, "height": 0.203},
            {"controlId": "base-start", "x": 0.431, "y": 0.393, "width": 0.093, "height": 0.12},
            {"controlId": "base-sys", "x": 0.233, "y": 0.258, "width": 0.089, "height": 0.117}
          ]},
         {"id": "modern-left-photo", "name": "Left grip buttons and encoders", "image": "Hardware/Images/vkb-stecs-modern-left-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0571/3192/5689/files/Image_4_480x480.jpg?v=1732149333",
          "hotspots": [
-           {"controlId": "left-side-encoder-cw", "x": 0.7873831775700936, "y": 0.17457627118644062, "width": 0.21495327102803735, "height": 0.1966101694915254},
+           {"controlId": "left-side-encoder-cw", "x": 0.754, "y": 0.155, "width": 0.176, "height": 0.267, "arcAngle": -30, "arcClockwise": true},
            {"controlId": "left-button-a", "x": 0.5257009345794394, "y": 0.27118644067796605, "width": 0.1728971962616822, "height": 0.15254237288135591},
            {"controlId": "left-button-b", "x": 0.7640186915887851, "y": 0.3898305084745762, "width": 0.16355140186915887, "height": 0.13389830508474573},
-           {"controlId": "left-ring-encoder-cw", "x": 0.41588785046728977, "y": 0.5542372881355931, "width": 0.18457943925233644, "height": 0.18644067796610167}
+           {"controlId": "left-ring-encoder-cw", "x": 0.397, "y": 0.537, "width": 0.123, "height": 0.203, "arcAngle": -29, "arcClockwise": true}
          ]},
         {"id": "modern-left-forward-photo", "name": "Left forward trigger", "image": "Hardware/Images/vkb-stecs-modern-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "left-trigger-forward", "x": 0.2866666666666667, "y": 0.5830258302583026, "width": 0.21333333333333332, "height": 0.15498154981549817}
+           {"controlId": "left-trigger-forward", "x": 0.3667, "y": 0.5552, "width": 0.1100, "height": 0.1580}
          ]},
         {"id": "modern-mki-right-photo", "name": "Mk.I right grip modules", "image": "Hardware/Images/vkb-stecs-modern-mki-right-grip-photo.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-v1.1.pdf?v=1769327160",
          "hotspots": [
            {"controlId": "right-mki-thumb-ots-x", "x": 0.342, "y": 0.388, "width": 0.215, "height": 0.27},
            {"controlId": "right-mki-thumb-wheel", "x": 0.119, "y": 0.702, "width": 0.151, "height": 0.195},
-           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162},
-           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163},
-           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085},
-           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173},
-           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178},
+           {"controlId": "right-mki-radio-push", "x": 0.181, "y": 0.339, "width": 0.1, "height": 0.162, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-brk-push", "x": 0.254, "y": 0.665, "width": 0.133, "height": 0.163, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-op-exec-push", "x": 0.285, "y": 0.786, "width": 0.102, "height": 0.085, "rightAngle": 28, "upAngle": -99},
+           {"controlId": "right-mki-mb1-push", "x": 0.733, "y": 0.659, "width": 0.139, "height": 0.173, "rightAngle": 149, "upAngle": -98},
+           {"controlId": "right-mki-mb2-push", "x": 0.861, "y": 0.509, "width": 0.108, "height": 0.178, "rightAngle": 149, "upAngle": -98},
            {"controlId": "right-mki-fixed-button", "x": 0.795, "y": 0.28, "width": 0.1, "height": 0.161}
          ]},
         {"id": "modern-right-forward-photo", "name": "Right forward trigger", "image": "Hardware/Images/vkb-stecs-modern-right-forward-trigger-photo.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_01.webp?width=900",
          "hotspots": [
-           {"controlId": "right-mki-forward-trigger", "x": 0.5800000000000002, "y": 0.5018450184501844, "width": 0.24666666666666667, "height": 0.18819188191881916}
+           {"controlId": "right-mki-forward-trigger", "x": 0.4990, "y": 0.5080, "width": 0.1090, "height": 0.1500}
          ]},
         {"id": "atem", "name": "ATEM panel", "image": "Hardware/Images/vkb-stecs-atem.png", "source": "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-STECS-ATEM-v1.0_acb05368-4f92-479a-a89c-1563ffa23cd5.pdf?v=1769327159",
          "hotspots": [
@@ -2069,10 +2105,10 @@
         {"id": "left-trigger-aft", "name": "Left grip aft trigger", "kind": "Button"},
         {"id": "left-button-a", "name": "Left grip button A", "kind": "Button"},
         {"id": "left-button-b", "name": "Left grip button B", "kind": "Button"},
-        {"id": "left-side-encoder-cw", "name": "Side encoder clockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-side-encoder-ccw", "name": "Side encoder counterclockwise", "kind": "Button", "location": "left-side-encoder"},
-        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder clockwise", "kind": "Button", "location": "left-ring-encoder"},
-        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder counterclockwise", "kind": "Button", "location": "left-ring-encoder"},
+        {"id": "left-side-encoder-cw", "name": "Side encoder backward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Backward"},
+        {"id": "left-side-encoder-ccw", "name": "Side encoder forward", "kind": "Button", "location": "left-side-encoder", "gestureLabel": "Forward"},
+        {"id": "left-ring-encoder-cw", "name": "Ring-finger encoder backward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Backward"},
+        {"id": "left-ring-encoder-ccw", "name": "Ring-finger encoder forward", "kind": "Button", "location": "left-ring-encoder", "gestureLabel": "Forward"},
         {"id": "atem-armed", "name": "ATEM guarded ARMED button", "kind": "Button"},
         {"id": "atem-safe", "name": "ATEM guarded SAFE button", "kind": "Button"},
         {"id": "atem-button-1", "name": "ATEM button 1", "kind": "Button"},

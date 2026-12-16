@@ -298,10 +298,47 @@ public partial class MainWindow
         ? $"{sweep.Learned} learned · {sweep.Skipped} skipped"
         : $"{sweep.Learned} learned · {sweep.HardwareShifts} hardware shift · {sweep.Skipped} skipped";
 
+    private void RefreshDirectionCue()
+    {
+        if (PlacementHint != null) PlacementHint.Visibility = Visibility.Collapsed;
+        if (_learnPhotoArrow != null)
+        {
+            PhotoCanvas.Children.Remove(_learnPhotoArrow);
+            _learnPhotoArrow = null;
+        }
+        var control = _guidedSweep?.Current ?? (_capture != null ? _control : null);
+        if (PhotoTurnHint != null)
+            PhotoTurnHint.Visibility = control is null && _hardware?.Views.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (control is null || _view is null || _hardware is null || PhotoCanvas == null) return;
+        var location = control.Location ?? control.Id;
+        var region = _photoRegions.FirstOrDefault(item => item.Location == location);
+        if (region.Spot == null) return;
+        if (PlacementHint != null && region.Spot.PlacementNote is { Length: > 0 } note)
+        {
+            PlacementHint.Text = note;
+            PlacementHint.Visibility = Visibility.Visible;
+            return;
+        }
+        // A single button named "Left" is a position, not a motion.
+        if (!_hardware.Controls.Any(other => other.Id != control.Id && (other.Location ?? other.Id) == location)) return;
+        if (PhotoGuide.For(control, region.Spot, _hardware.IsViewMirrored(_view)) is not { } guide) return;
+        _learnPhotoArrow = new System.Windows.Shapes.Path
+        {
+            Data = guide.Geometry(region.Bounds, PhotoCanvas.RenderSize),
+            Tag = guide, IsHitTestVisible = false, Focusable = false,
+            Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 70, 50)),
+            Stroke = System.Windows.Media.Brushes.Black, StrokeThickness = 1.6,
+            StrokeLineJoin = System.Windows.Media.PenLineJoin.Round
+        };
+        System.Windows.Automation.AutomationProperties.SetName(_learnPhotoArrow, control.Name);
+        PhotoCanvas.Children.Add(_learnPhotoArrow);
+    }
+
     private void RefreshGuidedLearnControls()
     {
         if (GuidedLearnButton is null || SkipGuidedInputButton is null || BackGuidedInputButton is null || ArmInputButton is null)
             return;
+        RefreshDirectionCue();
         GuidedLearnButton.Content = _guidedSweep is null ? "Learn all inputs" : _guidedSweep.Current is null ? "Done" : "Cancel learning";
         GuidedLearnButton.IsEnabled = IsGuidedLearning || (_hardware is { } layout && ConnectedDevice(layout) is not null);
         GuidedLearnButton.ToolTip = _guidedSweep is { } sweep

@@ -77,8 +77,8 @@
           "image": "Hardware/Images/logitech-x52-throttle-index-cutout.png",
           "hotspots": [
             {"controlId": "e", "x": 0.1081, "y": 0.0689, "width": 0.1081, "height": 0.0561},
-            {"controlId": "throttle-hat-up", "x": 0.1454, "y": 0.1939, "width": 0.0864, "height": 0.1122},
-            {"controlId": "scroll-up", "x": 0.2672, "y": 0.2398, "width": 0.0452, "height": 0.1327}
+            {"controlId": "throttle-hat-up", "x": 0.1454, "y": 0.1939, "width": 0.0864, "height": 0.1122, "rightAngle": -170, "upAngle": -88},
+            {"controlId": "scroll-up", "x": 0.2672, "y": 0.2398, "width": 0.0452, "height": 0.1327, "forwardAngle": -90}
           ]
         },
         {
@@ -191,7 +191,7 @@
             {"controlId": "slider", "x": 0.6953, "y": 0.1363, "width": 0.0673, "height": 0.0481},
             {"controlId": "d", "x": 0.7533, "y": 0.1283, "width": 0.0486, "height": 0.0701},
             {"controlId": "clutch", "x": 0.6916, "y": 0.2926, "width": 0.0897, "height": 0.1142},
-            {"controlId": "mouse-stick-up", "x": 0.6037, "y": 0.3026, "width": 0.0654, "height": 0.0701},
+            {"controlId": "mouse-stick-up", "x": 0.6037, "y": 0.3026, "width": 0.0654, "height": 0.0701, "rightAngle": -20, "upAngle": -103},
             {"controlId": "mouse-click", "x": 0.5234, "y": 0.3327, "width": 0.0449, "height": 0.0561}
           ]
         },
@@ -201,8 +201,8 @@
           "image": "Hardware/Images/logitech-x52-pro-throttle-index-cutout.png",
           "hotspots": [
             {"controlId": "e", "x": 0.2084, "y": 0.0864, "width": 0.1401, "height": 0.0614},
-            {"controlId": "throttle-hat-up", "x": 0.366, "y": 0.2438, "width": 0.1068, "height": 0.1286},
-            {"controlId": "scroll-up", "x": 0.4711, "y": 0.2706, "width": 0.0595, "height": 0.1324}
+            {"controlId": "throttle-hat-up", "x": 0.366, "y": 0.2438, "width": 0.1068, "height": 0.1286, "rightAngle": 180, "upAngle": -90},
+            {"controlId": "scroll-up", "x": 0.4711, "y": 0.2706, "width": 0.0595, "height": 0.1324, "forwardAngle": -90}
           ]
         },
         {
@@ -210,10 +210,10 @@
           "name": "Multifunction display wheels and buttons",
           "image": "Hardware/Images/logitech-x52-pro-mfd-cutout.png",
           "hotspots": [
-            {"controlId": "mfd-function-press", "x": 0.6616, "y": 0.8063, "width": 0.1061, "height": 0.175},
+            {"controlId": "mfd-function-press", "x": 0.6616, "y": 0.8063, "width": 0.1061, "height": 0.175, "forwardAngle": -124},
             {"controlId": "mfd-start-stop", "x": 0.7273, "y": 0.7375, "width": 0.1162, "height": 0.0875},
             {"controlId": "mfd-reset", "x": 0.7677, "y": 0.8313, "width": 0.1162, "height": 0.0875},
-            {"controlId": "mfd-select-press", "x": 0.8636, "y": 0.6875, "width": 0.096, "height": 0.1812}
+            {"controlId": "mfd-select-press", "x": 0.8636, "y": 0.6875, "width": 0.096, "height": 0.1812, "forwardAngle": -124}
           ]
         }
       ],
@@ -264,13 +264,13 @@
         {"id": "scroll-up", "name": "Throttle index scroll wheel forward", "kind": "Button", "location": "scroll", "gestureLabel": "Forward"},
         {"id": "scroll-down", "name": "Throttle index scroll wheel backward", "kind": "Button", "location": "scroll", "gestureLabel": "Backward"},
         {"id": "scroll-press", "name": "Throttle index scroll wheel press", "kind": "Button", "location": "scroll"},
-        {"id": "mfd-function-up", "name": "MFD function wheel forward", "kind": "Button", "location": "mfd-function"},
-        {"id": "mfd-function-down", "name": "MFD function wheel back", "kind": "Button", "location": "mfd-function"},
+        {"id": "mfd-function-up", "name": "MFD function wheel forward", "kind": "Button", "location": "mfd-function", "gestureLabel": "Forward"},
+        {"id": "mfd-function-down", "name": "MFD function wheel backward", "kind": "Button", "location": "mfd-function", "gestureLabel": "Backward"},
         {"id": "mfd-function-press", "name": "MFD function wheel press", "kind": "Button", "location": "mfd-function"},
         {"id": "mfd-start-stop", "name": "MFD start/stop button", "kind": "Button"},
         {"id": "mfd-reset", "name": "MFD reset button", "kind": "Button"},
-        {"id": "mfd-select-up", "name": "MFD select wheel forward", "kind": "Button", "location": "mfd-select"},
-        {"id": "mfd-select-down", "name": "MFD select wheel back", "kind": "Button", "location": "mfd-select"},
+        {"id": "mfd-select-up", "name": "MFD select wheel forward", "kind": "Button", "location": "mfd-select", "gestureLabel": "Forward"},
+        {"id": "mfd-select-down", "name": "MFD select wheel backward", "kind": "Button", "location": "mfd-select", "gestureLabel": "Backward"},
         {"id": "mfd-select-press", "name": "MFD select wheel press", "kind": "Button", "location": "mfd-select"}
       ]
     }

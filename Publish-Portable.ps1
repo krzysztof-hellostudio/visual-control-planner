@@ -24,6 +24,19 @@ Copy-Item -LiteralPath (Join-Path $staging 'VisualControlPlanner.exe') -Destinat
 Copy-Item -LiteralPath (Join-Path $staging 'Install-Drivers.ps1') -Destination $destination
 $support = Join-Path $destination 'Support'
 
+$python = Join-Path $support 'Python'
+$cache = Join-Path $PSScriptRoot 'obj/python-runtime'
+[IO.Directory]::CreateDirectory($cache) | Out-Null
+$archive = Join-Path $cache 'python-3.15.3-embed-amd64.zip'
+if (!(Test-Path -LiteralPath $archive)) {
+    Invoke-WebRequest 'https://www.python.org/ftp/python/3.15.3/python-3.15.3-embed-amd64.zip' -OutFile $archive
+}
+if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne '7A81E95E5D28752C0A22B3EB6511738CE22749C78D58785BCD41678477B1BE50') {
+    throw 'Embedded Python checksum mismatch.'
+}
+[IO.Compression.ZipFile]::ExtractToDirectory($archive, $python)
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Runtime/vcp_worker.py') -Destination $python
+
 # Ship only the standard catalog and the photo files its layouts reference.
 $catalogs = @((Get-Item -LiteralPath (Join-Path $staging 'Hardware/layouts.json'))) +
     @(Get-ChildItem -LiteralPath (Join-Path $staging 'Hardware/Library') -Filter '*.json' -File)

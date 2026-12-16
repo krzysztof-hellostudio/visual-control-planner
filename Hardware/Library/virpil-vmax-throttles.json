@@ -55,11 +55,11 @@
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-vmax-prime-throttle.1219.png?v=1784073723&width=1500",
           "hotspots": [
             {"controlId": "top-dial-press", "x": 0.819, "y": 0.15, "width": 0.085, "height": 0.056},
-            {"controlId": "thumb-upper-press", "x": 0.746, "y": 0.254, "width": 0.061, "height": 0.059},
+            {"controlId": "thumb-upper-press", "x": 0.73667, "y": 0.25083, "width": 0.061, "height": 0.059, "upAngle": -63},
             {"controlId": "thumb-mini-press", "x": 0.811, "y": 0.274, "width": 0.065, "height": 0.065},
             {"controlId": "thumb-ring", "x": 0.699, "y": 0.294, "width": 0.038, "height": 0.038},
             {"controlId": "palm-button", "x": 0.644, "y": 0.307, "width": 0.04, "height": 0.034},
-            {"controlId": "thumb-lower-press", "x": 0.753, "y": 0.322, "width": 0.057, "height": 0.048},
+            {"controlId": "thumb-lower-press", "x": 0.753, "y": 0.322, "width": 0.057, "height": 0.048, "rightAngle": 24, "upAngle": -63},
             {"controlId": "left-throttle", "x": 0.475, "y": 0.365, "width": 0.067, "height": 0.092},
             {"controlId": "right-throttle", "x": 0.573, "y": 0.405, "width": 0.076, "height": 0.082},
             {"controlId": "auxiliary-axis", "x": 0.752, "y": 0.448, "width": 0.091, "height": 0.062}
@@ -72,7 +72,7 @@
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-vmax-prime-throttle.1221.png?v=1784073724&width=1500",
           "hotspots": [
             {"controlId": "top-dial-press", "x": 0.103, "y": 0.281, "width": 0.078, "height": 0.069},
-            {"controlId": "index-hat-press", "x": 0.126, "y": 0.403, "width": 0.065, "height": 0.061},
+            {"controlId": "index-hat-press", "x": 0.126, "y": 0.403, "width": 0.065, "height": 0.061, "rightAngle": -142, "upAngle": -54},
             {"controlId": "inner-index", "x": 0.221, "y": 0.45, "width": 0.032, "height": 0.026},
             {"controlId": "outer-index", "x": 0.338, "y": 0.468, "width": 0.038, "height": 0.043},
             {"controlId": "outer-slider-press", "x": 0.483, "y": 0.487, "width": 0.093, "height": 0.084},
@@ -162,11 +162,11 @@
             {"controlId": "auxiliary-axis", "x": 0.713, "y": 0.472, "width": 0.109, "height": 0.069},
             {"controlId": "left-throttle", "x": 0.372, "y": 0.35, "width": 0.073, "height": 0.107},
             {"controlId": "right-throttle", "x": 0.491, "y": 0.386, "width": 0.077, "height": 0.105},
-            {"controlId": "thumb-upper-press", "x": 0.679, "y": 0.216, "width": 0.064, "height": 0.061},
-            {"controlId": "thumb-mini-press", "x": 0.748, "y": 0.264, "width": 0.068, "height": 0.067},
+            {"controlId": "thumb-upper-press", "x": 0.672, "y": 0.238, "width": 0.064, "height": 0.061, "rightAngle": 26, "upAngle": -63},
+            {"controlId": "thumb-mini-press", "x": 0.753, "y": 0.272, "width": 0.068, "height": 0.067},
             {"controlId": "thumb-ring", "x": 0.621, "y": 0.3, "width": 0.04, "height": 0.04},
             {"controlId": "palm-button", "x": 0.558, "y": 0.341, "width": 0.042, "height": 0.034},
-            {"controlId": "thumb-lower-press", "x": 0.675, "y": 0.332, "width": 0.056, "height": 0.049}
+            {"controlId": "thumb-lower-press", "x": 0.675, "y": 0.332, "width": 0.056, "height": 0.049, "rightAngle": 26, "upAngle": -63}
           ]
         },
         {
@@ -176,7 +176,7 @@
           "source": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-vmax-throttle.1049.jpg?v=1784073722&width=1500",
           "hotspots": [
             {"controlId": "top-dial-press", "x": 0.262, "y": 0.144, "width": 0.089, "height": 0.077},
-            {"controlId": "index-hat-press", "x": 0.307, "y": 0.272, "width": 0.07, "height": 0.061},
+            {"controlId": "index-hat-press", "x": 0.307, "y": 0.272, "width": 0.07, "height": 0.061, "rightAngle": -147, "upAngle": -67},
             {"controlId": "inner-index", "x": 0.406, "y": 0.342, "width": 0.037, "height": 0.029},
             {"controlId": "outer-index", "x": 0.572, "y": 0.315, "width": 0.04, "height": 0.045},
             {"controlId": "outer-slider-press", "x": 0.726, "y": 0.334, "width": 0.094, "height": 0.09},

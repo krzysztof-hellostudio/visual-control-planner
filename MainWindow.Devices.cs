@@ -92,8 +92,6 @@ public partial class MainWindow
 
     private JoystickDevice? ConnectedDevice(HardwareDefinition device)
     {
-        if (device.GripOnly)
-            return null;
         var slot = _plan.Devices.FirstOrDefault(item => item.Id == device.Id);
         return slot is { InstanceId: { } instance, ProductId: { } product }
             ? Single(_connected.Where(item => item.Id == instance && item.Product == product)) : null;
@@ -510,7 +508,25 @@ public partial class MainWindow
 
         try
         {
+            var reserved = _plan.Devices.Where(slot => slot.Id != layout.Id)
+                .Select(slot => slot.InstanceId).ToHashSet();
+            var devices = RefreshConnectedDevices();
+            var available = devices.Where(device => !reserved.Contains(device.Id) &&
+                (layout.CompatibleBaseIds.Count == 0 || !device.Name.StartsWith("vJoy", StringComparison.OrdinalIgnoreCase))).ToArray();
+            var choices = available.OrderByDescending(device => MatchesLayout(layout, device))
+                .ThenBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(device => device.Id)
+                .Select(device => new ConnectionChoice(device, ConnectionLabel(device, available))).ToArray();
             if (layout.GripOnly)
+                choices = [.. choices, new ConnectionChoice(null, "Add a compatible base…")];
+            if (choices.Length == 0)
+            {
+                Notify(devices.Count == 0 ? "Windows did not report any controllers."
+                    : "All detected controllers are already connected to other plan devices.");
+                return;
+            }
+            if (ReviewWindow.Pick(this, "Pair a controller", choices, width: 520) is not { } pairing)
+                return;
+            if (pairing.Device is not { } selected)
             {
                 if (ChooseFlightstickBase(layout, includeGripOnly: false) is not { Base: { } selectedBase } assembly)
                     return;
@@ -524,23 +540,9 @@ public partial class MainWindow
                 layout = PlannedLayout(slot, grip);
                 _plan.Devices[index] = slot;
                 Notify($"{selectedBase.Name} added to the grip. Choose the assembled controller to connect it.");
-            }
-            var reserved = _plan.Devices.Where(slot => slot.Id != layout.Id)
-                .Select(slot => slot.InstanceId).ToHashSet();
-            var devices = RefreshConnectedDevices();
-            var available = devices.Where(device => !reserved.Contains(device.Id) &&
-                (layout.CompatibleBaseIds.Count == 0 || !device.Name.StartsWith("vJoy", StringComparison.OrdinalIgnoreCase))).ToArray();
-            var choices = available.OrderByDescending(device => MatchesLayout(layout, device))
-                .ThenBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(device => device.Id)
-                .Select(device => new ConnectionChoice(device, ConnectionLabel(device, available))).ToArray();
-            if (choices.Length == 0)
-            {
-                Notify(devices.Count == 0 ? "Windows did not report any controllers."
-                    : "All detected controllers are already connected to other plan devices.");
                 return;
             }
-            if (ReviewWindow.Pick(this, "Pair a controller", choices, width: 520) is not { Device: { } selected })
-                return;
+
             if (!MatchesLayout(layout, selected) && !ReviewWindow.Confirm(this, "Connect a different device",
                     $"{selected.Name} reports a different controller model than {layout.Name}. Use Learn all inputs to verify its controls.",
                     "Connect this device"))
@@ -603,7 +605,7 @@ public partial class MainWindow
 
     private sealed record BaseChoice(HardwareDefinition? Base, HardwareDefinition? LeftPanel = null, HardwareDefinition? RightPanel = null)
     {
-        public override string ToString() => Base?.Name ?? "Grip only · Offline planning";
+        public override string ToString() => Base?.Name ?? "Grip only · Pair with a DIY controller or plan offline";
     }
 
     private sealed record PanelChoice(HardwareDefinition? Panel)
@@ -611,7 +613,7 @@ public partial class MainWindow
         public override string ToString() => Panel?.Name ?? "No panel";
     }
 
-    private sealed record ConnectionChoice(JoystickDevice Device, string Label)
+    private sealed record ConnectionChoice(JoystickDevice? Device, string Label)
     {
         public override string ToString() => Label;
     }

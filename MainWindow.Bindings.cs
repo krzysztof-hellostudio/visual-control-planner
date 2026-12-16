@@ -11,6 +11,7 @@ using VisualControlsBinder.Games;
 using VisualControlsBinder.Hardware;
 using VisualControlsBinder.Inputs;
 using VisualControlsBinder.Planner;
+using VisualControlsBinder.Runtime;
 
 namespace VisualControlsBinder;
 
@@ -102,6 +103,8 @@ public partial class MainWindow
         var folder = CatalogFolder(target);
         var output = OutputFor(target);
         var bundled = PlanningActionCatalog.ForGame(target.Id);
+        if (target.ClassicEdition is { DosConfig: null } windowsEdition)
+            bundled = PlanningActionCatalog.Merge(ClassicStarWarsGame.FlightAxes(windowsEdition), bundled);
         _msfsVJoyBindings.Clear();
         _msfsVJoyPresets.Clear();
         _readingDiagramSources = true;
@@ -215,7 +218,7 @@ public partial class MainWindow
             string? catalogStatus = _aircraft is { } dcs ? DcsPlanningCatalog.Status(dcs) :
                 target.IsStarCitizen && _starCatalogRevision is null ? "Offline catalog" : null;
             Notify(target.UsesFileActionCatalog && _actions.Count == 0 ? "Find game actions from an executable or open Custom actions to import a file."
-                : $"{ActiveGameLabel(target)} · {_actions.Count} game actions" +
+                : $"{ActiveGameLabel(target)} · {ActionCount(target)} game actions" +
                     (aircraftStatus is null ? "" : $" · {aircraftStatus}") + keymapStatus +
                     (catalogStatus is null ? "" : $" · {catalogStatus}"));
         }
@@ -228,7 +231,7 @@ public partial class MainWindow
                 _actions = bundled;
                 bool offline = MissingGameInstallation(target, folder) &&
                     !File.Exists(_plan.SourceProfiles.GetValueOrDefault(ScopeOf(target)));
-                Notify($"{ActiveGameLabel(target)} · {_actions.Count} game actions · Offline catalog" +
+                Notify($"{ActiveGameLabel(target)} · {ActionCount(target)} game actions · Offline catalog" +
                     (offline ? "" : $" · {error.Message}"));
             }
             else
@@ -244,6 +247,9 @@ public partial class MainWindow
             Notify(notice);
         if (output == OutputMode.VcpNative && !_exportInProgress)
             StageLegacyProfileBindings(target);
+        await ConfigureClassicVJoy(target, output);
+        if (request != _catalogRequest || !ReferenceEquals(plan, _plan))
+            return;
         _readingDiagramSources = false;
         WatchGameBindings(target);
         if (target.IsKerbal)
@@ -280,11 +286,12 @@ public partial class MainWindow
         bool direct = OutputFor(game) == OutputMode.DirectToGame;
         WriteBindingsButton.Visibility = direct ? Visibility.Visible : Visibility.Collapsed;
         NativePlayButton.Visibility = direct ? Visibility.Collapsed : Visibility.Visible;
-        VJoyHeaderTools.Visibility = NativePlayButton.Visibility;
+        VJoyHeaderTools.Visibility = UsesVirtualRoutes(game) ? Visibility.Visible : Visibility.Collapsed;
+        RefreshXboxLayout();
         HidHideSettingsButton.Visibility = NativePlayButton.Visibility;
-        CustomGameActionsButton.Visibility = game.UsesFileActionCatalog ? Visibility.Visible : Visibility.Collapsed;
+        CustomGameActionsButton.Visibility = OutputFor(game) != OutputMode.Xbox && game.UsesFileActionCatalog ? Visibility.Visible : Visibility.Collapsed;
         DiscoverCustomActionsButton.Visibility = CustomGameActionsButton.Visibility;
-        LearnGameBindingsButton.Visibility = game.UsesFileActionCatalog && !IsRewiredTarget(game)
+        LearnGameBindingsButton.Visibility = OutputFor(game) != OutputMode.Xbox && game.UsesFileActionCatalog && !IsRewiredTarget(game)
             ? Visibility.Visible : Visibility.Collapsed;
         var profile = direct ? CurrentProfilePath(game) : game.IsSwg ? RoutedGameProfilePath(game) : null;
         var location = File.Exists(profile) ? profile : direct ? ProfileDialogDirectory(game) : game.IsSwg ? GameFolder(game) : null;
@@ -501,7 +508,12 @@ public partial class MainWindow
         _activationAddress = address;
         var rows = new List<AssignmentRow>();
         AssignmentEmpty.Text = "No bindings assigned.";
-        if (address is not null && !IsGremlinModifier(address) && SelectedGame is { } game)
+        if (SelectedGame is { } pad && OutputFor(pad) == OutputMode.Xbox)
+        {
+            if (NativeSettings(pad).Xbox.FirstOrDefault(m => m.Address == address) is { } mapping)
+                AssignmentEmpty.Text = "Xbox · " + Runtime.XboxRuntimeOutput.Labels[mapping.Target - 1];
+        }
+        else if (address is not null && !IsGremlinModifier(address) && SelectedGame is { } game)
         {
             bool directOutput = OutputFor(game) == OutputMode.DirectToGame;
             bool routed = !directOutput && SupportsRoutedGameBindings(game);
@@ -512,6 +524,9 @@ public partial class MainWindow
                 var outputs = routes.Select(row => row.Target.Output).OfType<GremlinOutput>().Distinct().ToArray();
                 if (outputs.Length == 0)
                     AssignmentEmpty.Text = "Choose a vJoy output or assign an action to route this control.";
+                if (game.ClassicEdition is not null)
+                    rows.AddRange(NativeSettings(game).Shortcuts.Where(item => item.Address == address)
+                        .Select(item => new AssignmentRow(item.Action, Shortcut: item)));
                 var saved = PlannedOutputBindings(game);
                 foreach (var output in outputs)
                 {
@@ -528,6 +543,10 @@ public partial class MainWindow
             rows.AddRange(edits.Where(edit => edit.RemoveInput is null)
                 .Select(edit => new AssignmentRow(edit.Action, Edit: edit, RoutedOutput: edit.RoutedOutput)));
         }
+        if (address != null && SelectedGame is { ClassicEdition: { DosConfig: null } windows } flight &&
+            OutputFor(flight) != OutputMode.Xbox && _profiles.AllianceUpgrade == null &&
+            FixedFlightAction(flight, signal, routes) is { } axis)
+            AssignmentEmpty.Text = axis.Name + " · Fixed game axis";
         if (ActivationButtons.Visibility == Visibility.Visible && SelectedGame is { } target)
         {
             var byActivation = rows.Where(row => row.Action.Map != WarThunderAxisButtons.Map)
@@ -678,9 +697,37 @@ public partial class MainWindow
     private void ActionSearchChanged(object sender, TextChangedEventArgs e) => RenderActionList();
 
     private ActionRow[] _actionRows = [];
+    private string? _keyboardGame;
+    private bool _classicModes;
+    private Func<GameAction, string?>? _shortcutLookup;
+
+    private void ClassicModeDoubleClick(object sender, MouseButtonEventArgs e) => e.Handled = true;
+
+    private void ToggleClassicInput(object sender, RoutedEventArgs e)
+    {
+        if (SelectedGame is not { ClassicEdition: { } edition } game || OutputFor(game) != OutputMode.VcpNative)
+            return;
+        _keyboardGame = _keyboardGame == game.Id ? null : game.Id;
+        try
+        {
+            _shortcutLookup = _keyboardGame is null ? null : ClassicShortcuts.Read(edition, GameFolder(game));
+            foreach (var row in _actionRows)
+                row.SetKeyboard(_keyboardGame is not null, _shortcutLookup?.Invoke(row.Action), _compatibleInputs);
+            UpdateAssignButton();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            _keyboardGame = null;
+            foreach (var row in _actionRows) row.SetKeyboard(false, null, _compatibleInputs);
+            Notify(error.Message);
+        }
+    }
     private string? _listedGame;
     private string? _listedSearch;
     private (bool Buttons, bool Axes) _compatibleInputs = (true, true);
+
+    private int ActionCount(GameTarget game) => game.ClassicEdition is null ? _actions.Count :
+        ClassicStarWarsGame.PickerCommands(_actions).Count();
 
     private void RenderActionList()
     {
@@ -689,15 +736,24 @@ public partial class MainWindow
         var search = ActionSearch.Text.Trim();
         var matching = search.Length == 0 ? _actions : _actions.Where(action => MatchesActionSearch(action, search));
         var game = SelectedGame;
+        if (game?.ClassicEdition is not null)
+            matching = ClassicStarWarsGame.PickerCommands(matching);
         // Replacing the grouped view resets WPF's scroll position, even if all
         // of the rows are identical. Only the catalog or a search can change it.
-        if (_listedGame == game?.Id && _listedSearch == search && ActionPicker.ItemsSource is not null &&
+        bool classicModes = game?.ClassicEdition is not null && OutputFor(game) == OutputMode.VcpNative;
+        if (!classicModes || _listedGame != game?.Id)
+            _keyboardGame = null;
+        if (_classicModes == classicModes && _listedGame == game?.Id && _listedSearch == search && ActionPicker.ItemsSource is not null &&
             _actionRows.Select(row => row.Action).SequenceEqual(matching))
             return;
         var selected = _listedGame == game?.Id ? (ActionPicker.SelectedItem as ActionRow)?.Action : null;
         _listedGame = game?.Id;
         _listedSearch = search;
-        _actionRows = matching.Select(action => new ActionRow(action, game?.IsSwg == true)).ToArray();
+        _classicModes = classicModes;
+        _actionRows = matching.Select(action => new ActionRow(action, game?.IsSwg == true, classicModes && !action.IsAxis)).ToArray();
+        if (_keyboardGame is not null)
+            foreach (var row in _actionRows)
+                row.SetKeyboard(true, _shortcutLookup?.Invoke(row.Action), _compatibleInputs);
         foreach (var row in _actionRows)
             row.SetCompatibility(_compatibleInputs);
         var view = new ListCollectionView(_actionRows);
@@ -718,7 +774,7 @@ public partial class MainWindow
         else if (routes.Any(route => route.Target.Output is not null))
         {
             // A transform can make a physical axis send buttons or a button drive an axis.
-            buttons = routes.Any(route => route.Target.Output?.Kind == "button");
+            buttons = routes.Any(route => route.Target.Output?.Kind is "button" or "hat");
             axes = routes.Any(route => route.Target.Output?.Kind == "axis");
         }
         if (_compatibleInputs != (buttons, axes))
@@ -747,7 +803,7 @@ public partial class MainWindow
     private void AssignmentSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var row = AssignmentPicker.SelectedItem as AssignmentRow;
-        RemoveButton.IsEnabled = row?.Edit is not null || row is { Original: not null, Inherited: false };
+        RemoveButton.IsEnabled = row?.Shortcut is not null || row?.Edit is not null || row is { Original: not null, Inherited: false };
         RemoveButton.ToolTip = row?.Inherited == true
             ? "Edit this binding in the base layer, or route this Shift control to its own vJoy input."
             : row is null ? "Select an assigned action to remove it from this control."
@@ -762,9 +818,17 @@ public partial class MainWindow
             CurrentAddress is not { } address || ActionPicker.SelectedItem is not ActionRow { Compatible: true, Action: var action })
             return;
         if ((AssignmentPicker.ItemsSource as IEnumerable<AssignmentRow>)?.Any(row =>
-            SameAction(row.Action, action) && (row.Edit is { RemoveInput: null } || row.Original is not null)) == true)
+            SameAction(row.Action, action) && (row.Shortcut is not null || row.Edit is { RemoveInput: null } || row.Original is not null)) == true)
         {
             Notify($"{action.Name} is already assigned here.");
+            return;
+        }
+        if (OutputFor(game) == OutputMode.Xbox) return;
+        if (game.ClassicEdition is { DosConfig: null } editionWithAxes && action.Map == ClassicStarWarsGame.AxisMap &&
+            !ClassicStarWarsGame.UsesAllianceHook(editionWithAxes, GameFolder(game)))
+        {
+            try { AssignClassicAxis(game, address, action); }
+            catch (InvalidOperationException error) { Notify(error.Message); }
             return;
         }
         if ((game.IsSwg || game.ClassicEdition is not null) && OutputFor(game) == OutputMode.DirectToGame &&
@@ -786,12 +850,38 @@ public partial class MainWindow
                 Notify("Choose an input on the selected vJoy device before assigning this action.");
                 return;
             }
-            try { routedOutput = PrepareRoutedAssignment(game, address, action); }
+            try
+            {
+                if (action.IsAxis || _keyboardGame != game.Id || game.ClassicEdition is null)
+                    routedOutput = PrepareRoutedAssignment(game, address, action);
+                if (routedOutput is null && game.ClassicEdition is { } edition)
+                {
+                    var key = ClassicShortcuts.Read(edition, GameFolder(game))(action);
+                    if (key is null || ClassicShortcuts.Keys(key).Length == 0)
+                        throw new InvalidOperationException("No native slot or known keyboard shortcut for this action. Choose a free button or POV direction.");
+                    if (KnownSignal(address) is { Kind: "axis" } or { IsButtonOffPosition: true } || _control?.Kind.Equals("axis", StringComparison.OrdinalIgnoreCase) == true)
+                        throw new InvalidOperationException("Choose a physical button or POV direction to send this shortcut.");
+                    var settings = NativeSettings(game);
+                    SaveNativeSettings(game, settings with { Shortcuts = [.. settings.Shortcuts.Where(item => item.Address != address),
+                        new ClassicShortcut(address, action, key)] });
+                    UpdateControl();
+                    Notify($"{action.Name} · Keyboard {key} · " + (KnownSignal(address) is null
+                        ? "Learn this input to enable the shortcut." : "Sent by VCP while active."));
+                    QueueDiagramRefresh();
+                    return;
+                }
+            }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
             {
                 Notify(error.Message);
                 return;
             }
+        }
+        if (routed && game.ClassicEdition is not null)
+        {
+            var current = NativeSettings(game);
+            if (current.Shortcuts.Any(item => item.Address == address))
+                SaveNativeSettings(game, current with { Shortcuts = current.Shortcuts.Where(item => item.Address != address).ToArray() });
         }
         int undone = direct || routed ? _plan.Edits.RemoveAll(edit =>
             edit.Game == ScopeOf(game) && edit.Address == address && SameAction(edit.Action, action) &&
@@ -810,7 +900,13 @@ public partial class MainWindow
         if (_startingNative || _exportInProgress || SelectedGame is not { } game || CurrentAddress is not { } address ||
             AssignmentPicker.SelectedItem is not AssignmentRow selected)
             return;
-        if (selected.Edit is { } edit)
+        if (selected.Shortcut is { } shortcut)
+        {
+            var settings = NativeSettings(game);
+            SaveNativeSettings(game, settings with { Shortcuts = settings.Shortcuts.Where(item => item != shortcut).ToArray() });
+            QueueDiagramRefresh();
+        }
+        else if (selected.Edit is { } edit)
         {
             _plan.Edits.Remove(edit);
             if (OutputFor(game) == OutputMode.DirectToGame && _lastDirectBindings.TryGetValue(address, out var saved))
@@ -911,6 +1007,7 @@ public partial class MainWindow
 
     private void StartSingleInputTimer(string prompt)
     {
+        RefreshDirectionCue();
         _learnUntil = DateTime.UtcNow.AddSeconds(12);
         InputSummary.Text = prompt;
         _learnTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
@@ -978,6 +1075,7 @@ public partial class MainWindow
         _capture?.Dispose();
         _capture = null;
         StopGuidedLearn();
+        RefreshDirectionCue();
         if (LearnButton is not null)
             LearnButton.Content = "Learn this control";
     }
@@ -1002,25 +1100,37 @@ public partial class MainWindow
         return ((int)(value & 0xffff), (int)(value >> 16));
     }
 
-    private sealed class ActionRow(GameAction action, bool swg = false) : INotifyPropertyChanged
+    private sealed class ActionRow(GameAction action, bool swg = false, bool classicModes = false) : INotifyPropertyChanged
     {
         public GameAction Action { get; } = action;
         public bool Compatible { get; private set; } = true;
-        public string UnavailableHint => Action.Map == "Ground" && swg
+        private bool keyboard;
+        private string? shortcut;
+        public Visibility ModeVisibility => classicModes ? Visibility.Visible : Visibility.Collapsed;
+        public string ModeLabel => keyboard ? "KEYBOARD" : "JOYSTICK";
+        public void SetKeyboard(bool enabled, string? key, (bool Buttons, bool Axes) inputs)
+        {
+            keyboard = enabled && !Action.IsAxis;
+            shortcut = ClassicShortcuts.Keys(key).Length > 0 ? key : null;
+            SetCompatibility(inputs);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+        }
+        public string UnavailableHint => keyboard && shortcut is null ? "No keyboard shortcut was found for this command."
+            : Action.Map == "Ground" && swg
             ? "SWG ground controls use keyboard shortcuts. Set up a keyboard route in vJoy settings."
             : Action.IsAxis ? "Choose an axis or a vJoy axis output." : "Choose a button or a vJoy button output.";
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public void SetCompatibility((bool Buttons, bool Axes) inputs)
         {
-            bool compatible = !(swg && Action.Map == "Ground") && (Action.IsAxis ? inputs.Axes : inputs.Buttons);
+            bool compatible = (!keyboard || shortcut is not null) && !(swg && Action.Map == "Ground") && (Action.IsAxis ? inputs.Axes : inputs.Buttons);
             if (Compatible == compatible)
                 return;
             Compatible = compatible;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Compatible)));
         }
 
-        public string Name => Action.Name;
+        public string Name => keyboard && shortcut is not null ? $"{Action.Name}   ·   {shortcut.ToUpperInvariant()}" : Action.Name;
         public string Group => string.Join(" / ", new[] { Action.Category, Action.Section }
             .Where(part => !string.IsNullOrWhiteSpace(part)).Distinct()).ToUpperInvariant();
     }
@@ -1038,11 +1148,11 @@ public partial class MainWindow
     }
 
     private sealed record AssignmentRow(GameAction Action, BindingEdit? Edit = null, GameBinding? Original = null,
-        GremlinOutput? RoutedOutput = null, bool Inherited = false)
+        GremlinOutput? RoutedOutput = null, bool Inherited = false, ClassicShortcut? Shortcut = null)
     {
         public string Title { get; } = AssignmentTitle(Action);
         public string Entry => Action.Name;
-        public string Label => string.Join(" · ", new[] { Title, Entry, RoutedOutput?.ToString() }
+        public string Label => string.Join(" · ", new[] { Title, Entry, Shortcut is null ? RoutedOutput?.ToString() : $"Keyboard {Shortcut.Shortcut}" }
             .Where(value => !string.IsNullOrEmpty(value)));
     }
 }

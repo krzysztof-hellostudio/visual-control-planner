@@ -111,7 +111,7 @@
           "image": "Hardware/Images/vkb-gnx-kg12-thumb.png",
           "hotspots": [
             {"controlId": "bomb-release", "x": 0.513, "y": 0.135, "width": 0.067, "height": 0.039},
-            {"controlId": "thumb-hat-up", "x": 0.534, "y": 0.180, "width": 0.058, "height": 0.050},
+            {"controlId": "thumb-hat-up", "x": 0.534, "y": 0.180, "width": 0.058, "height": 0.050, "rightAngle": 40, "upAngle": -52},
             {"controlId": "side-button", "x": 0.572, "y": 0.464, "width": 0.050, "height": 0.049},
             {"controlId": "trigger", "x": 0.333, "y": 0.308, "width": 0.029, "height": 0.077},
             {"controlId": "pinky-lever", "x": 0.382, "y": 0.597, "width": 0.037, "height": 0.078},
@@ -164,9 +164,9 @@
             {"controlId": "evo-f2", "x": 0.237, "y": 0.413, "width": 0.060, "height": 0.027},
             {"controlId": "evo-f1", "x": 0.327, "y": 0.425, "width": 0.068, "height": 0.030},
             {"controlId": "evo-f3", "x": 0.431, "y": 0.457, "width": 0.068, "height": 0.031},
-            {"controlId": "evo-sw1-up", "x": 0.147, "y": 0.562, "width": 0.048, "height": 0.102},
+            {"controlId": "evo-sw1-up", "x": 0.147, "y": 0.562, "width": 0.048, "height": 0.102, "upAngle": -76},
             {"controlId": "evo-throttle", "x": 0.243, "y": 0.595, "width": 0.067, "height": 0.088},
-            {"controlId": "evo-en1-cw", "x": 0.352, "y": 0.616, "width": 0.044, "height": 0.118}
+            {"controlId": "evo-en1-cw", "x": 0.352, "y": 0.616, "width": 0.044, "height": 0.118, "arcAngle": 195, "arcClockwise": true}
           ]
         },
         {
@@ -179,7 +179,7 @@
             {"controlId": "evo-f3", "x": 0.651, "y": 0.412, "width": 0.066, "height": 0.016},
             {"controlId": "evo-sw1-up", "x": 0.327, "y": 0.569, "width": 0.048, "height": 0.130},
             {"controlId": "evo-throttle", "x": 0.500, "y": 0.582, "width": 0.076, "height": 0.107},
-            {"controlId": "evo-en1-cw", "x": 0.668, "y": 0.576, "width": 0.042, "height": 0.131}
+            {"controlId": "evo-en1-cw", "x": 0.668, "y": 0.576, "width": 0.042, "height": 0.131, "forwardAngle": -90}
           ]
         }
       ],
@@ -192,8 +192,8 @@
         {"id": "evo-sw1-up", "name": "SW1 momentary switch up", "kind": "Button", "location": "evo-sw1"},
         {"id": "evo-sw1-down", "name": "SW1 momentary switch down", "kind": "Button", "location": "evo-sw1"},
         {"id": "evo-throttle", "name": "Throttle wheel axis", "kind": "Axis"},
-        {"id": "evo-en1-cw", "name": "EN1 encoder clockwise", "kind": "Button", "location": "evo-en1"},
-        {"id": "evo-en1-ccw", "name": "EN1 encoder counterclockwise", "kind": "Button", "location": "evo-en1"}
+        {"id": "evo-en1-cw", "name": "EN1 wheel forward", "kind": "Button", "location": "evo-en1", "gestureLabel": "Forward"},
+        {"id": "evo-en1-ccw", "name": "EN1 wheel backward", "kind": "Button", "location": "evo-en1", "gestureLabel": "Backward"}
       ]
     }
   ]

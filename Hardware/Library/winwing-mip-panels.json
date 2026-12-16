@@ -155,9 +155,9 @@
           "name": "UFC top edge",
           "image": "Hardware/Images/winwing-navyace-ufc1-top.png",
           "hotspots": [
-            {"controlId": "top-left-left", "x": 0.83484, "y": 0.18601, "width": 0.07395, "height": 0.03462},
-            {"controlId": "top-center-down", "x": 0.56286, "y": 0.1222, "width": 0.06574, "height": 0.0353},
-            {"controlId": "top-right-left", "x": 0.31553, "y": 0.07264, "width": 0.06738, "height": 0.03394}
+            {"controlId": "top-left-left", "x": 0.83484, "y": 0.18601, "width": 0.07395, "height": 0.03462, "rightAngle": -166},
+            {"controlId": "top-center-down", "x": 0.56286, "y": 0.1222, "width": 0.06574, "height": 0.0353, "upAngle": 143},
+            {"controlId": "top-right-left", "x": 0.31553, "y": 0.07264, "width": 0.06738, "height": 0.03394, "rightAngle": -166}
           ]
         }
       ],
@@ -266,9 +266,9 @@
           "name": "UFC top edge",
           "image": "Hardware/Images/winwing-navyace-ufc1-top.png",
           "hotspots": [
-            {"controlId": "top-left-left", "x": 0.83484, "y": 0.18601, "width": 0.07395, "height": 0.03462},
-            {"controlId": "top-center-down", "x": 0.56286, "y": 0.1222, "width": 0.06574, "height": 0.0353},
-            {"controlId": "top-right-left", "x": 0.31553, "y": 0.07264, "width": 0.06738, "height": 0.03394}
+            {"controlId": "top-left-left", "x": 0.83484, "y": 0.18601, "width": 0.07395, "height": 0.03462, "rightAngle": -166},
+            {"controlId": "top-center-down", "x": 0.56286, "y": 0.1222, "width": 0.06574, "height": 0.0353, "upAngle": 143},
+            {"controlId": "top-right-left", "x": 0.31553, "y": 0.07264, "width": 0.06738, "height": 0.03394, "rightAngle": -166}
           ]
         },
         {

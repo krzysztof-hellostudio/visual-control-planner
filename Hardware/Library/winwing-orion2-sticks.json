@@ -39,13 +39,13 @@
           "name": "Grip face and Shaker controls",
           "image": "Hardware/Images/winwing-orion2-viperace-ex-face-cutout.png",
           "hotspots": [
-            {"controlId": "shaker-hat-press", "x": 0.3871, "y": 0.0471, "width": 0.0764, "height": 0.066},
-            {"controlId": "shaker-mini-press", "x": 0.3701, "y": 0.1181, "width": 0.0705, "height": 0.0622},
+            {"controlId": "shaker-hat-press", "x": 0.3871, "y": 0.0471, "width": 0.0764, "height": 0.066, "rightAngle": 12, "upAngle": -68},
+            {"controlId": "shaker-mini-press", "x": 0.3701, "y": 0.1181, "width": 0.0705, "height": 0.0622, "rightAngle": 12, "upAngle": -68},
             {"controlId": "face-button", "x": 0.4652, "y": 0.0578, "width": 0.0441, "height": 0.0314},
-            {"controlId": "trim-press", "x": 0.5543, "y": 0.0779, "width": 0.0849, "height": 0.0785},
-            {"controlId": "tms-press", "x": 0.4491, "y": 0.12, "width": 0.0543, "height": 0.0546},
-            {"controlId": "dms-press", "x": 0.5025, "y": 0.1495, "width": 0.0857, "height": 0.0584},
-            {"controlId": "cms-press", "x": 0.7301, "y": 0.1256, "width": 0.0416, "height": 0.0402},
+            {"controlId": "trim-press", "x": 0.5543, "y": 0.0779, "width": 0.0849, "height": 0.0785, "rightAngle": 12, "upAngle": -68},
+            {"controlId": "tms-press", "x": 0.4491, "y": 0.12, "width": 0.0543, "height": 0.0546, "rightAngle": 12, "upAngle": -68},
+            {"controlId": "dms-press", "x": 0.5025, "y": 0.1495, "width": 0.0857, "height": 0.0584, "rightAngle": 12, "upAngle": -68},
+            {"controlId": "cms-press", "x": 0.7301, "y": 0.1256, "width": 0.0416, "height": 0.0402, "rightAngle": -23, "upAngle": -104},
             {"controlId": "stick-x", "x": 0.5093, "y": 0.5459, "width": 0.2199, "height": 0.0735}
           ]
         },
@@ -54,7 +54,7 @@
           "name": "Lower thumb hat and brake lever",
           "image": "Hardware/Images/winwing-orion2-viperace-ex-thumb-cutout.png",
           "hotspots": [
-            {"controlId": "thumb-hat-press", "x": 0.4019, "y": 0.2616, "width": 0.0677, "height": 0.0581},
+            {"controlId": "thumb-hat-press", "x": 0.4019, "y": 0.2616, "width": 0.0677, "height": 0.0581, "rightAngle": -12, "upAngle": -98},
             {"controlId": "brake-lever", "x": 0.3145, "y": 0.3773, "width": 0.0514, "height": 0.0775}
           ]
         },
@@ -147,10 +147,10 @@
           "image": "Hardware/Images/winwing-orion2-viperace-face-cutout.png",
           "hotspots": [
             {"controlId": "face-button", "x": 0.3104, "y": 0.0619, "width": 0.094, "height": 0.0626},
-            {"controlId": "trim-press", "x": 0.5093, "y": 0.0848, "width": 0.1694, "height": 0.1184},
-            {"controlId": "tms-press", "x": 0.2634, "y": 0.1783, "width": 0.1322, "height": 0.1036},
-            {"controlId": "dms-press", "x": 0.4098, "y": 0.2268, "width": 0.1716, "height": 0.1016},
-            {"controlId": "cms-press", "x": 0.9082, "y": 0.1797, "width": 0.0885, "height": 0.0686},
+            {"controlId": "trim-press", "x": 0.5093, "y": 0.0848, "width": 0.1694, "height": 0.1184, "rightAngle": 12, "upAngle": -68},
+            {"controlId": "tms-press", "x": 0.2634, "y": 0.1783, "width": 0.1322, "height": 0.1036, "rightAngle": 12, "upAngle": -68},
+            {"controlId": "dms-press", "x": 0.4098, "y": 0.2268, "width": 0.1716, "height": 0.1016, "rightAngle": 12, "upAngle": -68},
+            {"controlId": "cms-press", "x": 0.9082, "y": 0.1797, "width": 0.0885, "height": 0.0686, "rightAngle": -23, "upAngle": -104},
             {"controlId": "stick-x", "x": 0.3825, "y": 0.9374, "width": 0.2459, "height": 0.0592}
           ]
         },
@@ -159,7 +159,7 @@
           "name": "Lower thumb hat and brake lever",
           "image": "Hardware/Images/winwing-orion2-viperace-thumb-cutout.png",
           "hotspots": [
-            {"controlId": "thumb-hat-press", "x": 0.3913, "y": 0.4696, "width": 0.1215, "height": 0.075},
+            {"controlId": "thumb-hat-press", "x": 0.3913, "y": 0.4696, "width": 0.1215, "height": 0.075, "rightAngle": -12, "upAngle": -98},
             {"controlId": "brake-lever", "x": 0.2132, "y": 0.6878, "width": 0.0865, "height": 0.1615}
           ]
         },
@@ -224,9 +224,9 @@
           "image": "Hardware/Images/winwing-orion2-carrierace-face-cutout.png",
           "hotspots": [
             {"controlId": "face-button", "x": 0.3386, "y": 0.0912, "width": 0.0852, "height": 0.0462},
-            {"controlId": "face-hat-press", "x": 0.4727, "y": 0.0919, "width": 0.1455, "height": 0.0806},
-            {"controlId": "trim-press", "x": 0.6795, "y": 0.1613, "width": 0.1682, "height": 0.0944},
-            {"controlId": "lower-hat-press", "x": 0.5466, "y": 0.2437, "width": 0.1091, "height": 0.055},
+            {"controlId": "face-hat-press", "x": 0.4727, "y": 0.0919, "width": 0.1455, "height": 0.0806, "rightAngle": 19, "upAngle": -68},
+            {"controlId": "trim-press", "x": 0.6795, "y": 0.1613, "width": 0.1682, "height": 0.0944, "rightAngle": 19, "upAngle": -68},
+            {"controlId": "lower-hat-press", "x": 0.5466, "y": 0.2437, "width": 0.1091, "height": 0.055, "rightAngle": 19, "upAngle": -68},
             {"controlId": "thumbwheel", "x": 0.4625, "y": 0.2406, "width": 0.0477, "height": 0.0694},
             {"controlId": "brake-lever", "x": 0.6534, "y": 0.665, "width": 0.0739, "height": 0.0906},
             {"controlId": "stick-x", "x": 0.3295, "y": 0.9225, "width": 0.15, "height": 0.0581}
@@ -237,7 +237,7 @@
           "name": "Side thumb hat",
           "image": "Hardware/Images/winwing-orion2-carrierace-thumb-cutout.png",
           "hotspots": [
-            {"controlId": "side-hat-press", "x": 0.413, "y": 0.4494, "width": 0.1157, "height": 0.0912}
+            {"controlId": "side-hat-press", "x": 0.413, "y": 0.4494, "width": 0.1157, "height": 0.0912, "rightAngle": -33, "upAngle": -113}
           ]
         },
         {

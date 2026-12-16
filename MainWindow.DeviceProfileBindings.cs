@@ -20,6 +20,7 @@ public partial class MainWindow
 
     private static InputSignal? ProfileSignal(GremlinOutput output) => output switch
     {
+        { Kind: "hat", InputId: >= 1 and <= 4, Direction.Length: > 0 } => InputSignal.Hat(output.InputId, output.Direction),
         { Kind: "axis", InputId: >= 1 and <= 8 } => InputSignal.Axis(output.InputId),
         { Kind: "button", InputId: >= 1 and <= 128 } => InputSignal.Button(output.InputId),
         _ => null
@@ -38,7 +39,7 @@ public partial class MainWindow
             if (!connected.TryGetValue(output.DeviceId, out var pair))
                 throw new InvalidOperationException($"Windows could not identify vJoy {output.DeviceId}. Enable it in vJoy Settings before writing the game bindings.");
             var (virtualDevice, device) = pair;
-            if (edit.RemoveInput is null && !(signal.Kind == "axis" ? virtualDevice.Axes.Contains(signal.Index) : signal.Index <= virtualDevice.Buttons))
+            if (edit.RemoveInput is null && !(signal.Kind == "axis" ? virtualDevice.Axes.Contains(signal.Index) : signal.Kind == "hat" ? DriverVJoyConfiguration.Read().Devices.Any(d => d.Id == output.DeviceId && d.Hats >= signal.Index) : signal.Index <= virtualDevice.Buttons))
                 throw new InvalidOperationException($"{output} is missing from the enabled vJoy layout.");
             changes.Add(new(device, signal, edit));
         }
@@ -68,7 +69,8 @@ public partial class MainWindow
     private GremlinOutput RequireRoutedOutput(GameTarget game, BindingEdit edit)
     {
         var output = edit.RoutedOutput ?? throw new InvalidOperationException("Choose a vJoy output for each game binding.");
-        if (edit.RemoveInput is null && !ControlRoutes(game, edit.Address).Any(row => row.Target.Output == output))
+        if (edit.RemoveInput is null && !ControlRoutes(game, edit.Address).Any(row => row.Target.Output == output) &&
+            !HasOutputInAnyMode(game, edit.Address, output))
             throw new InvalidOperationException($"The route for {edit.Action.Name} changed. Reassign the action to its current vJoy output.");
         return output;
     }
@@ -80,7 +82,9 @@ public partial class MainWindow
         var edits = NativeGameEdits(game, settings);
         if (!ShouldSaveNativeGameBindings(game, settings, edits))
         {
-            ShowNativeMessage("Assign a game action to a vJoy input before writing bindings.");
+            ShowNativeMessage(game.ClassicEdition is not null && settings.Shortcuts.Count > 0
+                ? "Keyboard shortcuts work while VCP is active. There are no joystick assignments to write."
+                : "Assign a game action to a vJoy input before writing bindings.");
             return;
         }
         _exportInProgress = true;
@@ -120,7 +124,7 @@ public partial class MainWindow
                 var signal = ProfileSignal(output) ?? throw new InvalidOperationException($"Choose a compatible vJoy input for {edit.Action.Name}.");
                 if (edit.RemoveInput is null && (settings.DisabledVirtualDevices.Contains(output.DeviceId) ||
                     settings.VirtualDevices.FirstOrDefault(device => device.Id == output.DeviceId) is { } layout &&
-                    !(signal.Kind == "axis" ? layout.Axes.Contains(signal.Index) : signal.Index <= layout.Buttons)))
+                    !(signal.Kind == "axis" ? layout.Axes.Contains(signal.Index) : signal.Kind == "hat" ? signal.Index <= layout.Hats : signal.Index <= layout.Buttons)))
                     throw new InvalidOperationException($"{output} is unavailable in the plan's vJoy layout.");
                 return (Output: output, Signal: signal, Edit: edit);
             }).ToArray();
@@ -287,7 +291,7 @@ public partial class MainWindow
         foreach (var edit in pending)
         {
             var routes = ControlRoutes(game, edit.Address).Select(route => route.Target.Output).OfType<GremlinOutput>()
-                .Where(output => output.Kind == (edit.Action.IsAxis ? "axis" : "button")).Distinct().Take(2).ToArray();
+                .Where(output => (output.Kind == "axis") == edit.Action.IsAxis).Distinct().Take(2).ToArray();
             if (routes is not [var output])
                 continue;
             _plan.Edits.Remove(edit);

@@ -98,7 +98,7 @@ internal sealed class NativeModesEditor : Window
     {
         if (existing is not null && existing.Name == visualShiftName)
         {
-            status.Text = "Manage the VCP Shift layer from the visual planner.";
+            status.Text = "Manage the Software Shift layer from the visual planner.";
             return;
         }
         var name = new TextBox { Text = existing?.Name ?? "" };

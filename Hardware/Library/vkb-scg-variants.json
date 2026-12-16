@@ -58,7 +58,9 @@
               "x": 0.496021,
               "y": 0.313869,
               "width": 0.084881,
-              "height": 0.082725
+              "height": 0.082725,
+              "rightAngle": 39,
+              "upAngle": -48
             },
             {
               "controlId": "a2",
@@ -80,21 +82,27 @@
               "x": 0.680739,
               "y": 0.137255,
               "width": 0.094987,
-              "height": 0.133333
+              "height": 0.133333,
+              "rightAngle": 53,
+              "upAngle": -37
             },
             {
               "controlId": "a1-press",
               "x": 0.778364,
               "y": 0.298039,
               "width": 0.094987,
-              "height": 0.137255
+              "height": 0.137255,
+              "rightAngle": 53,
+              "upAngle": -37
             },
             {
               "controlId": "a3-press",
               "x": 0.683377,
               "y": 0.278431,
               "width": 0.084433,
-              "height": 0.129412
+              "height": 0.129412,
+              "rightAngle": 53,
+              "upAngle": -37
             },
             {
               "controlId": "a2",
@@ -127,17 +135,18 @@
             },
             {
               "controlId": "rapid-fire-up",
-              "x": 0.278409,
-              "y": 0.452282,
-              "width": 0.127841,
-              "height": 0.107884
+              "x": 0.193,
+              "y": 0.496,
+              "width": 0.069,
+              "height": 0.106,
+              "upAngle": -150
             },
             {
               "controlId": "trigger-first",
-              "x": 0.139205,
-              "y": 0.485477,
-              "width": 0.065341,
-              "height": 0.112033
+              "x": 0.287,
+              "y": 0.449,
+              "width": 0.134,
+              "height": 0.099
             },
             {
               "controlId": "d1",
@@ -349,7 +358,9 @@
               "x": 0.448276,
               "y": 0.313869,
               "width": 0.084881,
-              "height": 0.082725
+              "height": 0.082725,
+              "rightAngle": -39,
+              "upAngle": -132
             },
             {
               "controlId": "a2",
@@ -371,21 +382,27 @@
               "x": 0.316623,
               "y": 0.137255,
               "width": 0.094987,
-              "height": 0.133333
+              "height": 0.133333,
+              "rightAngle": -53,
+              "upAngle": -143
             },
             {
               "controlId": "a1-press",
               "x": 0.248021,
               "y": 0.305882,
               "width": 0.094987,
-              "height": 0.137255
+              "height": 0.137255,
+              "rightAngle": -53,
+              "upAngle": -143
             },
             {
               "controlId": "a3-press",
               "x": 0.340369,
               "y": 0.278431,
               "width": 0.084433,
-              "height": 0.129412
+              "height": 0.129412,
+              "rightAngle": -53,
+              "upAngle": -143
             },
             {
               "controlId": "a2",
@@ -418,17 +435,18 @@
             },
             {
               "controlId": "rapid-fire-up",
-              "x": 0.707386,
-              "y": 0.452282,
-              "width": 0.127841,
-              "height": 0.107884
+              "x": 0.8,
+              "y": 0.496,
+              "width": 0.069,
+              "height": 0.106,
+              "upAngle": -30
             },
             {
               "controlId": "trigger-first",
-              "x": 0.84375,
-              "y": 0.485477,
-              "width": 0.065341,
-              "height": 0.112033
+              "x": 0.705,
+              "y": 0.449,
+              "width": 0.134,
+              "height": 0.099
             },
             {
               "controlId": "d1",
@@ -656,7 +674,9 @@
               "x": 0.607,
               "y": 0.21,
               "width": 0.065,
-              "height": 0.06
+              "height": 0.06,
+              "rightAngle": 4,
+              "upAngle": -80
             },
             {
               "controlId": "a2",
@@ -670,21 +690,27 @@
               "x": 0.532,
               "y": 0.28,
               "width": 0.075,
-              "height": 0.07
+              "height": 0.07,
+              "rightAngle": 4,
+              "upAngle": -80
             },
             {
               "controlId": "a4-press",
               "x": 0.483,
               "y": 0.202,
               "width": 0.06,
-              "height": 0.058
+              "height": 0.058,
+              "rightAngle": 4,
+              "upAngle": -80
             },
             {
               "controlId": "c1-press",
               "x": 0.565,
               "y": 0.487,
               "width": 0.067,
-              "height": 0.053
+              "height": 0.053,
+              "rightAngle": 15,
+              "upAngle": -75
             },
             {
               "controlId": "stick-x",
@@ -713,7 +739,9 @@
               "x": 0.407,
               "y": 0.497,
               "width": 0.072,
-              "height": 0.055
+              "height": 0.055,
+              "rightAngle": 15,
+              "upAngle": -75
             },
             {
               "controlId": "trigger-first",
@@ -1027,7 +1055,9 @@
               "x": 0.393,
               "y": 0.21,
               "width": 0.065,
-              "height": 0.06
+              "height": 0.06,
+              "rightAngle": -4,
+              "upAngle": -100
             },
             {
               "controlId": "a2",
@@ -1041,21 +1071,27 @@
               "x": 0.468,
               "y": 0.28,
               "width": 0.075,
-              "height": 0.07
+              "height": 0.07,
+              "rightAngle": -4,
+              "upAngle": -100
             },
             {
               "controlId": "a4-press",
               "x": 0.517,
               "y": 0.202,
               "width": 0.06,
-              "height": 0.058
+              "height": 0.058,
+              "rightAngle": -4,
+              "upAngle": -100
             },
             {
               "controlId": "c1-press",
               "x": 0.435,
               "y": 0.487,
               "width": 0.067,
-              "height": 0.053
+              "height": 0.053,
+              "rightAngle": -15,
+              "upAngle": -105
             },
             {
               "controlId": "stick-x",
@@ -1084,7 +1120,9 @@
               "x": 0.593,
               "y": 0.497,
               "width": 0.072,
-              "height": 0.055
+              "height": 0.055,
+              "rightAngle": -15,
+              "upAngle": -105
             },
             {
               "controlId": "trigger-first",

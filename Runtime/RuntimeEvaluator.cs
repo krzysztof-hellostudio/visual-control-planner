@@ -25,6 +25,7 @@ internal sealed record RuntimeSnapshot(
     IReadOnlyList<string> DisconnectedSlots,
     string? Error = null)
 {
+    public string? ScriptMessage { get; init; }
     public static RuntimeSnapshot Empty { get; } = new("", [], [], [], []);
 }
 
@@ -38,7 +39,7 @@ internal sealed class RuntimeEvaluator
     private readonly Dictionary<string, HashSet<CompiledShift>> modeShifts = new(StringComparer.Ordinal);
     private readonly CompiledRoute[] routes;
     private readonly CompiledShift[] shifts;
-    private readonly OutputAddress[] outputs;
+    private OutputAddress[] outputs;
     private readonly (RuntimeSource Source, SourceAddress Address)[] physicalInputs;
     private readonly Dictionary<SourceAddress, (RuntimeSource Source, SourceAddress Address)> remappedInputs = [];
     private readonly List<CompiledShift> heldShifts = [];
@@ -46,6 +47,8 @@ internal sealed class RuntimeEvaluator
     private readonly Dictionary<OutputAddress, double> sent = [];
     private readonly Dictionary<OutputAddress, double> releaseAfter = [];
     private readonly HashSet<OutputAddress> stretchButtons = [];
+    private readonly Dictionary<RuntimeOutput, MacroPlayback> macros = new(ReferenceEqualityComparer.Instance);
+    private int frame;
     private readonly HashSet<RuntimeKey> desiredKeys = [];
     private readonly List<RuntimeKey> keyOrder = [];
     private readonly List<RuntimeKey> sentKeys = [];
@@ -56,6 +59,21 @@ internal sealed class RuntimeEvaluator
     private bool keyboardArmed;
     private CompiledRoute? previewStage;
     private double? previewValue;
+
+    private readonly List<RuntimeScript> transforms = [];
+    private readonly IReadOnlyList<RuntimeScript> scripts;
+    private PythonWorker? python;
+    internal IEnumerable<RuntimeScript> AllScripts => transforms.Concat(scripts);
+    internal void StartScripts(PythonWorker worker)
+    {
+        int id = 0;
+        foreach (var script in AllScripts)
+        {
+            worker.Load(id, script, id < transforms.Count);
+            id++;
+        }
+        python = worker;
+    }
 
     public RuntimeEvaluator(RuntimeProfile profile)
     {
@@ -71,6 +89,16 @@ internal sealed class RuntimeEvaluator
             _ = ModeChain(mode).ToArray();
 
         routes = profile.Routes.Select(Compile).ToArray();
+        scripts = profile.Scripts ?? throw new InvalidDataException("Missing script list.");
+        foreach (var script in AllScripts)
+        {
+            if (script is not { Code.Length: > 0 and <= 100000, Name.Length: > 0 and <= 100, Inputs: not null, Outputs: not null, Settings: not null })
+                throw new InvalidDataException("Invalid Python script or script settings.");
+            foreach (var source in script.Inputs.Values) PythonWorker.InputPort(source);
+            foreach (var output in script.Outputs.Values)
+                if (Validate(output).Kind == RuntimeOutputKind.Keyboard)
+                    throw new InvalidDataException("Plan scripts need vJoy destinations.");
+        }
         shifts = profile.Shifts.Select(Compile).ToArray();
         if (shifts.Select(shift => (shift.Source, shift.Setting.SourceMode)).Distinct().Count() != shifts.Length)
             throw new InvalidDataException("A physical input can switch modes once per input mode.");
@@ -98,12 +126,36 @@ internal sealed class RuntimeEvaluator
         }
 
         physicalInputs = profile.Routes.SelectMany(RuntimeStack.Sources)
+            .Concat(scripts.SelectMany(s => s.Inputs.Values))
             .Concat(profile.Shifts.Select(shift => shift.Source)).Distinct()
             .Select(source => (source, SourceAddress.Parse(source))).ToArray();
         SourceSlots = physicalInputs.Select(input => input.Address.DeviceSlot).Distinct(StringComparer.Ordinal).ToArray();
         outputs = profile.Routes.SelectMany(RuntimeStack.Outputs)
+            .Concat(scripts.SelectMany(s => s.Outputs.Values))
             .Where(output => output.Kind != RuntimeOutputKind.Keyboard).Select(Address).Distinct().ToArray();
         VirtualDevices = outputs.Select(output => output.Device).Distinct().Order().ToArray();
+    }
+
+    // Called on the input worker between frames. Keep shift, macro and curve state intact.
+    internal bool RetargetAxes(string mode, IReadOnlyDictionary<RuntimeOutput, RuntimeOutput> replacements)
+    {
+        var pending = new Dictionary<CompiledRoute, RuntimeOutput>();
+        foreach (var root in routes.Where(r => (r.Setting.Mode ?? baseMode) == mode))
+        {
+            var end = root;
+            while (end.Next != null) end = end.Next;
+            if (end.Output is { Kind: RuntimeOutputKind.Axis } old && replacements.TryGetValue(old, out var target))
+            {
+                if (target.Kind != RuntimeOutputKind.Axis || !VirtualDevices.Contains(target.DeviceId)) return false;
+                pending[end] = target;
+            }
+        }
+        if (pending.Count != replacements.Count || pending.Keys.Select(r => r.Output).Distinct().Count() != replacements.Count)
+            return false;
+        foreach (var (route, output) in pending) route.Output = output;
+        // Keep sending neutral to vacated axes until this controller is released.
+        outputs = outputs.Concat(pending.Values.Select(Address)).Distinct().ToArray();
+        return true;
     }
 
     public string ActiveMode { get; private set; }
@@ -117,6 +169,9 @@ internal sealed class RuntimeEvaluator
         UpdateMode(inputs);
         forceRelease |= previousMode != ActiveMode;
         desired.Clear();
+        frame++;
+        if (forceRelease)
+            macros.Clear();
         desiredKeys.Clear();
         keyOrder.Clear();
         stretchButtons.Clear();
@@ -132,9 +187,31 @@ internal sealed class RuntimeEvaluator
             if (!route.Evaluated)
                 route.Reset();
 
+        if (python != null)
+        {
+            for (int i = 0; i < scripts.Count; i++)
+            {
+                var script = scripts[i];
+                var values = new Dictionary<string, double>();
+                foreach (var (key, input) in script.Inputs)
+                    if (TryRead(inputs, SourceAddress.Parse(input), out var reading)) values[key] = reading;
+                var result = python.Send(new { id = i + transforms.Count, mode = ActiveMode, dt = elapsed.TotalSeconds,
+                    values = values.Count == script.Inputs.Count ? values : null }, script.Name);
+                foreach (var item in result.EnumerateObject())
+                {
+                    var output = script.Outputs[item.Name];
+                    double reading = item.Value.GetDouble();
+                    if (!double.IsFinite(reading)) throw new InvalidDataException("Invalid script output.");
+                    if (output.Kind == RuntimeOutputKind.Button) EmitDigital(output, reading > 0, true);
+                    else if (output.Kind != RuntimeOutputKind.Hat || reading >= 0) Emit(output, reading);
+                }
+            }
+        }
+
         foreach (OutputAddress output in outputs)
         {
-            double value = desired.GetValueOrDefault(output, output.Kind == RuntimeOutputKind.Hat ? -1 : 0);
+            double value = desired.GetValueOrDefault(output, output.Kind == RuntimeOutputKind.Hat ? -1 :
+                output.Kind == RuntimeOutputKind.Axis ? sink.NeutralAxis(output.Index) : 0);
             if (output.Kind == RuntimeOutputKind.Button)
             {
                 if (value > 0 && sent.GetValueOrDefault(output) == 0 && stretchButtons.Contains(output))
@@ -147,10 +224,16 @@ internal sealed class RuntimeEvaluator
             Write(sink, output, value);
         }
 
+        if (macros.Count > 0)
+            foreach (var pair in macros)
+                if (pair.Value.Frame != frame)
+                    macros.Remove(pair.Key);
+
         // Require a neutral frame before sending the first key after activation.
         keyboardArmed |= desiredKeys.Count == 0;
         if (keyboardArmed)
             SyncKeyboard(sink, time.TotalSeconds, forceRelease);
+        sink.Flush();
     }
 
     public RuntimeSnapshot Snapshot(IReadOnlyDictionary<string, RuntimeJoystickState> inputs, IReadOnlyList<string> disconnected)
@@ -168,7 +251,7 @@ internal sealed class RuntimeEvaluator
         }
         RuntimeOutputValue[] output = sent.Select(pair =>
             new RuntimeOutputValue(pair.Key.Device, pair.Key.Kind, pair.Key.Index, pair.Value)).ToArray();
-        return new RuntimeSnapshot(ActiveMode, source, output, sentKeys.ToArray(), disconnected);
+        return new RuntimeSnapshot(ActiveMode, source, output, sentKeys.ToArray(), disconnected) { ScriptMessage = python?.LastMessage };
     }
 
     public void RequireSources(IReadOnlyDictionary<string, RuntimeJoystickState> inputs)
@@ -259,6 +342,13 @@ internal sealed class RuntimeEvaluator
 
         RuntimeRoute setting = route.Setting;
         double value = route.Curve?.Apply(source) ?? source;
+        if (python != null && setting.Script is { } script)
+        {
+            value = python.Send(new { id = route.ScriptId, mode = ActiveMode, dt = elapsed, value }, script.Name).GetDouble();
+            if (!double.IsFinite(value) || route.OutputSignal == SignalKind.Hat && (value < -1 || value >= 36000 || value != Math.Truncate(value)))
+                throw new InvalidDataException($"Invalid return value from {script.Name}.");
+            if (route.OutputSignal == SignalKind.Axis) value = Math.Clamp(value, -1, 1);
+        }
         if (!route.Available)
         {
             route.Available = true;
@@ -289,7 +379,19 @@ internal sealed class RuntimeEvaluator
         else if (terminal is not null)
         {
             if (signal is SignalKind.Button or SignalKind.HatDirection)
-                EmitDigital(terminal, value > 0, stretch);
+            {
+                if (terminal.Macro is { } macro)
+                {
+                    if (!macros.TryGetValue(terminal, out var playback))
+                        macros.Add(terminal, playback = new MacroPlayback());
+                    playback.Frame = frame;
+                    foreach (var key in playback.Tick(macro, value > 0, time, keyboardArmed))
+                        if (desiredKeys.Add(key))
+                            keyOrder.Add(key);
+                }
+                else
+                    EmitDigital(terminal, value > 0, stretch);
+            }
             else
                 Emit(terminal, value);
         }
@@ -427,6 +529,51 @@ internal sealed class RuntimeEvaluator
         return (time < route.PulseEnds ? 1 : 0, pressed && longPress ? 1 : 0);
     }
 
+    private sealed class MacroPlayback
+    {
+        public int Frame;
+        private bool neutral, down, paused;
+        private int step = -1, repeats;
+        private double deadline;
+
+        public IReadOnlyList<RuntimeKey> Tick(KeyboardMacro macro, bool pressed, double now, bool armed)
+        {
+            neutral |= !pressed;
+            if (armed && neutral && pressed && !down && step < 0)
+            {
+                step = repeats = 0;
+                paused = false;
+                deadline = now + macro.Steps[0].HoldMs / 1000d;
+            }
+            down = pressed;
+            if (!pressed && macro.Repetitions == 0)
+                step = -1;
+            if (step < 0)
+                return [];
+            if (now >= deadline)
+            {
+                if (!paused)
+                {
+                    paused = true;
+                    deadline = now + macro.Steps[step].PauseMs / 1000d;
+                    return [];
+                }
+                if (++step == macro.Steps.Count)
+                {
+                    step = 0;
+                    if (macro.Repetitions > 0 && ++repeats >= macro.Repetitions)
+                    {
+                        step = -1;
+                        return [];
+                    }
+                }
+                paused = false;
+                deadline = now + macro.Steps[step].HoldMs / 1000d;
+            }
+            return paused ? [] : macro.Steps[step].Keys;
+        }
+    }
+
     private void EmitDigital(RuntimeOutput output, bool pressed, bool stretch = false)
     {
         if (!pressed) return;
@@ -531,7 +678,7 @@ internal sealed class RuntimeEvaluator
         return CompileStage(transform with { Mode = mode }, source, next, branch);
     }
 
-    private static CompiledRoute CompileStage(RuntimeRoute route, SourceAddress source, CompiledRoute? next = null, CompiledRoute? branch = null)
+    private CompiledRoute CompileStage(RuntimeRoute route, SourceAddress source, CompiledRoute? next = null, CompiledRoute? branch = null)
     {
         var output = next is null ? Validate(route.Output) : null;
         var alternate = branch is null && route.SecondaryOutput is { } destination ? Validate(destination) : null;
@@ -572,7 +719,15 @@ internal sealed class RuntimeEvaluator
         }
 
         var transfer = route.Curve is { } curve ? new RuntimeAxisTransfer(curve) : null;
-        return new CompiledRoute(route, source, secondary, transfer, signal, output, alternate, next, branch);
+        var stage = new CompiledRoute(route, source, secondary, transfer, signal, output, alternate, next, branch);
+        if (route.Script is { } script)
+        {
+            if (route.Kind != RuntimeRouteKind.PassThrough || script.Inputs?.Count != 0 || script.Outputs?.Count != 0)
+                throw new InvalidDataException("A Python step transforms only its incoming value.");
+            stage.ScriptId = transforms.Count;
+            transforms.Add(script);
+        }
+        return stage;
     }
 
     private static SignalKind OutputSignal(RuntimeRouteKind kind, SignalKind input) => kind switch
@@ -613,14 +768,14 @@ internal sealed class RuntimeEvaluator
     {
         bool valid = output is not null && (output.Kind switch
         {
-            RuntimeOutputKind.Keyboard => output.Keys is { Count: > 0 and <= 16 } && output.Keys.All(key => key.Code is > 0 and <= 255),
+            RuntimeOutputKind.Keyboard => output.Macro is { } macro ? macro.Valid : output.Keys is { Count: > 0 and <= 16 } && output.Keys.All(key => key.Code is > 0 and <= 255),
             RuntimeOutputKind.Axis => output.DeviceId is >= 1 and <= 16 && output.Index is >= 1 and <= 8,
             RuntimeOutputKind.Button => output.DeviceId is >= 1 and <= 16 && output.Index is >= 1 and <= 128,
             RuntimeOutputKind.Hat => output.DeviceId is >= 1 and <= 16 && output.Index is >= 1 and <= 4 &&
                 output.HatAngle is >= 0 and < 36000,
             _ => false
         });
-        if (!valid || output is null)
+        if (!valid || output is null || output.Macro is not null && output.Kind != RuntimeOutputKind.Keyboard)
             throw new InvalidDataException("An input route has an invalid output.");
         return output.Kind == RuntimeOutputKind.Keyboard ? output with { Keys = output.Keys.Distinct().ToArray() } : output;
     }
@@ -778,8 +933,9 @@ internal sealed class RuntimeEvaluator
         public SourceAddress? Secondary { get; } = secondary;
         public RuntimeAxisTransfer? Curve { get; } = curve;
         public SignalKind OutputSignal { get; } = outputSignal;
-        public RuntimeOutput? Output { get; } = output;
+        public RuntimeOutput? Output { get; set; } = output;
         public RuntimeOutput? Alternate { get; } = alternate;
+        public int ScriptId { get; set; }
         public CompiledRoute? Next { get; } = next;
         public CompiledRoute? Branch { get; } = branch;
         public bool HasAlternate => Alternate is not null || Branch is not null;

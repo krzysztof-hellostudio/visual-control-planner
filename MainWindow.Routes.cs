@@ -11,18 +11,20 @@ public partial class MainWindow
     private static readonly OutputChoice[] OutputChoices =
     [
         new(OutputMode.DirectToGame, "Physical controllers"),
-        new(OutputMode.VcpNative, "Virtual joystick (vJoy)")
+        new(OutputMode.VcpNative, "Virtual joystick (vJoy)"),
+        new(OutputMode.Xbox, "Xbox gamepad")
     ];
     private bool _settingOutput;
     private bool _settingVirtualRoute;
 
     private bool SupportsDirectBindings(GameTarget game) => game.SupportsNativeEditing || IsRewiredTarget(game) || IsLearnedBindingTarget(game);
 
-    private OutputMode OutputFor(GameTarget game) => SupportsDirectBindings(game) &&
+    private OutputMode OutputFor(GameTarget game) => _plan.OutputModes.GetValueOrDefault(game.Id) == OutputMode.Xbox
+        ? OutputMode.Xbox : SupportsDirectBindings(game) &&
         _plan.OutputModes.GetValueOrDefault(game.Id, game.DefaultOutput) == OutputMode.DirectToGame
             ? OutputMode.DirectToGame : OutputMode.VcpNative;
 
-    private bool UsesVirtualRoutes(GameTarget game) => OutputFor(game) != OutputMode.DirectToGame;
+    private bool UsesVirtualRoutes(GameTarget game) => OutputFor(game) == OutputMode.VcpNative;
 
     private void SelectOutput(GameTarget game)
     {
@@ -41,7 +43,7 @@ public partial class MainWindow
         if (_settingOutput || _startingNative || _exportInProgress || SelectedGame is not { } game || RoutePicker.SelectedItem is not OutputChoice choice ||
             OutputFor(game) == choice.Mode)
             return;
-        if (_liveGameId == game.Id && choice.Mode != OutputMode.VcpNative && !StopNativePlay())
+        if (_liveGameId == game.Id && !StopNativePlay())
         {
             SelectOutput(game);
             return;
@@ -85,6 +87,7 @@ public partial class MainWindow
 
     private void UpdateVirtualRouting(IReadOnlyList<GremlinRouteView> effective)
     {
+        RefreshXboxLayout();
         QueuePatchBayRefresh();
         UpdateNativeJoystick();
         ControlPadVJoyRoute.Visibility = Visibility.Collapsed;
@@ -94,6 +97,7 @@ public partial class MainWindow
             return;
         }
         VirtualRoutingPanel.Visibility = Visibility.Visible;
+        RefreshEditorModes(game);
         _settingVirtualRoute = true;
         try
         {
@@ -107,7 +111,10 @@ public partial class MainWindow
             if (address is not null && !reserved)
             {
                 ControlPadVJoyRoute.Visibility = Visibility.Visible;
-                var descriptions = effective.Select(DescribeRoute).Distinct().ToArray();
+                var descriptions = game.ClassicEdition is not null &&
+                    NativeSettings(game).Shortcuts.FirstOrDefault(item => item.Address == address) is { } shortcut
+                    ? new[] { $"Keyboard · {shortcut.Shortcut}" } : effective.Select(DescribeRoute).Distinct().ToArray();
+                if (MacroButton.Content as string == "Edit macro…") descriptions = [.. descriptions, "Keyboard macro"];
                 VJoyRouteSummary.Text = descriptions.Length switch
                 {
                     0 => "No output assigned.",
@@ -120,7 +127,7 @@ public partial class MainWindow
                 (_control?.Kind.Equals("axis", StringComparison.OrdinalIgnoreCase) == true ? "axis" : "button");
             if (OutputFor(game) == OutputMode.VcpNative && kind == "hat")
                 kind = "button";
-            var outputs = (VisibleVJoyOutputs(game)).Where(output => output.Kind == kind &&
+            var outputs = (VisibleVJoyOutputs(game)).Where(output => (output.Kind == kind || kind == "button" && output.Kind == "hat") &&
                 (output.Kind != "button" || output.InputId <= GremlinButtonLimit(game))).ToArray();
             var devices = new[] { new VirtualDeviceChoice(0, "Automatic") }.Concat(outputs.Select(output => output.DeviceId)
                 .Distinct().Order().Select(id => new VirtualDeviceChoice(id, $"vJoy {id}"))).ToList();
@@ -195,9 +202,20 @@ public partial class MainWindow
         if (_settingVirtualRoute || SelectedGame is not { } game || CurrentAddress is not { } address ||
             VJoyInputPicker.SelectedItem is not GremlinOutput output)
             return;
+        if (output.Kind == "axis" && game.ClassicEdition is { DosConfig: null } edition &&
+            !ClassicStarWarsGame.UsesAllianceHook(edition, GameFolder(game)) &&
+            ClassicStarWarsGame.FlightAxes(edition).FirstOrDefault(a => ClassicStarWarsGame.FixedAxis(a) == output.InputId) is { } action)
+        {
+            try { AssignClassicAxis(game, address, action); }
+            catch (InvalidOperationException error) { Notify(error.Message); }
+            UpdateControl();
+            return;
+        }
         SetVirtualRouteForPhysicalInput(game, address, output.DeviceId, output);
         UpdateControl();
-        Notify($"{_control?.Name} · {output}");
+        if (VisualRouteSelection(game, address)?.Output == output)
+            Notify($"{_control?.Name} · {output}" + (_liveScope != ScopeOf(game) ? "" :
+                _nativePlanDirty ? " · Reactivate to use this change." : " · Live"));
     }
 
     private void SetVirtualRouteForPhysicalInput(GameTarget game, ControlAddress address, int deviceId, GremlinOutput? output)

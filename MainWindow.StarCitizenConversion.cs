@@ -99,7 +99,7 @@ public partial class MainWindow
         IReadOnlyDictionary<string, NativeDevicePair> Pairings) StarCitizenConversionDevices(GameTarget game)
     {
         var settings = NativeSettings(game);
-        var layouts = PlannedLayouts().Where(layout => !layout.GripOnly).ToArray();
+        var layouts = PlannedLayouts().Where(layout => !layout.GripOnly || ConnectedDevice(layout) is not null).ToArray();
         var choices = layouts.Select(layout => (Choice: new StarCitizenSourceDeviceChoice(layout.Id, layout.Name),
             Product: ProductGuid(layout))).ToList();
         choices.AddRange(settings.ExtraDevices.Where(pair => layouts.All(layout => layout.Id != pair.Key)).Select(pair =>

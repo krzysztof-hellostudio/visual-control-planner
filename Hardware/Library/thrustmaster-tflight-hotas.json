@@ -120,22 +120,22 @@
               "controlId": "throttle-face-1",
               "x": 0.36,
               "y": 0.306,
-              "width": 0.044,
-              "height": 0.028
+              "width": 0.033,
+              "height": 0.031
             },
             {
               "controlId": "throttle-face-2",
-              "x": 0.366,
-              "y": 0.33,
-              "width": 0.048,
-              "height": 0.028
+              "x": 0.37,
+              "y": 0.336,
+              "width": 0.028,
+              "height": 0.03
             },
             {
               "controlId": "throttle-face-3",
-              "x": 0.362,
-              "y": 0.364,
-              "width": 0.046,
-              "height": 0.03
+              "x": 0.371,
+              "y": 0.367,
+              "width": 0.027,
+              "height": 0.031
             },
             {
               "controlId": "throttle-face-4",
@@ -344,7 +344,9 @@
               "x": 0.538,
               "y": 0.152,
               "width": 0.04,
-              "height": 0.046
+              "height": 0.046,
+              "rightAngle": 9,
+              "upAngle": -80
             },
             {
               "controlId": "grip-center",
@@ -572,12 +574,12 @@
         },
         {
           "id": "stick-base-1",
-          "name": "Stick base Share / Create",
+          "name": "Throttle base Share",
           "kind": "Button"
         },
         {
           "id": "stick-base-2",
-          "name": "Stick base Options",
+          "name": "Throttle base Options",
           "kind": "Button"
         }
       ]
@@ -614,7 +616,9 @@
               "x": 0.566,
               "y": 0.064,
               "width": 0.044,
-              "height": 0.04
+              "height": 0.04,
+              "rightAngle": -15,
+              "upAngle": -115
             },
             {
               "controlId": "grip-center",
@@ -850,12 +854,12 @@
         },
         {
           "id": "stick-base-1",
-          "name": "Stick base button 1",
+          "name": "Throttle base button 1",
           "kind": "Button"
         },
         {
           "id": "stick-base-2",
-          "name": "Stick base button 2",
+          "name": "Throttle base button 2",
           "kind": "Button"
         }
       ]
@@ -925,23 +929,23 @@
             {
               "controlId": "throttle-face-1",
               "x": 0.334,
-              "y": 0.372,
-              "width": 0.042,
-              "height": 0.03
+              "y": 0.37,
+              "width": 0.02,
+              "height": 0.033
             },
             {
               "controlId": "throttle-face-2",
-              "x": 0.344,
-              "y": 0.396,
-              "width": 0.042,
-              "height": 0.028
+              "x": 0.342,
+              "y": 0.39,
+              "width": 0.02,
+              "height": 0.031
             },
             {
               "controlId": "throttle-face-3",
-              "x": 0.338,
-              "y": 0.424,
-              "width": 0.042,
-              "height": 0.028
+              "x": 0.342,
+              "y": 0.418,
+              "width": 0.021,
+              "height": 0.031
             },
             {
               "controlId": "throttle-face-4",
@@ -959,15 +963,15 @@
             },
             {
               "controlId": "stick-base-2",
-              "x": 0.626,
-              "y": 0.678,
+              "x": 0.676,
+              "y": 0.666,
               "width": 0.042,
               "height": 0.03
             },
             {
               "controlId": "stick-base-3",
-              "x": 0.676,
-              "y": 0.666,
+              "x": 0.626,
+              "y": 0.678,
               "width": 0.042,
               "height": 0.03
             },
@@ -1256,24 +1260,24 @@
             },
             {
               "controlId": "throttle-face-1",
-              "x": 0.358,
-              "y": 0.346,
-              "width": 0.042,
-              "height": 0.026
+              "x": 0.359,
+              "y": 0.352,
+              "width": 0.02,
+              "height": 0.032
             },
             {
               "controlId": "throttle-face-2",
-              "x": 0.364,
-              "y": 0.376,
-              "width": 0.044,
-              "height": 0.028
+              "x": 0.366,
+              "y": 0.373,
+              "width": 0.02,
+              "height": 0.032
             },
             {
               "controlId": "throttle-face-3",
-              "x": 0.36,
-              "y": 0.406,
-              "width": 0.048,
-              "height": 0.028
+              "x": 0.366,
+              "y": 0.403,
+              "width": 0.02,
+              "height": 0.034
             },
             {
               "controlId": "throttle-face-4",
@@ -1291,16 +1295,16 @@
             },
             {
               "controlId": "stick-base-2",
-              "x": 0.666,
-              "y": 0.682,
-              "width": 0.046,
+              "x": 0.72,
+              "y": 0.67,
+              "width": 0.044,
               "height": 0.032
             },
             {
               "controlId": "stick-base-3",
-              "x": 0.72,
-              "y": 0.67,
-              "width": 0.044,
+              "x": 0.666,
+              "y": 0.682,
+              "width": 0.046,
               "height": 0.032
             }
           ]
@@ -1363,15 +1367,15 @@
             },
             {
               "controlId": "throttle-base-2",
-              "x": 0.38206,
-              "y": 0.438479,
+              "x": 0.322259,
+              "y": 0.449664,
               "width": 0.049834,
               "height": 0.035794
             },
             {
               "controlId": "throttle-base-3",
-              "x": 0.322259,
-              "y": 0.449664,
+              "x": 0.38206,
+              "y": 0.438479,
               "width": 0.049834,
               "height": 0.035794
             }

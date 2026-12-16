@@ -30,12 +30,12 @@
           "name": "Right thumb controls",
           "image": "Hardware/Images/winwing-strikeace-ex-ii-throttle-thumb-cutout.png",
           "hotspots": [
-            {"controlId": "right-upper-center", "x": 0.11746, "y": 0.40719, "width": 0.11746, "height": 0.12176},
-            {"controlId": "right-round-press", "x": 0.06667, "y": 0.51697, "width": 0.09312, "height": 0.08583},
-            {"controlId": "right-middle-press", "x": 0.20317, "y": 0.57285, "width": 0.10794, "height": 0.10579},
+            {"controlId": "right-upper-center", "x": 0.11746, "y": 0.40719, "width": 0.11746, "height": 0.12176, "rightAngle": 16},
+            {"controlId": "right-round-press", "x": 0.06667, "y": 0.51697, "width": 0.09312, "height": 0.08583, "rightAngle": 16, "upAngle": -93},
+            {"controlId": "right-middle-press", "x": 0.20317, "y": 0.57285, "width": 0.10794, "height": 0.10579, "rightAngle": 16, "upAngle": -93},
             {"controlId": "right-push", "x": 0.05079, "y": 0.62375, "width": 0.04444, "height": 0.04491},
-            {"controlId": "right-lower-hat-press", "x": 0.17143, "y": 0.7495, "width": 0.11852, "height": 0.10878},
-            {"controlId": "right-lower-center", "x": 0.12063, "y": 0.86327, "width": 0.12593, "height": 0.07984},
+            {"controlId": "right-lower-hat-press", "x": 0.17143, "y": 0.7495, "width": 0.11852, "height": 0.10878, "rightAngle": 16, "upAngle": -93},
+            {"controlId": "right-lower-center", "x": 0.12063, "y": 0.86327, "width": 0.12593, "height": 0.07984, "rightAngle": 16},
             {"controlId": "right-selector-position-3", "x": 0.42751, "y": 0.42914, "width": 0.11958, "height": 0.12176}
           ]
         },
@@ -44,14 +44,14 @@
           "name": "Rear controls on both grips",
           "image": "Hardware/Images/winwing-strikeace-ex-ii-throttle-rear-cutout.png",
           "hotspots": [
-            {"controlId": "right-rear-hat-press", "x": 0.11165, "y": 0.36419, "width": 0.08965, "height": 0.13033},
-            {"controlId": "right-slew-press", "x": 0.24613, "y": 0.43605, "width": 0.10024, "height": 0.14129},
+            {"controlId": "right-rear-hat-press", "x": 0.11165, "y": 0.36419, "width": 0.08965, "height": 0.13033, "rightAngle": -159, "upAngle": -96},
+            {"controlId": "right-slew-press", "x": 0.24613, "y": 0.43605, "width": 0.10024, "height": 0.14129, "rightAngle": -159, "upAngle": -96},
             {"controlId": "right-wheel-axis", "x": 0.35289, "y": 0.44336, "width": 0.03586, "height": 0.12789},
             {"controlId": "left-inboard-push", "x": 0.49307, "y": 0.5408, "width": 0.02608, "height": 0.04507},
-            {"controlId": "left-rear-hat-press", "x": 0.54931, "y": 0.60049, "width": 0.0652, "height": 0.09501},
+            {"controlId": "left-rear-hat-press", "x": 0.54931, "y": 0.60049, "width": 0.0652, "height": 0.09501, "rightAngle": -159, "upAngle": -96},
             {"controlId": "left-outboard-push", "x": 0.68215, "y": 0.63216, "width": 0.0326, "height": 0.05359},
             {"controlId": "left-wheel-axis", "x": 0.81826, "y": 0.581, "width": 0.0815, "height": 0.2363},
-            {"controlId": "left-toggle-center", "x": 0.89894, "y": 0.78319, "width": 0.09046, "height": 0.05847}
+            {"controlId": "left-toggle-center", "x": 0.89894, "y": 0.78319, "width": 0.09046, "height": 0.05847, "upAngle": -87}
           ]
         },
         {
@@ -60,7 +60,7 @@
           "image": "Hardware/Images/winwing-strikeace-ex-ii-throttle-left-cutout.png",
           "hotspots": [
             {"controlId": "left-wheel-axis", "x": 0.14547, "y": 0.62594, "width": 0.16785, "height": 0.16823},
-            {"controlId": "left-toggle-center", "x": 0.24212, "y": 0.83459, "width": 0.11495, "height": 0.08929}
+            {"controlId": "left-toggle-center", "x": 0.24212, "y": 0.83459, "width": 0.11495, "height": 0.08929, "upAngle": -87}
           ]
         },
         {
@@ -69,12 +69,12 @@
           "image": "Hardware/Images/winwing-strikeace-ex-ii-throttle-right-cutout.png",
           "hotspots": [
             {"controlId": "right-selector-position-3", "x": 0.95379, "y": 0.13118, "width": 0.0401, "height": 0.07634},
-            {"controlId": "right-upper-center", "x": 0.89015, "y": 0.31183, "width": 0.06713, "height": 0.12258},
-            {"controlId": "right-middle-press", "x": 0.87533, "y": 0.45269, "width": 0.05929, "height": 0.08925},
-            {"controlId": "right-round-press", "x": 0.77332, "y": 0.55484, "width": 0.05667, "height": 0.09785},
+            {"controlId": "right-upper-center", "x": 0.89015, "y": 0.31183, "width": 0.06713, "height": 0.12258, "rightAngle": -31},
+            {"controlId": "right-middle-press", "x": 0.87533, "y": 0.45269, "width": 0.05929, "height": 0.08925, "rightAngle": -31, "upAngle": -80},
+            {"controlId": "right-round-press", "x": 0.77332, "y": 0.55484, "width": 0.05667, "height": 0.09785, "rightAngle": -31, "upAngle": -80},
             {"controlId": "right-push", "x": 0.76024, "y": 0.68602, "width": 0.03487, "height": 0.05161},
-            {"controlId": "right-lower-hat-press", "x": 0.86574, "y": 0.67742, "width": 0.07934, "height": 0.12366},
-            {"controlId": "right-lower-center", "x": 0.84743, "y": 0.88172, "width": 0.07323, "height": 0.1172}
+            {"controlId": "right-lower-hat-press", "x": 0.86574, "y": 0.67742, "width": 0.07934, "height": 0.12366, "rightAngle": -31, "upAngle": -80},
+            {"controlId": "right-lower-center", "x": 0.84743, "y": 0.88172, "width": 0.07323, "height": 0.1172, "rightAngle": -31}
           ]
         }
       ],

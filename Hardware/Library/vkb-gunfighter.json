@@ -29,7 +29,7 @@
           "image": "Hardware/Images/vkb-kg12-gen2-thumb.png",
           "hotspots": [
             {"controlId": "bomb-release", "x": 0.461, "y": 0.170, "width": 0.068, "height": 0.043},
-            {"controlId": "thumb-hat-up", "x": 0.472, "y": 0.223, "width": 0.066, "height": 0.056},
+            {"controlId": "thumb-hat-up", "x": 0.472, "y": 0.223, "width": 0.066, "height": 0.056, "rightAngle": 40, "upAngle": -52},
             {"controlId": "side-button", "x": 0.526, "y": 0.482, "width": 0.051, "height": 0.051},
             {"controlId": "trigger", "x": 0.300, "y": 0.331, "width": 0.028, "height": 0.079},
             {"controlId": "pinky-lever", "x": 0.358, "y": 0.603, "width": 0.041, "height": 0.084},

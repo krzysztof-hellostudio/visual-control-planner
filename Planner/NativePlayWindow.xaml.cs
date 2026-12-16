@@ -152,6 +152,7 @@ public partial class NativePlayWindow : Window
 
     internal static string Describe(RuntimeOutput output) => output.Kind switch
     {
+        RuntimeOutputKind.Keyboard when output.Macro is { } macro => $"Keyboard macro · {macro.Steps.Count} steps",
         RuntimeOutputKind.Keyboard => $"Keyboard · {string.Join("+", output.Keys.Select(key => $"0x{key.Code:X2}"))}",
         RuntimeOutputKind.Axis => $"vJoy {output.DeviceId} · {GremlinOutput.AxisLabel(output.Index)}",
         _ => $"vJoy {output.DeviceId} · {output.Kind} {output.Index}"
@@ -161,7 +162,7 @@ public partial class NativePlayWindow : Window
         RuntimeStack.Sources(route).Any(source => source.DeviceSlot == slot);
 
     internal static string Describe(RuntimeRoute route) => route.Stack.Count > 0
-        ? string.Join(" → ", route.Stack.Select(step => Describe(step.Transform))) : DescribeTransform(route);
+        ? string.Join(" → ", route.Stack.Select(step => Describe(step.Transform))) : route.Script is { } script ? "Python · " + script.Name : DescribeTransform(route);
 
     private static string DescribeTransform(RuntimeRoute route) => route.Kind switch
     {
@@ -267,6 +268,8 @@ public partial class NativePlayWindow : Window
             _main.ConnectImportedNativeController(this, tab.Slot, tab.Name);
     }
     private async void VirtualDevices(object sender, RoutedEventArgs e) => await _main.EditNativeVirtualDevices(this);
+    private void OpenScripts(object sender, RoutedEventArgs e) => _main.EditNativeScripts(this);
+
     private void OpenPatchBay(object sender, RoutedEventArgs e) => _main.OpenPatchBay(sender, e);
     private void EditModes(object sender, RoutedEventArgs e) => _main.EditNativeModes(this);
 

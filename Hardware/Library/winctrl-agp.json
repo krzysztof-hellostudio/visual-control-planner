@@ -34,7 +34,7 @@
             {"controlId": "utc-gps","x": 0.41875,"y": 0.46875,"width": 0.04,"height": 0.04063},
             {"controlId": "elapsed-time-run","x": 0.40563,"y": 0.53375,"width": 0.04125,"height": 0.04125},
             {"controlId": "terrain","x": 0.515,"y": 0.47,"width": 0.04562,"height": 0.05375},
-            {"controlId": "landing-gear-up","x": 0.1925,"y": 0.84875,"width": 0.06563,"height": 0.06625}
+            {"controlId": "landing-gear-up","x": 0.1925,"y": 0.84875,"width": 0.06563,"height": 0.06625,"upAngle": -77}
           ]
         },
         {
@@ -54,7 +54,7 @@
             {"controlId": "utc-gps","x": 0.50875,"y": 0.49188,"width": 0.04125,"height": 0.04188},
             {"controlId": "elapsed-time-run","x": 0.48938,"y": 0.56312,"width": 0.04125,"height": 0.04312},
             {"controlId": "terrain","x": 0.60625,"y": 0.505,"width": 0.04688,"height": 0.05688},
-            {"controlId": "landing-gear-up","x": 0.1775,"y": 0.51187,"width": 0.06813,"height": 0.07125}
+            {"controlId": "landing-gear-up","x": 0.1775,"y": 0.51187,"width": 0.06813,"height": 0.07125,"upAngle": -77}
           ]
         }
       ],

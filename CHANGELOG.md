@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.5) — 2026-12-16
+
+- **Xbox gamepad output** turns your controllers into one virtual Xbox 360 pad. VCP offers ViGEmBus setup if needed. Deactivate disconnects the virtual pad and leaves vJoy alone.
+- **Migrate controls** lets you drag bindings between controller photos and choose the source and destination shift layers separately. **Reassign controllers across plans** updates Windows pairings when you replace a device.
+- **vJoy** adds keyboard macros, a mode selector and POV directions in the Patch Bay. Classic X-Wing and TIE Fighter plans can use keyboard shortcuts when joystick slots run out.
+- **Python scripts** can run across a plan or as steps in a route. VCP includes Python and supports a subset of Joystick Gremlin plugins. See [the scripting guide](docs/usage.md#python-scripts).
+- **Input learning** shows direction cues on controller photos. Switch between dark and light themes in the lower left corner.
+
+**Only run scripts you trust.** VCP asks before running Python. Scripts run with your Windows permissions and can change files. Shareable plans include script code and settings.
+
 ## [1.4](https://github.com/thetrufflegouda/visual-control-planner/releases/tag/v1.4) — 2026-12-13
 
 - New plans and shareable copies use `.vbind`. VCP still opens `.vbind.json` files. Applying physical controller bindings keeps the assignments in the plan.

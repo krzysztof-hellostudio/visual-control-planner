@@ -58,31 +58,36 @@
             },
             {
               "controlId": "right-upper-up",
-              "x": 0.846966,
-              "y": 0.087108,
-              "width": 0.036939,
-              "height": 0.066202
-            },
-            {
-              "controlId": "right-lower-up",
               "x": 0.812665,
               "y": 0.135889,
               "width": 0.050132,
-              "height": 0.038328
+              "height": 0.038328,
+              "upAngle": 180
+            },
+            {
+              "controlId": "right-lower-up",
+              "x": 0.846966,
+              "y": 0.087108,
+              "width": 0.036939,
+              "height": 0.066202,
+              "placementNote": "Use the horizontal T5/T6 rocker. The photo does not show which end is T5."
             },
             {
               "controlId": "pov-up",
               "x": 0.802111,
               "y": 0.905923,
               "width": 0.05277,
-              "height": 0.073171
+              "height": 0.073171,
+              "rightAngle": -90,
+              "upAngle": 180
             },
             {
               "controlId": "left-rocker-up",
               "x": 0.846966,
               "y": 0.937282,
               "width": 0.039578,
-              "height": 0.052265
+              "height": 0.052265,
+              "upAngle": 180
             }
           ]
         },
@@ -212,28 +217,32 @@
           "name": "Yoke rocker T1",
           "kind": "Button",
           "suggestedInput": "button3",
-          "location": "left-rocker-up"
+          "location": "left-rocker-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "left-rocker-down",
           "name": "Yoke rocker T2",
           "kind": "Button",
           "suggestedInput": "button4",
-          "location": "left-rocker-up"
+          "location": "left-rocker-up",
+          "gestureLabel": "Down"
         },
         {
           "id": "right-upper-up",
           "name": "Yoke rocker T3",
           "kind": "Button",
           "suggestedInput": "button5",
-          "location": "right-upper-up"
+          "location": "right-upper-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "right-upper-down",
           "name": "Yoke rocker T4",
           "kind": "Button",
           "suggestedInput": "button6",
-          "location": "right-upper-up"
+          "location": "right-upper-up",
+          "gestureLabel": "Down"
         },
         {
           "id": "right-lower-up",
@@ -266,14 +275,16 @@
           "name": "Quadrant rocker T1",
           "kind": "Button",
           "suggestedInput": "button15",
-          "location": "rocker-1-up"
+          "location": "rocker-1-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "rocker-1-down",
           "name": "Quadrant rocker T2",
           "kind": "Button",
           "suggestedInput": "button16",
-          "location": "rocker-1-up"
+          "location": "rocker-1-up",
+          "gestureLabel": "Down"
         },
         {
           "id": "lever-2",
@@ -292,14 +303,16 @@
           "name": "Quadrant rocker T3",
           "kind": "Button",
           "suggestedInput": "button17",
-          "location": "rocker-2-up"
+          "location": "rocker-2-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "rocker-2-down",
           "name": "Quadrant rocker T4",
           "kind": "Button",
           "suggestedInput": "button18",
-          "location": "rocker-2-up"
+          "location": "rocker-2-up",
+          "gestureLabel": "Down"
         },
         {
           "id": "lever-3",
@@ -318,14 +331,16 @@
           "name": "Quadrant rocker T5",
           "kind": "Button",
           "suggestedInput": "button19",
-          "location": "rocker-3-up"
+          "location": "rocker-3-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "rocker-3-down",
           "name": "Quadrant rocker T6",
           "kind": "Button",
           "suggestedInput": "button20",
-          "location": "rocker-3-up"
+          "location": "rocker-3-up",
+          "gestureLabel": "Down"
         }
       ]
     },
@@ -406,13 +421,15 @@
           "id": "rocker-1-up",
           "name": "Quadrant rocker T1",
           "kind": "Button",
-          "location": "rocker-1-up"
+          "location": "rocker-1-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "rocker-1-down",
           "name": "Quadrant rocker T2",
           "kind": "Button",
-          "location": "rocker-1-up"
+          "location": "rocker-1-up",
+          "gestureLabel": "Down"
         },
         {
           "id": "lever-2",
@@ -429,13 +446,15 @@
           "id": "rocker-2-up",
           "name": "Quadrant rocker T3",
           "kind": "Button",
-          "location": "rocker-2-up"
+          "location": "rocker-2-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "rocker-2-down",
           "name": "Quadrant rocker T4",
           "kind": "Button",
-          "location": "rocker-2-up"
+          "location": "rocker-2-up",
+          "gestureLabel": "Down"
         },
         {
           "id": "lever-3",
@@ -452,13 +471,15 @@
           "id": "rocker-3-up",
           "name": "Quadrant rocker T5",
           "kind": "Button",
-          "location": "rocker-3-up"
+          "location": "rocker-3-up",
+          "gestureLabel": "Up"
         },
         {
           "id": "rocker-3-down",
           "name": "Quadrant rocker T6",
           "kind": "Button",
-          "location": "rocker-3-up"
+          "location": "rocker-3-up",
+          "gestureLabel": "Down"
         }
       ]
     },

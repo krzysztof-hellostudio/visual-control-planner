@@ -44,7 +44,7 @@
           "id": "side", "name": "Grip side", "image": "Hardware/Images/thrustmaster-fa18c-hornet-side-cutout.png",
           "hotspots": [
             {"controlId": "weapon-release", "x": 0.422, "y": 0.161, "width": 0.042, "height": 0.041},
-            {"controlId": "selector-press", "x": 0.590, "y": 0.381, "width": 0.070, "height": 0.098},
+            {"controlId": "selector-press", "x": 0.590, "y": 0.381, "width": 0.070, "height": 0.098, "rightAngle": -16, "upAngle": -106},
             {"controlId": "trigger-first", "x": 0.386, "y": 0.387, "width": 0.076, "height": 0.093},
             {"controlId": "nosewheel", "x": 0.521, "y": 0.617, "width": 0.038, "height": 0.054},
             {"controlId": "paddle", "x": 0.429, "y": 0.799, "width": 0.071, "height": 0.151},

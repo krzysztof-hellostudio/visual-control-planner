@@ -478,10 +478,12 @@
             },
             {
               "controlId": "cms-up",
-              "x": 0.398,
-              "y": 0.362,
+              "x": 0.35,
+              "y": 0.364,
               "width": 0.17,
-              "height": 0.082
+              "height": 0.082,
+              "rightAngle": -37,
+              "upAngle": -127
             }
           ]
         },
@@ -783,7 +785,9 @@
               "x": 0.26,
               "y": 0.244,
               "width": 0.191,
-              "height": 0.073
+              "height": 0.073,
+              "rightAngle": -9,
+              "upAngle": -99
             },
             {
               "controlId": "cms-up",
@@ -1096,7 +1100,8 @@
               "x": 0.386,
               "y": 0.252,
               "width": 0.13,
-              "height": 0.065
+              "height": 0.065,
+              "rightAngle": 12
             }
           ]
         }
@@ -1205,7 +1210,9 @@
               "x": 0.543,
               "y": 0.133,
               "width": 0.186,
-              "height": 0.103
+              "height": 0.103,
+              "rightAngle": 24,
+              "upAngle": -47
             }
           ]
         },
@@ -1382,14 +1389,16 @@
           "name": "Magnetos · Right",
           "kind": "Button",
           "location": "magnetos",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Right magneto"
         },
         {
           "id": "magnetos-left",
           "name": "Magnetos · Left",
           "kind": "Button",
           "location": "magnetos",
-          "isLatchingSwitch": true
+          "isLatchingSwitch": true,
+          "gestureLabel": "Left magneto"
         },
         {
           "id": "magnetos-both",
@@ -1804,10 +1813,12 @@
           "hotspots": [
             {
               "controlId": "aux-stick-up",
-              "x": 0.2342,
-              "y": 0.1049,
+              "x": 0.236,
+              "y": 0.087,
               "width": 0.0594,
-              "height": 0.0936
+              "height": 0.0936,
+              "rightAngle": 25,
+              "upAngle": -63
             },
             {
               "controlId": "ap-left",
@@ -1821,14 +1832,18 @@
               "x": 0.2019,
               "y": 0.1592,
               "width": 0.0471,
-              "height": 0.059
+              "height": 0.059,
+              "rightAngle": 25,
+              "upAngle": -63
             },
             {
               "controlId": "view-up",
               "x": 0.7935,
               "y": 0.1639,
               "width": 0.049,
-              "height": 0.0618
+              "height": 0.0618,
+              "rightAngle": -25,
+              "upAngle": -117
             },
             {
               "controlId": "ap-right",
@@ -1839,10 +1854,12 @@
             },
             {
               "controlId": "pov-stick-up",
-              "x": 0.7561,
-              "y": 0.1058,
+              "x": 0.763,
+              "y": 0.087,
               "width": 0.0587,
-              "height": 0.0936
+              "height": 0.0936,
+              "rightAngle": -25,
+              "upAngle": -117
             },
             {
               "controlId": "menu",
@@ -1910,10 +1927,10 @@
           "hotspots": [
             {
               "controlId": "ptt-left",
-              "x": 0.3699,
-              "y": 0.1261,
-              "width": 0.0883,
-              "height": 0.0613
+              "x": 0.9401,
+              "y": 0.1964,
+              "width": 0.0394,
+              "height": 0.0559
             },
             {
               "controlId": "yoke-rudder",
@@ -1924,10 +1941,10 @@
             },
             {
               "controlId": "ptt-right",
-              "x": 0.9401,
-              "y": 0.1964,
-              "width": 0.0394,
-              "height": 0.0559
+              "x": 0.3699,
+              "y": 0.1261,
+              "width": 0.0883,
+              "height": 0.0613
             }
           ]
         }
@@ -2499,7 +2516,9 @@
               "x": 0.519,
               "y": 0.199,
               "width": 0.139,
-              "height": 0.116
+              "height": 0.116,
+              "rightAngle": -176,
+              "upAngle": -90
             },
             {
               "controlId": "exec",
@@ -3917,14 +3936,17 @@
               "x": 0.5778,
               "y": 0.2007,
               "width": 0.2083,
-              "height": 0.2375
+              "height": 0.2375,
+              "rightAngle": -166,
+              "upAngle": -84
             },
             {
               "controlId": "left-rocker-up",
               "x": 0.6917,
               "y": 0.398,
               "width": 0.0667,
-              "height": 0.2007
+              "height": 0.2007,
+              "placementNote": "Approximate location. This photo does not show a separate rear rocker. Check your grip in MOZA Cockpit."
             },
             {
               "controlId": "left-button",
@@ -3953,7 +3975,8 @@
               "x": 0.411,
               "y": 0.291,
               "width": 0.084,
-              "height": 0.079
+              "height": 0.079,
+              "upAngle": -104
             }
           ]
         }
@@ -4260,25 +4283,29 @@
           "id": "formation-decrease",
           "name": "Formation light · Decrease",
           "kind": "Button",
-          "location": "formation"
+          "location": "formation",
+          "gestureLabel": "Counterclockwise"
         },
         {
           "id": "formation-increase",
           "name": "Formation light · Increase",
           "kind": "Button",
-          "location": "formation"
+          "location": "formation",
+          "gestureLabel": "Clockwise"
         },
         {
           "id": "position-decrease",
           "name": "Position light · Decrease",
           "kind": "Button",
-          "location": "position"
+          "location": "position",
+          "gestureLabel": "Counterclockwise"
         },
         {
           "id": "position-increase",
           "name": "Position light · Increase",
           "kind": "Button",
-          "location": "position"
+          "location": "position",
+          "gestureLabel": "Clockwise"
         },
         {
           "id": "strobe-bright",
@@ -4312,13 +4339,15 @@
           "id": "rud-trim-left",
           "name": "Rudder trim · Left",
           "kind": "Button",
-          "location": "rud-trim"
+          "location": "rud-trim",
+          "gestureLabel": "Counterclockwise"
         },
         {
           "id": "rud-trim-right",
           "name": "Rudder trim · Right",
           "kind": "Button",
-          "location": "rud-trim"
+          "location": "rud-trim",
+          "gestureLabel": "Clockwise"
         },
         {
           "id": "rud-trim-push",
@@ -4448,44 +4477,52 @@
             {
               "controlId": "aux-stick-up",
               "x": 0.23,
-              "y": 0.128,
+              "y": 0.094,
               "width": 0.075,
-              "height": 0.103
+              "height": 0.103,
+              "rightAngle": 25,
+              "upAngle": -63
             },
             {
               "controlId": "ap-left",
-              "x": 0.156,
-              "y": 0.148,
+              "x": 0.158,
+              "y": 0.118,
               "width": 0.06,
               "height": 0.087
             },
             {
               "controlId": "trim-up",
-              "x": 0.186,
-              "y": 0.195,
+              "x": 0.199,
+              "y": 0.175,
               "width": 0.074,
-              "height": 0.086
+              "height": 0.086,
+              "rightAngle": 25,
+              "upAngle": -63
             },
             {
               "controlId": "pov-stick-up",
               "x": 0.772,
-              "y": 0.126,
+              "y": 0.094,
               "width": 0.071,
-              "height": 0.101
+              "height": 0.101,
+              "rightAngle": -25,
+              "upAngle": -117
             },
             {
               "controlId": "ap-right",
-              "x": 0.843,
-              "y": 0.138,
+              "x": 0.841,
+              "y": 0.118,
               "width": 0.055,
               "height": 0.083
             },
             {
               "controlId": "view-up",
-              "x": 0.801,
-              "y": 0.185,
+              "x": 0.802,
+              "y": 0.175,
               "width": 0.079,
-              "height": 0.085
+              "height": 0.085,
+              "rightAngle": -25,
+              "upAngle": -117
             }
           ]
         },
@@ -4497,31 +4534,31 @@
           "hotspots": [
             {
               "controlId": "ptt-left",
-              "x": 0.43,
-              "y": 0.303,
-              "width": 0.125,
-              "height": 0.158
-            },
-            {
-              "controlId": "combined-trigger",
-              "x": 0.414,
-              "y": 0.532,
-              "width": 0.132,
-              "height": 0.268
-            },
-            {
-              "controlId": "ptt-right",
               "x": 0.912,
               "y": 0.494,
               "width": 0.071,
               "height": 0.126
             },
             {
-              "controlId": "right-trigger-axis",
+              "controlId": "combined-trigger",
               "x": 0.895,
               "y": 0.683,
               "width": 0.11,
               "height": 0.223
+            },
+            {
+              "controlId": "ptt-right",
+              "x": 0.43,
+              "y": 0.303,
+              "width": 0.125,
+              "height": 0.158
+            },
+            {
+              "controlId": "right-trigger-axis",
+              "x": 0.414,
+              "y": 0.532,
+              "width": 0.132,
+              "height": 0.268
             }
           ]
         }

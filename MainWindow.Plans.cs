@@ -119,7 +119,13 @@ public partial class MainWindow
                 Notify("Choose a separate filename for the shareable copy.");
                 return;
             }
-            CreateShareablePlan().Save(path);
+            var copy = CreateShareablePlan();
+            if (copy.NativeRuntime?.Values.Any(settings => settings.Profile.ContainsScripts) == true &&
+                !ReviewWindow.Confirm(this, "Include Python scripts in this copy?",
+                    "Anyone you share this plan with can read its Python code and script settings. Check both for private information before sharing.",
+                    "Save with scripts"))
+                return;
+            copy.Save(path);
             Notify($"Saved a shareable copy to {Path.GetFileName(path)}.");
         }
         catch (Exception error) { Notify(error.Message); }

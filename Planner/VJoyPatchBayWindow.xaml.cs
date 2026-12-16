@@ -200,7 +200,7 @@ public partial class VJoyPatchBayWindow : Window
             Background = Brushes.Transparent,
             Cursor = Cursors.Cross,
             Visibility = hasSocket ? Visibility.Visible : Visibility.Collapsed,
-            ToolTip = inherited ? "Drag to add a Gremlin Shift override" : input ? "Drag to a vJoy output" : "Drag to a physical input"
+            ToolTip = inherited ? "Drag to add a Software Shift override" : input ? "Drag to a vJoy output" : "Drag to a physical input"
         };
         socket.Children.Add(dot);
         var row = new DockPanel();

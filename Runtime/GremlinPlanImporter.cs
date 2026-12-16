@@ -32,7 +32,7 @@ internal static class GremlinPlanImporter
         if (configuredStartup is not ("" or "Use Heuristic") && configuredStartup != baseMode)
             notices.Add($"Startup mode '{configuredStartup}' is unavailable. The imported plan starts in '{baseMode}'.");
         if (root.Element("scripts")?.HasElements == true)
-            notices.Add("Gremlin scripts are unsupported and were skipped.");
+            notices.Add("Script references were skipped. Open Python scripts in vJoy Settings to import trusted .py files.");
 
         foreach (var input in inputs)
         {

@@ -14,14 +14,14 @@
          "hotspots": [
           {"controlId": "left-button", "x": 0.169, "y": 0.367, "width": 0.12, "height": 0.109},
           {"controlId": "right-button", "x": 0.53, "y": 0.383, "width": 0.099, "height": 0.114},
-          {"controlId": "button-hat-up", "x": 0.35, "y": 0.222, "width": 0.137, "height": 0.165},
-          {"controlId": "pov-up", "x": 0.528, "y": 0.172, "width": 0.166, "height": 0.177},
-          {"controlId": "mode-1", "x": 0.453, "y": 0.432, "width": 0.065, "height": 0.118},
-          {"controlId": "secondary-trigger", "x": 0.774, "y": 0.571, "width": 0.117, "height": 0.16}
+          {"controlId": "button-hat-up", "x": 0.35, "y": 0.222, "width": 0.137, "height": 0.165, "rightAngle": 14, "upAngle": -68},
+          {"controlId": "pov-up", "x": 0.528, "y": 0.172, "width": 0.166, "height": 0.177, "rightAngle": 14, "upAngle": -68},
+          {"controlId": "mode-1", "x": 0.453, "y": 0.432, "width": 0.065, "height": 0.118}
          ]},
         {"id": "trigger", "name": "Cobra trigger side", "image": "Hardware/Images/vkb-fat-black-mamba-cobra-trigger.png", "source": "https://s7.hostingkartinok.com/uploads/thumbs/2014/09/f349cd120ce6f16c47b72009471cd6fa.png",
          "hotspots": [
           {"controlId": "primary-trigger", "x": 0.198, "y": 0.467, "width": 0.165, "height": 0.11},
+          {"controlId": "secondary-trigger", "x": 0.46, "y": 0.432, "width": 0.108, "height": 0.116},
           {"controlId": "pinky-trigger", "x": 0.533, "y": 0.834, "width": 0.119, "height": 0.162}
          ]},
         {"id": "base", "name": "Fat Black Mamba gimbal", "image": "Hardware/Images/vkb-fat-black-mamba-base.png", "source": "https://s7.hostingkartinok.com/uploads/thumbs/2014/09/140440f25ab594ba25f7b363f03a9f0f.png",
@@ -40,10 +40,10 @@
          ]},
         {"id": "left", "name": "Trim and rotary controls", "image": "Hardware/Images/vkb-fat-black-mamba-left.png", "source": "https://s7.hostingkartinok.com/uploads/thumbs/2014/09/88cd49cea35f6b72d275201974d54170.png",
          "hotspots": [
-          {"controlId": "elevator-trim-cw", "x": 0.702, "y": 0.765, "width": 0.245, "height": 0.269},
+          {"controlId": "elevator-trim-cw", "x": 0.741, "y": 0.744, "width": 0.245, "height": 0.269},
           {"controlId": "throttle", "x": 0.479, "y": 0.376, "width": 0.305, "height": 0.356},
           {"controlId": "propeller", "x": 0.858, "y": 0.302, "width": 0.273, "height": 0.396},
-          {"controlId": "mixture-up", "x": 0.422, "y": 0.787, "width": 0.193, "height": 0.192}
+          {"controlId": "mixture-up", "x": 0.422, "y": 0.787, "width": 0.193, "height": 0.192, "placementNote": "The MIX switch moves sideways. The photo does not identify which end sends Up."}
          ]},
         {"id": "right", "name": "Start, pump, magnetos and battery", "image": "Hardware/Images/vkb-fat-black-mamba-right.png", "source": "https://s7.hostingkartinok.com/uploads/thumbs/2014/09/1072b130bb2d39998d60b5a3f3845a5e.png",
          "hotspots": [
@@ -114,14 +114,14 @@
          "hotspots": [
           {"controlId": "trigger", "x": 0.16, "y": 0.338, "width": 0.09, "height": 0.22},
           {"controlId": "bomb-release", "x": 0.56, "y": 0.112, "width": 0.191, "height": 0.064},
-          {"controlId": "thumb-hat-up", "x": 0.556, "y": 0.28, "width": 0.26, "height": 0.234},
+          {"controlId": "thumb-hat-up", "x": 0.492, "y": 0.261, "width": 0.26, "height": 0.234, "rightAngle": 34, "upAngle": -56},
           {"controlId": "pinky-shift", "x": 0.518, "y": 0.868, "width": 0.111, "height": 0.129}
          ]},
         {"id": "index", "name": "KG12 Gen.1 trigger side", "image": "Hardware/Images/vkb-kg12-legacy-grip-index.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/KG-12_Gen.1__For_GF_1200_03_d58b37b7-ccd0-46c9-80d0-69b8b4c94be4.webp?width=800",
          "hotspots": [
           {"controlId": "trigger", "x": 0.793, "y": 0.374, "width": 0.087, "height": 0.22},
           {"controlId": "bomb-release", "x": 0.531, "y": 0.094, "width": 0.148, "height": 0.061},
-          {"controlId": "pinky-shift", "x": 0.516, "y": 0.862, "width": 0.101, "height": 0.112}
+          {"controlId": "pinky-shift", "x": 0.593, "y": 0.855, "width": 0.068, "height": 0.084}
          ]},
         {"id": "base", "name": "Fat Black Mamba gimbal", "image": "Hardware/Images/vkb-fat-black-mamba-base.png", "source": "https://s7.hostingkartinok.com/uploads/thumbs/2014/09/140440f25ab594ba25f7b363f03a9f0f.png",
          "hotspots": [
@@ -139,10 +139,10 @@
          ]},
         {"id": "left", "name": "Trim and rotary controls", "image": "Hardware/Images/vkb-fat-black-mamba-left.png", "source": "https://s7.hostingkartinok.com/uploads/thumbs/2014/09/88cd49cea35f6b72d275201974d54170.png",
          "hotspots": [
-          {"controlId": "elevator-trim-cw", "x": 0.702, "y": 0.765, "width": 0.245, "height": 0.269},
+          {"controlId": "elevator-trim-cw", "x": 0.741, "y": 0.744, "width": 0.245, "height": 0.269},
           {"controlId": "throttle", "x": 0.479, "y": 0.376, "width": 0.305, "height": 0.356},
           {"controlId": "propeller", "x": 0.858, "y": 0.302, "width": 0.273, "height": 0.396},
-          {"controlId": "mixture-up", "x": 0.422, "y": 0.787, "width": 0.193, "height": 0.192}
+          {"controlId": "mixture-up", "x": 0.422, "y": 0.787, "width": 0.193, "height": 0.192, "placementNote": "The MIX switch moves sideways. The photo does not identify which end sends Up."}
          ]},
         {"id": "right", "name": "Start, pump, magnetos and battery", "image": "Hardware/Images/vkb-fat-black-mamba-right.png", "source": "https://s7.hostingkartinok.com/uploads/thumbs/2014/09/1072b130bb2d39998d60b5a3f3845a5e.png",
          "hotspots": [

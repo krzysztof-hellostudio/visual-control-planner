@@ -29,6 +29,29 @@ public partial class MainWindow
             reservations ??= ResolveNativeReservations(settings);
             profile = profile with { Routes = [.. profile.Routes, .. reservations.Select(item => item.Route).OfType<RuntimeRoute>()] };
         }
+        if (game.ClassicEdition is { } edition)
+        {
+            var layout = ClassicVJoy.Layout(edition);
+            var shortcuts = new List<RuntimeRoute>();
+            foreach (var item in settings.Shortcuts)
+            {
+                if (KnownSignal(item.Address) is not { Kind: "button" or "hat", IsButtonOffPosition: false } input)
+                    continue;
+                shortcuts.Add(new RuntimeRoute(new RuntimeSource(item.Address.Device, input.Token), RuntimeRouteKind.PassThrough,
+                    new RuntimeOutput(0, RuntimeOutputKind.Keyboard, 0) { Keys = ClassicShortcuts.Keys(item.Shortcut) })
+                    { Mode = item.Address.Layer == GremlinShiftLayer ? NativeShiftMode : profile.BaseMode, Label = item.Action.Name });
+            }
+            // A key assignment replaces joystick output on this input while it is selected.
+            var overridden = shortcuts.Select(route => (route.Source, route.Mode)).ToHashSet();
+            profile = profile with { Routes = profile.Routes.Where(route =>
+                !overridden.Contains((route.Source, route.Mode ?? profile.BaseMode)) && RuntimeStack.Outputs(route)
+                    .All(target => VirtualOutput(target) is not { } output || ClassicVJoy.Fits(layout, output))).Concat(shortcuts).ToArray() };
+        }
+        return WithSoftwareShift(game, profile);
+    }
+
+    private RuntimeProfile WithSoftwareShift(GameTarget game, RuntimeProfile profile)
+    {
         bool hasDormantShift = profile.Routes.Any(route => route.Mode == NativeShiftMode);
         var shift = _plan.GetGremlinShift(ScopeOf(game));
         var signal = shift is { Behavior: not null } ? KnownSignal(shift.Address) : null;
@@ -49,6 +72,15 @@ public partial class MainWindow
         return profile with { Shifts = shifts };
     }
 
+    private bool HasOutputInAnyMode(GameTarget game, ControlAddress address, GremlinOutput output)
+    {
+        if (OutputFor(game) != OutputMode.VcpNative || NativeSettings(game).Profile.Modes.Count == 0 ||
+            KnownSignal(address) is not { } signal) return false;
+        var source = new RuntimeSource(address.Device, signal.Token);
+        return NativeSettings(game).Profile.Routes.Any(route =>
+            RuntimeStack.Sources(route).Contains(source) && RuntimeStack.Outputs(route).Any(target => VirtualOutput(target) == output));
+    }
+
     private VirtualRoute? VisualRouteSelection(GameTarget game, ControlAddress address)
     {
         string scope = ScopeOf(game);
@@ -56,6 +88,7 @@ public partial class MainWindow
             return _plan.GetVirtualRoute(scope, address);
         if (_nativeOutputSelections.TryGetValue((scope, address), out int id) && id > 0)
             return new VirtualRoute(scope, address, id, null);
+        if (EditingMode(game, NativeSettings(game).Profile) != NativeSettings(game).Profile.BaseMode) return null;
         var reserved = NativeSettings(game).ReservedOutputs.FirstOrDefault(item => item.Address == address);
         return reserved is null ? null : new VirtualRoute(scope, address, reserved.Output.DeviceId, reserved.Output);
     }
@@ -82,7 +115,8 @@ public partial class MainWindow
     }
 
     private static RuntimeOutput RuntimeDestination(GremlinOutput output) =>
-        new(output.DeviceId, output.Kind == "axis" ? RuntimeOutputKind.Axis : RuntimeOutputKind.Button, output.InputId);
+        new(output.DeviceId, output.Kind switch { "axis" => RuntimeOutputKind.Axis, "hat" => RuntimeOutputKind.Hat,
+            _ => RuntimeOutputKind.Button }, output.InputId) { HatAngle = output.HatAngle };
 
     private static RuntimeRoute NativePassThrough(ControlAddress address, InputSignal signal, GremlinOutput output, string baseMode) =>
         new(new RuntimeSource(address.Device, signal.Token), RuntimeRouteKind.PassThrough, RuntimeDestination(output))
@@ -93,8 +127,9 @@ public partial class MainWindow
         if (settings.ReservedOutputs.Count == 0)
             return [];
         var layouts = PlannedLayouts().ToDictionary(layout => layout.Id, StringComparer.Ordinal);
-        var usedInputs = settings.Profile.Routes.SelectMany(RuntimeStack.Sources).ToHashSet();
-        var usedOutputs = settings.Profile.Routes.SelectMany(RuntimeStack.Outputs).Select(VirtualOutput)
+        var usedInputs = settings.Profile.Routes.SelectMany(r => RuntimeStack.Sources(r)
+            .Select(source => (source, r.Mode == NativeShiftMode))).ToHashSet();
+        var usedOutputs = settings.Profile.Routes.SelectMany(RuntimeStack.Outputs).Concat(settings.Profile.Scripts.SelectMany(s => s.Outputs.Values)).Select(VirtualOutput)
             .OfType<GremlinOutput>().ToHashSet();
         var resolved = new List<NativeReservationResolution>(settings.ReservedOutputs.Count);
         foreach (var reservation in settings.ReservedOutputs)
@@ -108,16 +143,16 @@ public partial class MainWindow
             var route = compatible && signal is not null
                 ? NativePassThrough(address, signal, reservation.Output, settings.Profile.BaseMode) : null;
             string? reason = control is null ? "Control unavailable"
-                : IsGremlinModifier(address) ? "Used as the VCP shift control"
+                : IsGremlinModifier(address) ? "Used as the software shift control"
                 : position is { IsButtonOffPosition: true } ? position.ToString()
                 : signal is null ? "Awaiting physical input"
                 : route is null ? reservation.Output.Kind == "axis" ? "Learn an axis" : "Learn a button or POV direction"
-                : usedInputs.Contains(route.Source) ? "Physical input already routed"
+                : usedInputs.Contains((route.Source, route.Mode == NativeShiftMode)) ? "Physical input already routed"
                 : usedOutputs.Contains(reservation.Output) ? "vJoy output already assigned"
                 : null;
             if (reason is null && route is not null)
             {
-                usedInputs.Add(route.Source);
+                usedInputs.Add((route.Source, route.Mode == NativeShiftMode));
                 usedOutputs.Add(reservation.Output);
             }
             resolved.Add(new NativeReservationResolution(reservation, control?.Name ?? address.Control, signal,
@@ -130,7 +165,8 @@ public partial class MainWindow
     {
         string scope = ScopeOf(game);
         var settings = NativeSettings(game);
-        var reserved = settings.ReservedOutputs.FirstOrDefault(item => item.Address == address);
+        var reserved = EditingMode(game, settings.Profile) == settings.Profile.BaseMode
+            ? settings.ReservedOutputs.FirstOrDefault(item => item.Address == address) : null;
         if (output is null)
         {
             if (deviceId == 0 && reserved is not null)
@@ -168,25 +204,37 @@ public partial class MainWindow
             return;
         }
         _nativeOutputSelections.Remove((scope, address));
-        var planned = NativePassThrough(address, signal, output, settings.Profile.BaseMode);
+        var planned = NativePassThrough(address, signal, output, EditingMode(game, settings.Profile));
         var routes = settings.Profile.Routes.ToList();
         int index = routes.FindIndex(route => route.Source == planned.Source &&
             (route.Mode ?? settings.Profile.BaseMode) == planned.Mode &&
             (route.Stack.Count > 0 || route.Kind == RuntimeRouteKind.PassThrough) &&
-            RuntimeStack.Outputs(route).ToArray() is [var existing] && existing.Kind == planned.Output.Kind);
+            RuntimeStack.Outputs(route).ToArray() is [var existing] && (existing.Kind == planned.Output.Kind ||
+                existing.Kind is RuntimeOutputKind.Button or RuntimeOutputKind.Hat && planned.Output.Kind is RuntimeOutputKind.Button or RuntimeOutputKind.Hat));
+        bool live = false;
         if (index < 0)
             routes.Add(planned);
         else
+        {
+            var previous = RuntimeStack.Outputs(routes[index]).Single();
+            if (previous.Kind == RuntimeOutputKind.Axis && previous != planned.Output &&
+                !_nativePlanDirty && _liveScope == scope && _nativeEngine is { IsRunning: true } engine &&
+                !routes.Where(r => (r.Mode ?? settings.Profile.BaseMode) == planned.Mode)
+                    .SelectMany(RuntimeStack.Outputs).Contains(planned.Output) &&
+                !settings.ReservedOutputs.Any(item => item.Output == output))
+                live = engine.RetargetAxes(planned.Mode ?? settings.Profile.BaseMode, new() { [previous] = planned.Output });
             routes[index] = WithTerminalOutputs(routes[index], [planned.Output]);
+        }
         SaveNativeSettings(game, settings with { Profile = settings.Profile with { Routes = routes } });
+        if (live) _nativePlanDirty = false;
         QueueDiagramRefresh();
         QueuePatchBayRefresh();
     }
 
     private static bool CanReserveOutput(NativePlanSettings settings, ControlAddress address, GremlinOutput output) =>
-        settings.ReservedOutputs.Any(item => item.Address == address && item.Output.Kind == output.Kind) &&
+        settings.ReservedOutputs.Any(item => item.Address == address && (item.Output.Kind == "axis") == (output.Kind == "axis")) &&
         !settings.ReservedOutputs.Any(item => item.Address != address && item.Output == output) &&
-        !settings.Profile.Routes.SelectMany(RuntimeStack.Outputs).Any(target => VirtualOutput(target) == output);
+        !settings.Profile.Routes.SelectMany(RuntimeStack.Outputs).Concat(settings.Profile.Scripts.SelectMany(s => s.Outputs.Values)).Any(target => VirtualOutput(target) == output);
 
     internal void EditNativeOutputReservation(Window owner, NativeOutputReservation reservation)
     {
@@ -230,7 +278,7 @@ public partial class MainWindow
         }
         if (KnownSignal(address) is not { } signal)
             return false;
-        var mode = address.Layer == GremlinShiftLayer ? NativeShiftMode : settings.Profile.BaseMode;
+        var mode = address.Layer == GremlinShiftLayer ? NativeShiftMode : EditingMode(game, settings.Profile);
         var source = new RuntimeSource(address.Device, signal.Token);
         var routes = settings.Profile.Routes.Where(route => route.Source != source ||
             (route.Mode ?? settings.Profile.BaseMode) != mode || route.Stack.Count > 0 ||
@@ -263,7 +311,7 @@ public partial class MainWindow
             {
                 if (IsGremlinModifier(address))
                     continue;
-                if (reservations.TryGetValue(address, out var reserved))
+                if (reservations.TryGetValue(address, out var reserved) && EditingMode(game, profile) == profile.BaseMode)
                     rows.Add(new GremlinRouteView(layout.Id, address, reserved.Signal, new SwgTarget(reserved.Reservation.Output, null),
                         false, false, false, layout.Name, profile.BaseMode, reserved.PendingReason));
                 var signal = KnownSignal(address, layout);
@@ -272,11 +320,18 @@ public partial class MainWindow
                 if ((signal ?? previous) is not { } sourceSignal)
                     continue;
                 var source = new RuntimeSource(layout.Id, sourceSignal.Token);
-                var mode = address.Layer == GremlinShiftLayer ? NativeShiftMode : profile.BaseMode;
+                var mode = address.Layer == GremlinShiftLayer ? NativeShiftMode : EditingMode(game, profile);
                 var matching = routes[source].Where(route => (route.Mode ?? profile.BaseMode) == mode).ToArray();
-                bool inherited = mode == NativeShiftMode && matching.Length == 0;
-                if (inherited)
-                    matching = routes[source].Where(route => (route.Mode ?? profile.BaseMode) == profile.BaseMode).ToArray();
+                bool inherited = false;
+                var seen = new HashSet<string>();
+                while (matching.Length == 0 && seen.Add(mode))
+                {
+                    string? parent = mode == NativeShiftMode ? profile.BaseMode : profile.Modes.FirstOrDefault(m => m.Name == mode)?.Parent;
+                    if (parent is null) break;
+                    mode = parent;
+                    inherited = true;
+                    matching = routes[source].Where(route => (route.Mode ?? profile.BaseMode) == mode).ToArray();
+                }
                 foreach (var route in matching)
                 {
                     placed.Add((source, route));
@@ -309,10 +364,13 @@ public partial class MainWindow
         var settings = NativeSettings(game);
         if (settings.VJoyEnabled == false)
             return [];
-        return (VJoyOutputs.Read() ?? []).Where(output => !settings.DisabledVirtualDevices.Contains(output.DeviceId) &&
+        var installedHats = DriverVJoyConfiguration.Read().Devices.SelectMany(device =>
+            Enumerable.Range(1, device.Hats).SelectMany(index => GremlinOutput.HatDirections(device.Id, index)));
+        return (VJoyOutputs.Read() ?? []).Concat(installedHats).Where(output => !settings.DisabledVirtualDevices.Contains(output.DeviceId) &&
             !settings.VirtualDevices.Any(device => device.Id == output.DeviceId))
             .Concat(settings.VirtualDevices.SelectMany(device => device.Axes.Select(axis => new GremlinOutput(device.Id, "axis", axis))
-                .Concat(Enumerable.Range(1, device.Buttons).Select(button => new GremlinOutput(device.Id, "button", button)))))
+                .Concat(Enumerable.Range(1, device.Buttons).Select(button => new GremlinOutput(device.Id, "button", button)))
+                .Concat(Enumerable.Range(1, device.Hats).SelectMany(index => GremlinOutput.HatDirections(device.Id, index)))))
             .ToArray();
     }
 
@@ -322,11 +380,5 @@ public partial class MainWindow
             output.Kind == RuntimeOutputKind.Keyboard && output.Keys is [var key] ?
                 new SwgTarget(null, new SwgKey(key.Code, key.Extended)) : null).OfType<SwgTarget>().Distinct();
 
-    private static GremlinOutput? VirtualOutput(RuntimeOutput? output) => output?.Kind switch
-    {
-        RuntimeOutputKind.Axis => new GremlinOutput(output.DeviceId, "axis", output.Index),
-        RuntimeOutputKind.Button => new GremlinOutput(output.DeviceId, "button", output.Index),
-        _ => null
-    };
-
+    private static GremlinOutput? VirtualOutput(RuntimeOutput? output) => ClassicVJoy.FromRuntime(output);
 }

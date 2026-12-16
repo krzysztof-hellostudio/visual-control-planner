@@ -12,6 +12,7 @@ internal sealed class RuntimeEngine : IDisposable
     private readonly nint ownerWindow;
     private readonly object lifecycle = new();
     private readonly ConcurrentQueue<(string Slot, IReadOnlyDictionary<string, string> Replacements)> inputUpdates = new();
+    private readonly ConcurrentQueue<(string Mode, Dictionary<RuntimeOutput, RuntimeOutput> Map, TaskCompletionSource<bool> Result)> axisUpdates = new();
     private Thread? worker;
     private ManualResetEventSlim? stop;
     private RuntimeSnapshot snapshot = RuntimeSnapshot.Empty;
@@ -84,11 +85,24 @@ internal sealed class RuntimeEngine : IDisposable
         }
     }
 
+    internal bool RetargetAxes(string mode, Dictionary<RuntimeOutput, RuntimeOutput> map)
+    {
+        lock (lifecycle)
+        {
+            if (!running || sink is not WindowsRuntimeOutputSink) return false;
+            var result = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            axisUpdates.Enqueue((mode, map, result));
+            if (!result.Task.Wait(500)) result.TrySetResult(false);
+            return result.Task.Result;
+        }
+    }
+
     private Exception? JoinWorker()
     {
         stop?.Set();
         worker?.Join();
         inputUpdates.Clear();
+        axisUpdates.Clear();
         stop?.Dispose();
         stop = null;
         worker = null;
@@ -105,10 +119,16 @@ internal sealed class RuntimeEngine : IDisposable
         var changes = new List<RuntimeDirectInput.Capture.Change>(128);
         var disconnected = new List<Guid>();
         RuntimeDirectInput? reader = null;
+        PythonWorker? python = null;
         Exception? fault = null;
         bool started = false;
         try
         {
+            if (evaluator.AllScripts.Any())
+            {
+                python = new PythonWorker();
+                evaluator.StartScripts(python);
+            }
             reader = bindings.Count == 0 ? null : new RuntimeDirectInput(ownerWindow);
             Connect(reader, captures, inputs, required, initial: true);
             evaluator.RequireSources(inputs);
@@ -127,6 +147,13 @@ internal sealed class RuntimeEngine : IDisposable
             {
                 while (inputUpdates.TryDequeue(out var update))
                     evaluator.UpdatePhysicalInputs(update.Slot, update.Replacements);
+                while (axisUpdates.TryDequeue(out var changeAxes))
+                {
+                    if (changeAxes.Result.Task.IsCompleted) continue;
+                    bool supported = sink is WindowsRuntimeOutputSink driver &&
+                        changeAxes.Map.Values.All(axis => driver.HasAxis(axis.DeviceId, axis.Index));
+                    changeAxes.Result.TrySetResult(supported && evaluator.RetargetAxes(changeAxes.Mode, changeAxes.Map));
+                }
                 TimeSpan now = clock.Elapsed;
                 var frameLength = now - lastFrame;
                 var elapsed = frameLength.TotalMilliseconds > 50 ? TimeSpan.FromMilliseconds(50) : frameLength;
@@ -179,6 +206,7 @@ internal sealed class RuntimeEngine : IDisposable
                 try { sink.Stop(); }
                 catch (Exception ex) { cleanupFailure = ex; }
             }
+            python?.Dispose();
             foreach (var capture in captures.Values)
             {
                 try { capture.Dispose(); }

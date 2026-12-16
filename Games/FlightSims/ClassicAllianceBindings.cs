@@ -18,7 +18,19 @@ internal sealed partial class ClassicAllianceBindings
     private readonly Match _hatSetting;
     private readonly Dictionary<(int Controller, string Suffix), (int Code, int Start, int Length)> _slots = [];
     private readonly Dictionary<(int Controller, string Suffix), int> _edits = [];
+    private readonly Dictionary<string, int> _axisChanges = [];
     private bool _enableHat;
+
+    // The hook reads WinMM X/Y/Z/R/U/V. Its DirectInput adapter puts Ry into R and Rz into V.
+    private int AxisIndex(int input) => input switch
+    {
+        1 or 2 or 3 => input - 1, 4 => 4, 5 => _directInput ? 3 : 5, 6 => _directInput ? 5 : 3,
+        _ => throw new InvalidOperationException("The Alliance hook uses six axes. Route sliders to vJoy X, Y, Z, Rx, Ry or Rz.")
+    };
+
+    private int SettingValue(string key, int fallback) =>
+        int.TryParse(Setting(key).Match(_text).Groups["value"].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
+            ? value : fallback;
 
     private ClassicAllianceBindings(string path, byte[]? original, bool directInput)
     {
@@ -49,6 +61,16 @@ internal sealed partial class ClassicAllianceBindings
 
     public IEnumerable<GameBinding> Bindings(int controller, InputSignal signal, bool onlyController = false)
     {
+        if (signal is { Kind: "axis", Index: >= 1 and <= 6 })
+        {
+            foreach (string name in new[] { "Yaw", "Pitch", "Throttle", "Rudder" })
+            {
+                int id = SettingValue(name + "ControllerIndex", -1);
+                if ((id == controller || onlyController && id == 0) && SettingValue(name + "ControllerAxisIndex", -1) == AxisIndex(signal.Index))
+                    yield return new GameBinding(ClassicStarWarsGame.AxisMap, name, signal.Token);
+            }
+            yield break;
+        }
         var key = InputKey(controller, signal, onlyController);
         if (key is { } slot && (signal.Kind != "hat" || IsEnabled(_hatSetting)) &&
             _slots.TryGetValue(slot, out var current) && current.Code != 0)
@@ -59,6 +81,14 @@ internal sealed partial class ClassicAllianceBindings
     {
         if (controller == 0)
             throw new InvalidOperationException("Windows did not identify this controller's vendor and product IDs.");
+        if (signal.Kind == "axis" && ClassicStarWarsGame.FixedAxis(action) > 0)
+        {
+            if (remove && !Bindings(controller, signal, onlyController).Any(binding => binding.Action == action.Id))
+                throw new InvalidOperationException("Alliance's axis selection changed. Read the bindings again.");
+            _axisChanges[action.Id + "ControllerIndex"] = remove ? -1 : controller;
+            _axisChanges[action.Id + "ControllerAxisIndex"] = AxisIndex(signal.Index);
+            return;
+        }
         if (_directInput && signal is { Kind: "hat", Index: 1 } && !onlyController)
             throw new InvalidOperationException("XWA Upgrade numbers hats by controller order in DirectInput mode. Leave one controller visible to Windows to write a hat binding.");
         var key = InputKey(controller, signal, onlyController) ??
@@ -85,10 +115,23 @@ internal sealed partial class ClassicAllianceBindings
             var value = _hatSetting.Groups["value"];
             replacements.Add((value.Index, value.Length, 1));
         }
+        var missing = new List<string>();
+        foreach (var (key, value) in _axisChanges)
+        {
+            var matches = Setting(key).Matches(_text);
+            if (matches.Count > 1) throw new InvalidDataException($"Duplicate {key} in the Alliance joystick configuration.");
+            if (matches.Count == 0) missing.Add(FormattableString.Invariant($"{key} = {value}"));
+            else
+            {
+                var old = matches[0].Groups["value"];
+                replacements.Add((old.Index, old.Length, value));
+            }
+        }
         foreach (var edit in replacements.OrderByDescending(item => item.Start))
             output.Remove(edit.Start, edit.Length).Insert(edit.Start, edit.Value.ToString(CultureInfo.InvariantCulture));
 
         string newline = _text.Contains("\r\n", StringComparison.Ordinal) || _text.Length == 0 ? "\r\n" : "\n";
+        foreach (var line in missing) output.Insert(0, line + newline);
         if (_enableHat && !_hatSetting.Success)
             output.Insert(0, HatSetting + " = 1" + newline);
         foreach (var edit in _edits.Where(edit => !_slots.ContainsKey(edit.Key)))

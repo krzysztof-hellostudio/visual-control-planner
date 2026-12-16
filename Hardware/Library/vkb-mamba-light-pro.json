@@ -38,8 +38,8 @@
           "hotspots": [
             {"controlId": "left-button", "x": 0.481, "y": 0.7513, "width": 0.1975, "height": 0.1333},
             {"controlId": "right-button", "x": 0.8937, "y": 0.3846, "width": 0.1215, "height": 0.1436},
-            {"controlId": "button-hat-up", "x": 0.5671, "y": 0.4667, "width": 0.2304, "height": 0.2179},
-            {"controlId": "pov-up", "x": 0.7443, "y": 0.1949, "width": 0.2076, "height": 0.2615},
+            {"controlId": "button-hat-up", "x": 0.5671, "y": 0.4667, "width": 0.2304, "height": 0.2179, "rightAngle": -27, "upAngle": -110},
+            {"controlId": "pov-up", "x": 0.7443, "y": 0.1949, "width": 0.2076, "height": 0.2615, "rightAngle": -27, "upAngle": -110},
             {"controlId": "mode-bvr", "x": 0.7975, "y": 0.4795, "width": 0.0759, "height": 0.1487}
           ]
         },
@@ -49,9 +49,9 @@
           "image": "Hardware/Images/vkb-black-mamba-trigger-cutout.png",
           "source": "https://forum.il2sturmovik.ru/uploads/monthly_2020_11/IMG_20201105_220827.jpg.e5f70d5548b0f9db6c617743e5b91484.jpg",
           "hotspots": [
-            {"controlId": "main-trigger", "x": 0.776, "y": 0.461, "width": 0.118, "height": 0.123},
+            {"controlId": "main-trigger", "x": 0.792, "y": 0.51, "width": 0.118, "height": 0.123},
             {"controlId": "secondary-trigger", "x": 0.6086, "y": 0.4734, "width": 0.0814, "height": 0.1099},
-            {"controlId": "pinky-button", "x": 0.6652, "y": 0.9344, "width": 0.1018, "height": 0.0869}
+            {"controlId": "pinky-button", "x": 0.67, "y": 0.935, "width": 0.1018, "height": 0.0869}
           ]
         },
         {

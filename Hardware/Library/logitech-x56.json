@@ -32,10 +32,10 @@
           "name": "Stick face and base",
           "image": "Hardware/Images/logitech-x56-stick-face-cutout.png",
           "hotspots": [
-            {"controlId": "pov-up", "x": 0.3877, "y": 0.0999, "width": 0.0851, "height": 0.0695},
+            {"controlId": "pov-up", "x": 0.3877, "y": 0.0999, "width": 0.0851, "height": 0.0695, "rightAngle": -12, "upAngle": -111},
             {"controlId": "a", "x": 0.4022, "y": 0.0521, "width": 0.0453, "height": 0.0347},
-            {"controlId": "h1-up", "x": 0.4764, "y": 0.0507, "width": 0.0761, "height": 0.0622},
-            {"controlId": "h2-up", "x": 0.5145, "y": 0.1172, "width": 0.0833, "height": 0.0637},
+            {"controlId": "h1-up", "x": 0.4764, "y": 0.0507, "width": 0.0761, "height": 0.0622, "rightAngle": -12, "upAngle": -111},
+            {"controlId": "h2-up", "x": 0.5145, "y": 0.1172, "width": 0.0833, "height": 0.0637, "rightAngle": -12, "upAngle": -111},
             {"controlId": "ministick-press", "x": 0.3469203, "y": 0.2901592, "width": 0.0416667, "height": 0.0361795},
             {"controlId": "trigger", "x": 0.3804, "y": 0.246, "width": 0.0326, "height": 0.0564},
             {"controlId": "pinky-lever", "x": 0.3388, "y": 0.411, "width": 0.038, "height": 0.0738},
@@ -111,17 +111,17 @@
             {"controlId": "slider", "x": 0.6667, "y": 0.2305, "width": 0.063, "height": 0.0527},
             {"controlId": "g", "x": 0.7413, "y": 0.2793, "width": 0.0746, "height": 0.0527},
             {"controlId": "e", "x": 0.6053, "y": 0.334, "width": 0.0481, "height": 0.0488},
-            {"controlId": "h3-up", "x": 0.6833, "y": 0.3477, "width": 0.0381, "height": 0.0566},
-            {"controlId": "h4-up", "x": 0.6667, "y": 0.416, "width": 0.0398, "height": 0.0488},
+            {"controlId": "h3-up", "x": 0.6833, "y": 0.3477, "width": 0.0381, "height": 0.0566, "rightAngle": -8, "upAngle": -73},
+            {"controlId": "h4-up", "x": 0.6667, "y": 0.416, "width": 0.0398, "height": 0.0488, "rightAngle": -8, "upAngle": -73},
             {"controlId": "ministick-press", "x": 0.5788, "y": 0.3945, "width": 0.0481, "height": 0.0547},
             {"controlId": "mode-1", "x": 0.1343, "y": 0.4902, "width": 0.0697, "height": 0.0684},
-            {"controlId": "sw-1-up", "x": 0.2554, "y": 0.5742, "width": 0.0415, "height": 0.0566},
-            {"controlId": "sw-2-up", "x": 0.3416, "y": 0.6133, "width": 0.0415, "height": 0.0586},
-            {"controlId": "sw-3-up", "x": 0.4328, "y": 0.6484, "width": 0.0415, "height": 0.0586},
-            {"controlId": "tgl-1-up", "x": 0.67, "y": 0.5078, "width": 0.0365, "height": 0.0664},
-            {"controlId": "tgl-2-up", "x": 0.7662, "y": 0.5156, "width": 0.0365, "height": 0.0723},
-            {"controlId": "tgl-3-up", "x": 0.7745, "y": 0.4727, "width": 0.0332, "height": 0.0566},
-            {"controlId": "tgl-4-up", "x": 0.864, "y": 0.459, "width": 0.0381, "height": 0.0762},
+            {"controlId": "sw-1-up", "x": 0.2554, "y": 0.5742, "width": 0.0415, "height": 0.0566, "upAngle": -28},
+            {"controlId": "sw-2-up", "x": 0.3416, "y": 0.6133, "width": 0.0415, "height": 0.0586, "upAngle": -28},
+            {"controlId": "sw-3-up", "x": 0.4328, "y": 0.6484, "width": 0.0415, "height": 0.0586, "upAngle": -28},
+            {"controlId": "tgl-1-up", "x": 0.67, "y": 0.5078, "width": 0.0365, "height": 0.0664, "upAngle": -28},
+            {"controlId": "tgl-2-up", "x": 0.7662, "y": 0.5156, "width": 0.0365, "height": 0.0723, "upAngle": -28},
+            {"controlId": "tgl-3-up", "x": 0.7745, "y": 0.4727, "width": 0.0332, "height": 0.0566, "upAngle": -28},
+            {"controlId": "tgl-4-up", "x": 0.864, "y": 0.459, "width": 0.0381, "height": 0.0762, "upAngle": -28},
             {"controlId": "rotary-3", "x": 0.6617, "y": 0.5977, "width": 0.0779, "height": 0.084},
             {"controlId": "rotary-4", "x": 0.5556, "y": 0.5996, "width": 0.073, "height": 0.0898}
           ]
@@ -133,7 +133,7 @@
           "hotspots": [
             {"controlId": "throttle-left", "x": 0.2982, "y": 0.4859, "width": 0.1513, "height": 0.1168},
             {"controlId": "throttle-right", "x": 0.5548, "y": 0.484, "width": 0.1491, "height": 0.1205},
-            {"controlId": "scroll-up", "x": 0.1667, "y": 0.3729, "width": 0.0461, "height": 0.0829},
+            {"controlId": "scroll-up", "x": 0.1667, "y": 0.3729, "width": 0.0461, "height": 0.0829, "forwardAngle": -90},
             {"controlId": "mode-1", "x": 0.1645, "y": 0.8192, "width": 0.136, "height": 0.096},
             {"controlId": "sw-1-up", "x": 0.4254, "y": 0.8399, "width": 0.0855, "height": 0.0716},
             {"controlId": "sw-2-up", "x": 0.568, "y": 0.8399, "width": 0.0855, "height": 0.0716},
@@ -150,7 +150,7 @@
           "hotspots": [
             {"controlId": "h", "x": 0.3729, "y": 0.6953, "width": 0.0768, "height": 0.1398},
             {"controlId": "i", "x": 0.5174, "y": 0.6308, "width": 0.0713, "height": 0.1326},
-            {"controlId": "k1-up", "x": 0.777, "y": 0.5269, "width": 0.0932, "height": 0.1649}
+            {"controlId": "k1-up", "x": 0.777, "y": 0.5269, "width": 0.0932, "height": 0.1649, "upAngle": -101}
           ]
         }
       ],

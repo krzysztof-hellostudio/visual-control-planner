@@ -29,7 +29,7 @@
             {"controlId": "tms-up", "x": 0.4383, "y": 0.1633, "width": 0.0433, "height": 0.0425},
             {"controlId": "dms-up", "x": 0.5075, "y": 0.17, "width": 0.0475, "height": 0.0458},
             {"controlId": "master-mode", "x": 0.5432, "y": 0.1703, "width": 0.0198, "height": 0.0225},
-            {"controlId": "cms-press", "x": 0.4158, "y": 0.2567, "width": 0.0358, "height": 0.0308},
+            {"controlId": "cms-press", "x": 0.4158, "y": 0.2567, "width": 0.0358, "height": 0.0308, "rightAngle": -34, "upAngle": -124},
             {"controlId": "stick-x", "x": 0.4858, "y": 0.62, "width": 0.0933, "height": 0.0558}
           ]
         },
@@ -40,7 +40,7 @@
           "source": "https://shop.thrustmaster.com/media/catalog/product/h/o/hotaswarthogflightstick_3.jpg",
           "hotspots": [
             {"controlId": "trigger-first", "x": 0.42, "y": 0.275, "width": 0.0308, "height": 0.0558},
-            {"controlId": "cms-press", "x": 0.5133, "y": 0.2775, "width": 0.0425, "height": 0.0417},
+            {"controlId": "cms-press", "x": 0.5133, "y": 0.2775, "width": 0.0425, "height": 0.0417, "rightAngle": -9, "upAngle": -106},
             {"controlId": "nosewheel-steering", "x": 0.4883, "y": 0.4617, "width": 0.0233, "height": 0.0267},
             {"controlId": "pinky-paddle", "x": 0.4189, "y": 0.4856, "width": 0.0234, "height": 0.1126},
             {"controlId": "stick-x", "x": 0.5417, "y": 0.6492, "width": 0.0883, "height": 0.0383}
@@ -97,7 +97,7 @@
           "hotspots": [
             {"controlId": "left-throttle", "x": 0.3, "y": 0.229, "width": 0.123, "height": 0.093},
             {"controlId": "right-throttle", "x": 0.55, "y": 0.232, "width": 0.155, "height": 0.133},
-            {"controlId": "mic-press", "x": 0.69, "y": 0.238, "width": 0.063, "height": 0.067},
+            {"controlId": "mic-press", "x": 0.69, "y": 0.238, "width": 0.063, "height": 0.067, "rightAngle": -22, "upAngle": -71},
             {"controlId": "speedbrake-1", "x": 0.687, "y": 0.311, "width": 0.048, "height": 0.053},
             {"controlId": "boat-1", "x": 0.664, "y": 0.353, "width": 0.057, "height": 0.033},
             {"controlId": "china-1", "x": 0.634, "y": 0.406, "width": 0.05, "height": 0.036},
@@ -107,7 +107,7 @@
             {"controlId": "engine-right-ign", "x": 0.693, "y": 0.501, "width": 0.022, "height": 0.052},
             {"controlId": "apu-start", "x": 0.58, "y": 0.52, "width": 0.02, "height": 0.043},
             {"controlId": "gear-warning", "x": 0.484, "y": 0.589, "width": 0.031, "height": 0.027},
-            {"controlId": "flaps-up", "x": 0.313, "y": 0.438, "width": 0.045, "height": 0.034},
+            {"controlId": "flaps-up", "x": 0.313, "y": 0.438, "width": 0.045, "height": 0.034, "upAngle": -30},
             {"controlId": "eac", "x": 0.219, "y": 0.536, "width": 0.019, "height": 0.051},
             {"controlId": "radar-altimeter", "x": 0.281, "y": 0.571, "width": 0.018, "height": 0.052},
             {"controlId": "autopilot-engage", "x": 0.328, "y": 0.614, "width": 0.032, "height": 0.031},
@@ -124,7 +124,7 @@
             {"controlId": "left-throttle", "x": 0.298, "y": 0.266, "width": 0.112, "height": 0.135},
             {"controlId": "right-throttle", "x": 0.495, "y": 0.249, "width": 0.173, "height": 0.159},
             {"controlId": "pinky-1", "x": 0.207, "y": 0.34, "width": 0.053, "height": 0.019},
-            {"controlId": "flaps-up", "x": 0.301, "y": 0.606, "width": 0.053, "height": 0.038},
+            {"controlId": "flaps-up", "x": 0.301, "y": 0.606, "width": 0.053, "height": 0.038, "upAngle": -117},
             {"controlId": "engine-left-ign", "x": 0.521, "y": 0.471, "width": 0.022, "height": 0.046},
             {"controlId": "engine-right-ign", "x": 0.617, "y": 0.445, "width": 0.02, "height": 0.048},
             {"controlId": "apu-start", "x": 0.593, "y": 0.518, "width": 0.02, "height": 0.047},
@@ -142,10 +142,10 @@
           "image": "Hardware/Images/tm-warthog-throttle-fingers-cutout.png",
           "source": "https://nikktech.com/main/images/pics/reviews/thrustmaster/hotas_warthog/thrustmaster_hotas_warthog_review_27.JPG",
           "hotspots": [
-            {"controlId": "coolie-up", "x": 0.3857, "y": 0.3964, "width": 0.0845, "height": 0.1313},
+            {"controlId": "coolie-up", "x": 0.3857, "y": 0.3964, "width": 0.0845, "height": 0.1313, "rightAngle": 172, "upAngle": -98},
             {"controlId": "slew-press", "x": 0.4952, "y": 0.4027, "width": 0.0946, "height": 0.1384},
             {"controlId": "left-grip-button", "x": 0.6845, "y": 0.3509, "width": 0.0548, "height": 0.0848},
-            {"controlId": "mic-press", "x": 0.1875, "y": 0.3821, "width": 0.0595, "height": 0.108}
+            {"controlId": "mic-press", "x": 0.1875, "y": 0.3821, "width": 0.0595, "height": 0.108, "rightAngle": 26, "upAngle": -98}
           ]
         }
       ],

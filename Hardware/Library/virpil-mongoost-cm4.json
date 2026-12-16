@@ -146,7 +146,9 @@
               "x": 0.7551,
               "y": 0.4534,
               "width": 0.0944,
-              "height": 0.1695
+              "height": 0.1695,
+              "rightAngle": 22,
+              "upAngle": -64
             },
             {
               "controlId": "grip-stick-x",
@@ -160,7 +162,9 @@
               "x": 0.7832,
               "y": 0.6949,
               "width": 0.0893,
-              "height": 0.1398
+              "height": 0.1398,
+              "rightAngle": 22,
+              "upAngle": -64
             },
             {
               "controlId": "grip-aux-a",
@@ -196,7 +200,9 @@
               "x": 0.1911,
               "y": 0.5551,
               "width": 0.1072,
-              "height": 0.1787
+              "height": 0.1787,
+              "rightAngle": -159,
+              "upAngle": -96
             },
             {
               "controlId": "grip-slider-aux-a",

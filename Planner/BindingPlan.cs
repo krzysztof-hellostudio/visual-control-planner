@@ -8,7 +8,11 @@ using VisualControlsBinder.Runtime;
 
 namespace VisualControlsBinder.Planner;
 
-internal sealed record ControlAddress(string Device, string Control, string Layer);
+internal sealed record ControlAddress(string Device, string Control, string Layer)
+{
+    // Old plans used the importer name for this layer.
+    public string Layer { get; init; } = Layer == "Gremlin Shift" ? GremlinShiftSetting.Layer : Layer;
+}
 internal sealed record LearnedControl(ControlAddress Address, string Token);
 internal sealed record HardwareShiftControl(string Device, string Control)
 {
@@ -51,7 +55,7 @@ internal sealed record PlannedDevice(string LayoutId, Guid? InstanceId = null, G
     public string DisplayName(string layoutName) =>
         SlotId is null ? layoutName : $"{layoutName} · {SlotId[(LayoutId.Length + 1)..]}";
 }
-internal enum OutputMode { DirectToGame, JoystickGremlin, VcpNative }
+internal enum OutputMode { DirectToGame, JoystickGremlin, VcpNative, Xbox }
 internal enum GameKind { StarCitizen, Swg, Dcs, WarThunder, Il2, Elite, Discovered, Squadrons, CustomVJoy, Msfs2020, Msfs2024, CliffsOfDover, ClassicStarWars, KerbalSpaceProgram }
 internal sealed record VirtualRoute(string Game, ControlAddress Address, int DeviceId, GremlinOutput? Output);
 internal sealed record VirtualRouteRemoval(string Game, ControlAddress Address, GremlinOutput Output,
@@ -64,7 +68,7 @@ internal sealed record DcsProfileSelection(string ModuleId, string DeviceId, str
 internal sealed record RoutedProfileSelection(string Game, string GremlinPath, string GamePath);
 internal sealed record GremlinShiftSetting(string Game, ControlAddress Address, GremlinShiftBehavior? Behavior)
 {
-    public const string Layer = "Gremlin Shift";
+    public const string Layer = "Software Shift";
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? BaseMode { get; init; }
 }
@@ -387,6 +391,17 @@ internal sealed class BindingPlan
     public static BindingPlan Read(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        return ReadStream(stream);
+    }
+
+    internal static BindingPlan FromBytes(byte[] bytes)
+    {
+        using var stream = new MemoryStream(bytes, writable: false);
+        return ReadStream(stream);
+    }
+
+    private static BindingPlan ReadStream(Stream stream)
+    {
         using var document = JsonDocument.Parse(stream);
         var plan = document.RootElement.Deserialize<BindingPlan>(Json)
             ?? throw new InvalidDataException("The plan is empty.");
@@ -420,7 +435,7 @@ internal sealed class BindingPlan
             throw new InvalidDataException("This plan contains invalid War Thunder axis settings.");
         if (plan.RoutedProfiles?.Any(item => item?.GremlinPath is null || string.IsNullOrWhiteSpace(item.Game) ||
             string.IsNullOrWhiteSpace(item.GamePath)) == true || plan.Edits.Any(edit => edit.ViaVJoy &&
-            (edit.RoutedOutput is not { DeviceId: >= 1 and <= 16, InputId: >= 1, Kind: "button" or "axis" } ||
+            (edit.RoutedOutput is not { DeviceId: >= 1 and <= 16, InputId: >= 1, Kind: "button" or "axis" or "hat" } ||
             edit.RemoveInput is not null && string.IsNullOrWhiteSpace(edit.RoutedProfile))))
             throw new InvalidDataException("This plan contains an incomplete vJoy game binding.");
         if (plan.RemovedVirtualRoutes?.Any(item => item?.Address is null || string.IsNullOrWhiteSpace(item.Game)

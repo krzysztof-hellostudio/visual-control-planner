@@ -39,10 +39,10 @@
             {"controlId": "osb-18", "x": 0.121, "y": 0.464, "width": 0.048, "height": 0.048},
             {"controlId": "osb-19", "x": 0.135, "y": 0.393, "width": 0.048, "height": 0.048},
             {"controlId": "osb-20", "x": 0.148, "y": 0.323, "width": 0.048, "height": 0.048},
-            {"controlId": "sym-up", "x": 0.694, "y": 0.207, "width": 0.051, "height": 0.085},
-            {"controlId": "con-up", "x": 0.613, "y": 0.688, "width": 0.051, "height": 0.085},
-            {"controlId": "brt-up", "x": 0.072, "y": 0.686, "width": 0.051, "height": 0.085},
-            {"controlId": "gain-up", "x": 0.158, "y": 0.239, "width": 0.051, "height": 0.085}
+            {"controlId": "sym-up", "x": 0.694, "y": 0.207, "width": 0.051, "height": 0.085, "upAngle": -80},
+            {"controlId": "con-up", "x": 0.613, "y": 0.688, "width": 0.051, "height": 0.085, "upAngle": -80},
+            {"controlId": "brt-up", "x": 0.072, "y": 0.686, "width": 0.051, "height": 0.085, "upAngle": -80},
+            {"controlId": "gain-up", "x": 0.158, "y": 0.239, "width": 0.051, "height": 0.085, "upAngle": -80}
           ]
         }
       ],

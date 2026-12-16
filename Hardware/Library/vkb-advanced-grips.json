@@ -45,21 +45,21 @@
         {"id": "face", "name": "Grip face", "image": "Hardware/Images/vkb-mcg-pro-face.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Pro-EN_for_GF_1200_01_8a9f972d-b4a8-49ee-ad62-391ae842a85d.webp?width=900",
          "hotspots": [
           {"controlId": "ap-off", "x": 0.277, "y": 0.087, "width": 0.134, "height": 0.08},
-          {"controlId": "master-mode-press", "x": 0.454, "y": 0.083, "width": 0.161, "height": 0.105},
+          {"controlId": "master-mode-press", "x": 0.454, "y": 0.083, "width": 0.161, "height": 0.105, "rightAngle": -6, "upAngle": -94},
           {"controlId": "lvlng", "x": 0.63, "y": 0.053, "width": 0.134, "height": 0.088},
-          {"controlId": "gate-cont-press", "x": 0.287, "y": 0.214, "width": 0.195, "height": 0.12},
-          {"controlId": "manvr-press", "x": 0.499, "y": 0.203, "width": 0.116, "height": 0.063},
+          {"controlId": "gate-cont-press", "x": 0.287, "y": 0.214, "width": 0.195, "height": 0.12, "rightAngle": -6, "upAngle": -94},
+          {"controlId": "manvr-press", "x": 0.499, "y": 0.203, "width": 0.116, "height": 0.063, "rightAngle": -6, "upAngle": -94},
           {"controlId": "gun", "x": 0.637, "y": 0.153, "width": 0.115, "height": 0.074}
          ]},
         {"id": "side", "name": "Thumb and brake side", "image": "Hardware/Images/vkb-mcg-pro-side.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Pro-EN_for_GF_1200_02_7809c025-f9a5-4bf3-921d-37249a7e134a.webp?width=900",
          "hotspots": [
-          {"controlId": "reset-press", "x": 0.518, "y": 0.369, "width": 0.149, "height": 0.118},
+          {"controlId": "reset-press", "x": 0.518, "y": 0.369, "width": 0.149, "height": 0.118, "rightAngle": -26, "upAngle": -114},
           {"controlId": "ring-finger", "x": 0.53, "y": 0.527, "width": 0.103, "height": 0.076},
           {"controlId": "brake-axis", "x": 0.289, "y": 0.613, "width": 0.141, "height": 0.176}
          ]},
         {"id": "index", "name": "D/C hat and triggers", "image": "Hardware/Images/vkb-mcg-pro-side-twist.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Pro-EN_for_GF_1200_04_4cf15b0b-5d6a-4a1e-9cc4-019d2abf49e6.webp?width=900",
          "hotspots": [
-          {"controlId": "dc-press", "x": 0.721, "y": 0.215, "width": 0.144, "height": 0.104},
+          {"controlId": "dc-press", "x": 0.721, "y": 0.215, "width": 0.144, "height": 0.104, "rightAngle": 14, "upAngle": -75},
           {"controlId": "main-stage-1", "x": 0.572, "y": 0.339, "width": 0.108, "height": 0.101},
           {"controlId": "fold-pull", "x": 0.727, "y": 0.39, "width": 0.071, "height": 0.115}
          ]}
@@ -115,21 +115,21 @@
         {"id": "face", "name": "Grip face", "image": "Hardware/Images/vkb-mcg-pro-face.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Pro-EN_for_GF_1200_01_8a9f972d-b4a8-49ee-ad62-391ae842a85d.webp?width=900",
          "hotspots": [
           {"controlId": "ap-off", "x": 0.277, "y": 0.087, "width": 0.134, "height": 0.08},
-          {"controlId": "master-mode-press", "x": 0.454, "y": 0.083, "width": 0.161, "height": 0.105},
+          {"controlId": "master-mode-press", "x": 0.454, "y": 0.083, "width": 0.161, "height": 0.105, "rightAngle": -6, "upAngle": -94},
           {"controlId": "lvlng", "x": 0.63, "y": 0.053, "width": 0.134, "height": 0.088},
-          {"controlId": "gate-cont-press", "x": 0.287, "y": 0.214, "width": 0.195, "height": 0.12},
-          {"controlId": "manvr-press", "x": 0.499, "y": 0.203, "width": 0.116, "height": 0.063},
+          {"controlId": "gate-cont-press", "x": 0.287, "y": 0.214, "width": 0.195, "height": 0.12, "rightAngle": -6, "upAngle": -94},
+          {"controlId": "manvr-press", "x": 0.499, "y": 0.203, "width": 0.116, "height": 0.063, "rightAngle": -6, "upAngle": -94},
           {"controlId": "gun", "x": 0.637, "y": 0.153, "width": 0.115, "height": 0.074}
          ]},
         {"id": "side", "name": "Thumb and brake side", "image": "Hardware/Images/vkb-mcg-pro-side.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Pro-EN_for_GF_1200_02_7809c025-f9a5-4bf3-921d-37249a7e134a.webp?width=900",
          "hotspots": [
-          {"controlId": "reset-press", "x": 0.518, "y": 0.369, "width": 0.149, "height": 0.118},
+          {"controlId": "reset-press", "x": 0.518, "y": 0.369, "width": 0.149, "height": 0.118, "rightAngle": -26, "upAngle": -114},
           {"controlId": "ring-finger", "x": 0.53, "y": 0.527, "width": 0.103, "height": 0.076},
           {"controlId": "brake-axis", "x": 0.289, "y": 0.613, "width": 0.141, "height": 0.176}
          ]},
         {"id": "index", "name": "D/C hat, triggers and base collar", "image": "Hardware/Images/vkb-mcg-pro-side-twist.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Pro-EN_for_GF_1200_04_4cf15b0b-5d6a-4a1e-9cc4-019d2abf49e6.webp?width=900",
          "hotspots": [
-          {"controlId": "dc-press", "x": 0.721, "y": 0.215, "width": 0.144, "height": 0.104},
+          {"controlId": "dc-press", "x": 0.721, "y": 0.215, "width": 0.144, "height": 0.104, "rightAngle": 14, "upAngle": -75},
           {"controlId": "main-stage-1", "x": 0.572, "y": 0.339, "width": 0.108, "height": 0.101},
           {"controlId": "fold-pull", "x": 0.727, "y": 0.39, "width": 0.071, "height": 0.115},
           {"controlId": "twist", "x": 0.368, "y": 0.884, "width": 0.212, "height": 0.1}
@@ -187,21 +187,21 @@
         {"id": "face", "name": "Grip face", "image": "Hardware/Images/vkb-mcg-ultimate-face.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Ultimate-EN_for_GF_1200_01_5982ae42-7fd7-45f3-9d2a-d94f1ec89726.webp?width=900",
          "hotspots": [
           {"controlId": "ap-off", "x": 0.285, "y": 0.089, "width": 0.134, "height": 0.08},
-          {"controlId": "master-mode-press", "x": 0.455, "y": 0.088, "width": 0.158, "height": 0.103},
+          {"controlId": "master-mode-press", "x": 0.455, "y": 0.088, "width": 0.158, "height": 0.103, "rightAngle": -6, "upAngle": -94},
           {"controlId": "lvlng", "x": 0.635, "y": 0.053, "width": 0.134, "height": 0.088},
-          {"controlId": "gate-cont-press", "x": 0.282, "y": 0.215, "width": 0.192, "height": 0.119},
-          {"controlId": "manvr-press", "x": 0.502, "y": 0.203, "width": 0.119, "height": 0.065},
+          {"controlId": "gate-cont-press", "x": 0.282, "y": 0.215, "width": 0.192, "height": 0.119, "rightAngle": -6, "upAngle": -94},
+          {"controlId": "manvr-press", "x": 0.502, "y": 0.203, "width": 0.119, "height": 0.065, "rightAngle": -6, "upAngle": -94},
           {"controlId": "gun", "x": 0.637, "y": 0.154, "width": 0.115, "height": 0.076}
          ]},
         {"id": "side", "name": "Thumb and brake side", "image": "Hardware/Images/vkb-mcg-ultimate-side.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Ultimate-EN_for_GF_1200_02_41dc141e-e46e-4196-be55-97851e6b0eb1.webp?width=900",
          "hotspots": [
-          {"controlId": "reset-press", "x": 0.539, "y": 0.376, "width": 0.156, "height": 0.119},
+          {"controlId": "reset-press", "x": 0.539, "y": 0.376, "width": 0.156, "height": 0.119, "rightAngle": -26, "upAngle": -114},
           {"controlId": "ring-finger", "x": 0.531, "y": 0.529, "width": 0.104, "height": 0.079},
           {"controlId": "brake-axis", "x": 0.289, "y": 0.608, "width": 0.143, "height": 0.181}
          ]},
         {"id": "index", "name": "D/C hat and triggers", "image": "Hardware/Images/vkb-mcg-ultimate-side-twist.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Ultimate-EN_for_GF_1200_04_e333700e-f5c8-4a1c-94ac-9383b60fa826.webp?width=900",
          "hotspots": [
-          {"controlId": "dc-press", "x": 0.714, "y": 0.215, "width": 0.145, "height": 0.105},
+          {"controlId": "dc-press", "x": 0.714, "y": 0.215, "width": 0.145, "height": 0.105, "rightAngle": 14, "upAngle": -75},
           {"controlId": "main-stage-1", "x": 0.556, "y": 0.378, "width": 0.117, "height": 0.108},
           {"controlId": "fold-pull", "x": 0.692, "y": 0.39, "width": 0.075, "height": 0.115}
          ]}
@@ -259,21 +259,21 @@
         {"id": "face", "name": "Grip face", "image": "Hardware/Images/vkb-mcg-ultimate-face.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Ultimate-EN_for_GF_1200_01_5982ae42-7fd7-45f3-9d2a-d94f1ec89726.webp?width=900",
          "hotspots": [
           {"controlId": "ap-off", "x": 0.285, "y": 0.089, "width": 0.134, "height": 0.08},
-          {"controlId": "master-mode-press", "x": 0.455, "y": 0.088, "width": 0.158, "height": 0.103},
+          {"controlId": "master-mode-press", "x": 0.455, "y": 0.088, "width": 0.158, "height": 0.103, "rightAngle": -6, "upAngle": -94},
           {"controlId": "lvlng", "x": 0.635, "y": 0.053, "width": 0.134, "height": 0.088},
-          {"controlId": "gate-cont-press", "x": 0.282, "y": 0.215, "width": 0.192, "height": 0.119},
-          {"controlId": "manvr-press", "x": 0.502, "y": 0.203, "width": 0.119, "height": 0.065},
+          {"controlId": "gate-cont-press", "x": 0.282, "y": 0.215, "width": 0.192, "height": 0.119, "rightAngle": -6, "upAngle": -94},
+          {"controlId": "manvr-press", "x": 0.502, "y": 0.203, "width": 0.119, "height": 0.065, "rightAngle": -6, "upAngle": -94},
           {"controlId": "gun", "x": 0.637, "y": 0.154, "width": 0.115, "height": 0.076}
          ]},
         {"id": "side", "name": "Thumb and brake side", "image": "Hardware/Images/vkb-mcg-ultimate-side.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Ultimate-EN_for_GF_1200_02_41dc141e-e46e-4196-be55-97851e6b0eb1.webp?width=900",
          "hotspots": [
-          {"controlId": "reset-press", "x": 0.539, "y": 0.376, "width": 0.156, "height": 0.119},
+          {"controlId": "reset-press", "x": 0.539, "y": 0.376, "width": 0.156, "height": 0.119, "rightAngle": -26, "upAngle": -114},
           {"controlId": "ring-finger", "x": 0.531, "y": 0.529, "width": 0.104, "height": 0.079},
           {"controlId": "brake-axis", "x": 0.289, "y": 0.608, "width": 0.143, "height": 0.181}
          ]},
         {"id": "index", "name": "D/C hat, triggers and base collar", "image": "Hardware/Images/vkb-mcg-ultimate-side-twist.png", "source": "https://vkbsimcontrollers.com/cdn/shop/files/MCG-Ultimate-EN_for_GF_1200_04_e333700e-f5c8-4a1c-94ac-9383b60fa826.webp?width=900",
          "hotspots": [
-          {"controlId": "dc-press", "x": 0.714, "y": 0.215, "width": 0.145, "height": 0.105},
+          {"controlId": "dc-press", "x": 0.714, "y": 0.215, "width": 0.145, "height": 0.105, "rightAngle": 14, "upAngle": -75},
           {"controlId": "main-stage-1", "x": 0.556, "y": 0.378, "width": 0.117, "height": 0.108},
           {"controlId": "fold-pull", "x": 0.692, "y": 0.39, "width": 0.075, "height": 0.115},
           {"controlId": "twist", "x": 0.365, "y": 0.885, "width": 0.207, "height": 0.1}

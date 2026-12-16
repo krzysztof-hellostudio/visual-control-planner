@@ -14,7 +14,7 @@ public partial class MainWindow
     private GremlinShiftSetting? _savedGremlinShift;
     private GremlinProfileShift? _savedGremlinModifier;
 
-    private GremlinShiftSetting? ActiveGremlinShift => SelectedGame is { } game && UsesVirtualRoutes(game)
+    private GremlinShiftSetting? ActiveGremlinShift => SelectedGame is { } game && OutputFor(game) != OutputMode.DirectToGame
         ? _plan.GetGremlinShift(ScopeOf(game)) ?? _savedGremlinShift : null;
 
     private string? GremlinShiftDescription
@@ -114,7 +114,7 @@ public partial class MainWindow
             return;
         }
         InputRoleOptions.Visibility = Visibility.Visible;
-        bool softwareShift = !IsGuidedLearning && SelectedGame is { } game && UsesVirtualRoutes(game) &&
+        bool softwareShift = !IsGuidedLearning && SelectedGame is { } game && OutputFor(game) != OutputMode.DirectToGame &&
             address.Layer != GremlinShiftLayer && signal?.Kind is null or "button";
         _settingInputRole = true;
         try
@@ -158,7 +158,7 @@ public partial class MainWindow
             2 => GremlinShiftBehavior.Toggle,
             _ => (GremlinShiftBehavior?)null
         };
-        bool softwareChanged = SelectedGame is { } game && UsesVirtualRoutes(game) && address.Layer != GremlinShiftLayer &&
+        bool softwareChanged = SelectedGame is { } game && OutputFor(game) != OutputMode.DirectToGame && address.Layer != GremlinShiftLayer &&
             (behavior is not null || IsGremlinModifier(address));
         if (softwareChanged && SelectedGame is { } selected)
         {

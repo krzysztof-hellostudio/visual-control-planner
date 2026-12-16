@@ -125,7 +125,7 @@ internal sealed class NativeRouteEditor : Window
         var fields = new StackPanel();
         fields.Children.Add(CreateRow("Device", device, out _));
         fields.Children.Add(CreateRow("Axis", axis, out _));
-        return ReviewWindow.Show(owner, "Curve output", fields, "Save output", 430, 280)
+        return ReviewWindow.Show(owner, "Axis output", fields, "Save output", 430, 280)
             ? new RuntimeOutput(Selected<int>(device), RuntimeOutputKind.Axis, Selected<int>(axis)) : null;
     }
 
@@ -679,6 +679,62 @@ internal sealed class NativeRouteEditor : Window
         private readonly ComboBox axis = VJoyAxisChoices();
         private readonly TextBox index = new() { Text = "1" };
         private readonly TextBox keys = new();
+        private readonly ComboBox playback = new() { ItemsSource = new[] { "Hold keys with input", "Macro · once per press",
+            "Macro · repeat while held", "Macro · repeat a set number of times" } };
+        private readonly TextBox repeats = new() { Text = "2", ToolTip = "Number of plays per press (1–100)" };
+        private readonly StackPanel sequence = new();
+
+        private void AddMacroStep(NativeRouteEditor owner, MacroStep? step = null)
+        {
+            if (sequence.Children.Count >= 64)
+                return;
+            var row = new StackPanel { Margin = new Thickness(0, 4, 0, 6) };
+            var codes = new TextBox { Text = WriteKeys(step?.Keys ?? []), ToolTip = "Capture a key combination or enter scan codes." };
+            var capture = new Button { Content = "Capture keys" };
+            capture.Click += (_, _) => owner.BeginKeyCapture(codes, capture);
+            capture.LostKeyboardFocus += (_, _) => { if (owner.captureButton == capture) owner.StopKeyCapture(); };
+            var hold = new TextBox { Text = (step?.HoldMs ?? 80).ToString(), Width = 60 };
+            var pause = new TextBox { Text = (step?.PauseMs ?? 80).ToString(), Width = 60 };
+            var up = new Button { Content = "↑", ToolTip = "Move step up" };
+            var down = new Button { Content = "↓", ToolTip = "Move step down" };
+            var remove = new Button { Content = "×", ToolTip = "Remove step" };
+            void Move(int offset)
+            {
+                int next = sequence.Children.IndexOf(row) + offset;
+                if (next < 0 || next >= sequence.Children.Count) return;
+                sequence.Children.Remove(row);
+                sequence.Children.Insert(next, row);
+            }
+            up.Click += (_, _) => Move(-1);
+            down.Click += (_, _) => Move(1);
+            remove.Click += (_, _) => sequence.Children.Remove(row);
+            var line = new DockPanel();
+            DockPanel.SetDock(capture, Dock.Right);
+            line.Children.Add(capture);
+            line.Children.Add(codes);
+            row.Children.Add(line);
+            row.Children.Add(new WrapPanel { Children = { new Label { Content = "Hold ms" }, hold,
+                new Label { Content = "Pause ms" }, pause, up, down, remove } });
+            row.Tag = (Func<MacroStep>)(() => new MacroStep(ReadKeys(codes.Text),
+                Duration(hold, 10, 60000), Duration(pause, 0, 60000)));
+            sequence.Children.Add(row);
+        }
+
+        private static int Duration(TextBox field, int min, int max) =>
+            int.TryParse(field.Text, out int number) && number >= min && number <= max ? number :
+                throw new InvalidDataException($"Enter a whole number between {min} and {max}.");
+
+        private RuntimeOutput KeyboardOutput()
+        {
+            var output = new RuntimeOutput(0, RuntimeOutputKind.Keyboard, 0);
+            if (playback.SelectedIndex == 0)
+                return output with { Keys = ReadKeys(keys.Text) };
+            var steps = sequence.Children.Cast<StackPanel>().Select(row => ((Func<MacroStep>)row.Tag)()).ToArray();
+            if (steps.Length == 0)
+                throw new InvalidDataException("Add a step to the keyboard macro.");
+            int count = playback.SelectedIndex switch { 2 => 0, 3 => Duration(repeats, 1, 100), _ => 1 };
+            return output with { Macro = new KeyboardMacro(steps, count) };
+        }
         private readonly ComboBox hatAngle = Choices(Directions.Select((direction, index) => new Choice<int>(direction, index * 9000)));
         private readonly StackPanel vjoy;
         private readonly StackPanel keyboard;
@@ -716,7 +772,27 @@ internal sealed class NativeRouteEditor : Window
             DockPanel.SetDock(capture, Dock.Right);
             keyEntry.Children.Add(capture);
             keyEntry.Children.Add(keys);
-            keyboard = new StackPanel { Margin = new Thickness(0, 4, 0, 0), Children = { keyEntry } };
+            var add = new Button { Content = "+ Add step", ToolTip = "Add a key combination, hold duration and pause." };
+            add.Click += (_, _) => AddMacroStep(owner);
+            var count = new DockPanel { Children = { new Label { Content = "Plays per press" }, repeats } };
+            if (selected?.Macro is { } macro)
+            {
+                foreach (var step in macro.Steps)
+                    AddMacroStep(owner, step);
+                repeats.Text = Math.Max(2, macro.Repetitions).ToString();
+            }
+            playback.SelectionChanged += (_, _) =>
+            {
+                bool enabled = playback.SelectedIndex != 0;
+                Visible(keyEntry, !enabled);
+                Visible(sequence, enabled);
+                Visible(add, enabled);
+                Visible(count, playback.SelectedIndex == 3);
+                if (enabled && sequence.Children.Count == 0)
+                    AddMacroStep(owner, selected?.Keys is { Count: > 0 } initial ? new MacroStep(initial, 80, 80) : null);
+            };
+            playback.SelectedIndex = selected?.Macro?.Repetitions switch { null => 0, 1 => 1, 0 => 2, _ => 3 };
+            keyboard = new StackPanel { Margin = new Thickness(0, 4, 0, 0), Children = { playback, keyEntry, count, sequence, add } };
             Content = new StackPanel { Children = { kind, vjoy, keyboard } };
             kind.SelectionChanged += (_, _) => Refresh();
             Refresh();
@@ -745,7 +821,7 @@ internal sealed class NativeRouteEditor : Window
         public RuntimeOutput Read()
         {
             if (Kind == RuntimeOutputKind.Keyboard)
-                return new RuntimeOutput(0, Kind, 0) { Keys = ReadKeys(keys.Text) };
+                return KeyboardOutput();
             if (Kind == RuntimeOutputKind.Axis)
                 return new RuntimeOutput(Selected<int>(device), Kind, Selected<int>(axis));
             int limit = Kind == RuntimeOutputKind.Hat ? 4 : 128;

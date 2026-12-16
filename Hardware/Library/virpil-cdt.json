@@ -27,11 +27,11 @@
           "hotspots": [
             {"controlId": "red-button", "x": 0.71091, "y": 0.0819, "width": 0.03818, "height": 0.03305},
             {"controlId": "ring-button", "x": 0.56727, "y": 0.0546, "width": 0.03636, "height": 0.03305},
-            {"controlId": "upper-hat-press", "x": 0.62727, "y": 0.07328, "width": 0.04909, "height": 0.04023},
-            {"controlId": "lower-hat-press", "x": 0.53455, "y": 0.12644, "width": 0.04, "height": 0.03017},
+            {"controlId": "upper-hat-press", "x": 0.62727, "y": 0.07328, "width": 0.04909, "height": 0.04023, "rightAngle": 14, "upAngle": -69},
+            {"controlId": "lower-hat-press", "x": 0.53455, "y": 0.12644, "width": 0.04, "height": 0.03017, "rightAngle": 14, "upAngle": -69},
             {"controlId": "mini-press", "x": 0.71273, "y": 0.17529, "width": 0.06182, "height": 0.04598},
-            {"controlId": "mode-slider-up", "x": 0.56545, "y": 0.17672, "width": 0.04182, "height": 0.02443},
-            {"controlId": "side-hat-press", "x": 0.60909, "y": 0.3204, "width": 0.05818, "height": 0.03592},
+            {"controlId": "mode-slider-up", "x": 0.56545, "y": 0.17672, "width": 0.04182, "height": 0.02443, "upAngle": -40},
+            {"controlId": "side-hat-press", "x": 0.60909, "y": 0.3204, "width": 0.05818, "height": 0.03592, "rightAngle": 14, "upAngle": -69},
             {"controlId": "paddle", "x": 0.50182, "y": 0.43966, "width": 0.06364, "height": 0.05603},
             {"controlId": "twist", "x": 0.50727, "y": 0.58764, "width": 0.09273, "height": 0.03305},
             {"controlId": "stick-x", "x": 0.49091, "y": 0.65374, "width": 0.18909, "height": 0.06466}
@@ -44,7 +44,7 @@
           "hotspots": [
             {"controlId": "side-button", "x": 0.32657, "y": 0.21766, "width": 0.04244, "height": 0.03805},
             {"controlId": "trigger-first", "x": 0.34133, "y": 0.33181, "width": 0.05351, "height": 0.05479},
-            {"controlId": "flip-up", "x": 0.28229, "y": 0.37139, "width": 0.03321, "height": 0.05784},
+            {"controlId": "flip-up", "x": 0.28229, "y": 0.37139, "width": 0.03321, "height": 0.05784, "upAngle": -106},
             {"controlId": "brake", "x": 0.25092, "y": 0.41857, "width": 0.03875, "height": 0.07458}
           ]
         },
@@ -55,11 +55,11 @@
           "hotspots": [
             {"controlId": "red-button", "x": 0.91909, "y": 0.17953, "width": 0.04772, "height": 0.03709},
             {"controlId": "ring-button", "x": 0.75311, "y": 0.05045, "width": 0.04564, "height": 0.03709},
-            {"controlId": "upper-hat-press", "x": 0.83195, "y": 0.11721, "width": 0.06017, "height": 0.04599},
-            {"controlId": "lower-hat-press", "x": 0.66183, "y": 0.09792, "width": 0.04979, "height": 0.03412},
+            {"controlId": "upper-hat-press", "x": 0.83195, "y": 0.11721, "width": 0.06017, "height": 0.04599, "rightAngle": 46, "upAngle": -40},
+            {"controlId": "lower-hat-press", "x": 0.66183, "y": 0.09792, "width": 0.04979, "height": 0.03412, "rightAngle": 46, "upAngle": -40},
             {"controlId": "mini-press", "x": 0.8029, "y": 0.24036, "width": 0.07469, "height": 0.05193},
-            {"controlId": "mode-slider-up", "x": 0.68257, "y": 0.17507, "width": 0.05394, "height": 0.02671},
-            {"controlId": "side-hat-press", "x": 0.62656, "y": 0.32938, "width": 0.07261, "height": 0.04006},
+            {"controlId": "mode-slider-up", "x": 0.68257, "y": 0.17507, "width": 0.05394, "height": 0.02671, "upAngle": -39},
+            {"controlId": "side-hat-press", "x": 0.62656, "y": 0.32938, "width": 0.07261, "height": 0.04006, "rightAngle": 46, "upAngle": -40},
             {"controlId": "paddle", "x": 0.45021, "y": 0.40059, "width": 0.07884, "height": 0.06231},
             {"controlId": "twist", "x": 0.14108, "y": 0.47033, "width": 0.11203, "height": 0.0549},
             {"controlId": "stick-x", "x": 0.44813, "y": 0.68843, "width": 0.21784, "height": 0.07418}
@@ -72,7 +72,7 @@
           "hotspots": [
             {"controlId": "side-button", "x": 0.12976, "y": 0.14369, "width": 0.04325, "height": 0.03919},
             {"controlId": "trigger-first", "x": 0.26298, "y": 0.27576, "width": 0.05536, "height": 0.0566},
-            {"controlId": "flip-up", "x": 0.22318, "y": 0.31205, "width": 0.0346, "height": 0.05951},
+            {"controlId": "flip-up", "x": 0.22318, "y": 0.31205, "width": 0.0346, "height": 0.05951, "upAngle": -133},
             {"controlId": "brake", "x": 0.3442907, "y": 0.436865, "width": 0.0415225, "height": 0.0377358}
           ]
         },
@@ -83,11 +83,11 @@
           "hotspots": [
             {"controlId": "red-button", "x": 0.73301, "y": 0.08633, "width": 0.07767, "height": 0.04892},
             {"controlId": "ring-button", "x": 0.42718, "y": 0.07914, "width": 0.07282, "height": 0.04892},
-            {"controlId": "upper-hat-press", "x": 0.56311, "y": 0.09784, "width": 0.09709, "height": 0.06043},
-            {"controlId": "lower-hat-press", "x": 0.3665, "y": 0.18273, "width": 0.0801, "height": 0.0446},
+            {"controlId": "upper-hat-press", "x": 0.56311, "y": 0.09784, "width": 0.09709, "height": 0.06043, "rightAngle": 6, "upAngle": -69},
+            {"controlId": "lower-hat-press", "x": 0.3665, "y": 0.18273, "width": 0.0801, "height": 0.0446, "rightAngle": 6, "upAngle": -69},
             {"controlId": "mini-press", "x": 0.73786, "y": 0.23741, "width": 0.12136, "height": 0.06906},
-            {"controlId": "mode-slider-up", "x": 0.41262, "y": 0.24173, "width": 0.08495, "height": 0.03597},
-            {"controlId": "side-hat-press", "x": 0.53641, "y": 0.44748, "width": 0.1165, "height": 0.05324},
+            {"controlId": "mode-slider-up", "x": 0.41262, "y": 0.24173, "width": 0.08495, "height": 0.03597, "upAngle": -39},
+            {"controlId": "side-hat-press", "x": 0.53641, "y": 0.44748, "width": 0.1165, "height": 0.05324, "rightAngle": 6, "upAngle": -69},
             {"controlId": "paddle", "x": 0.34709, "y": 0.6446, "width": 0.12621, "height": 0.08345},
             {"controlId": "twist", "x": 0.31068, "y": 0.85612, "width": 0.17961, "height": 0.04029},
             {"controlId": "stick-x", "x": 0.30825, "y": 0.93094, "width": 0.20388, "height": 0.06043}
@@ -100,7 +100,7 @@
           "hotspots": [
             {"controlId": "side-button", "x": 0.42208, "y": 0.25959, "width": 0.07143, "height": 0.0531},
             {"controlId": "trigger-first", "x": 0.44156, "y": 0.46165, "width": 0.09091, "height": 0.07522},
-            {"controlId": "flip-up", "x": 0.329, "y": 0.5177, "width": 0.05628, "height": 0.07965},
+            {"controlId": "flip-up", "x": 0.329, "y": 0.5177, "width": 0.05628, "height": 0.07965, "upAngle": -105},
             {"controlId": "brake", "x": 0.27922, "y": 0.63127, "width": 0.06494, "height": 0.10324}
           ]
         }
@@ -163,11 +163,11 @@
           "hotspots": [
             {"controlId": "red-button", "x": 0.29151, "y": 0.08418, "width": 0.03875, "height": 0.03338},
             {"controlId": "ring-button", "x": 0.43727, "y": 0.05515, "width": 0.0369, "height": 0.03338},
-            {"controlId": "upper-hat-press", "x": 0.35793, "y": 0.07837, "width": 0.04982, "height": 0.04064},
-            {"controlId": "lower-hat-press", "x": 0.46679, "y": 0.13353, "width": 0.04059, "height": 0.03048},
+            {"controlId": "upper-hat-press", "x": 0.35793, "y": 0.07837, "width": 0.04982, "height": 0.04064, "rightAngle": -14, "upAngle": -111},
+            {"controlId": "lower-hat-press", "x": 0.46679, "y": 0.13353, "width": 0.04059, "height": 0.03048, "rightAngle": -14, "upAngle": -111},
             {"controlId": "mini-press", "x": 0.30627, "y": 0.17417, "width": 0.06273, "height": 0.04644},
-            {"controlId": "mode-slider-up", "x": 0.43727, "y": 0.17126, "width": 0.04244, "height": 0.02467},
-            {"controlId": "side-hat-press", "x": 0.39852, "y": 0.32075, "width": 0.05904, "height": 0.03628},
+            {"controlId": "mode-slider-up", "x": 0.43727, "y": 0.17126, "width": 0.04244, "height": 0.02467, "upAngle": -140},
+            {"controlId": "side-hat-press", "x": 0.39852, "y": 0.32075, "width": 0.05904, "height": 0.03628, "rightAngle": -14, "upAngle": -111},
             {"controlId": "paddle", "x": 0.49077, "y": 0.43251, "width": 0.06458, "height": 0.0566},
             {"controlId": "twist", "x": 0.44649, "y": 0.58926, "width": 0.09594, "height": 0.03338},
             {"controlId": "stick-x", "x": 0.4797, "y": 0.65457, "width": 0.19188, "height": 0.06531}
@@ -180,7 +180,7 @@
           "hotspots": [
             {"controlId": "side-button", "x": 0.67724, "y": 0.22205, "width": 0.04291, "height": 0.03828},
             {"controlId": "trigger-first", "x": 0.65672, "y": 0.32772, "width": 0.0541, "height": 0.05513},
-            {"controlId": "flip-up", "x": 0.72388, "y": 0.3706, "width": 0.03358, "height": 0.05819},
+            {"controlId": "flip-up", "x": 0.72388, "y": 0.3706, "width": 0.03358, "height": 0.05819, "upAngle": -74},
             {"controlId": "brake", "x": 0.75, "y": 0.41348, "width": 0.03918, "height": 0.07504}
           ]
         },
@@ -191,11 +191,11 @@
           "hotspots": [
             {"controlId": "red-button", "x": 0.08008, "y": 0.17716, "width": 0.04723, "height": 0.0366},
             {"controlId": "ring-button", "x": 0.23819, "y": 0.04832, "width": 0.04517, "height": 0.0366},
-            {"controlId": "upper-hat-press", "x": 0.16838, "y": 0.11567, "width": 0.05955, "height": 0.04539},
-            {"controlId": "lower-hat-press", "x": 0.33265, "y": 0.0937, "width": 0.04928, "height": 0.03367},
+            {"controlId": "upper-hat-press", "x": 0.16838, "y": 0.11567, "width": 0.05955, "height": 0.04539, "rightAngle": -46, "upAngle": -140},
+            {"controlId": "lower-hat-press", "x": 0.33265, "y": 0.0937, "width": 0.04928, "height": 0.03367, "rightAngle": -46, "upAngle": -140},
             {"controlId": "mini-press", "x": 0.19097, "y": 0.23865, "width": 0.07392, "height": 0.05124},
-            {"controlId": "mode-slider-up", "x": 0.31622, "y": 0.17277, "width": 0.05339, "height": 0.02635},
-            {"controlId": "side-hat-press", "x": 0.36756, "y": 0.32211, "width": 0.07187, "height": 0.03953},
+            {"controlId": "mode-slider-up", "x": 0.31622, "y": 0.17277, "width": 0.05339, "height": 0.02635, "upAngle": -141},
+            {"controlId": "side-hat-press", "x": 0.36756, "y": 0.32211, "width": 0.07187, "height": 0.03953, "rightAngle": -46, "upAngle": -140},
             {"controlId": "paddle", "x": 0.53183, "y": 0.39678, "width": 0.07803, "height": 0.06149},
             {"controlId": "twist", "x": 0.84805, "y": 0.46413, "width": 0.11088, "height": 0.05417},
             {"controlId": "stick-x", "x": 0.52156, "y": 0.67496, "width": 0.21561, "height": 0.07321}
@@ -208,7 +208,7 @@
           "hotspots": [
             {"controlId": "side-button", "x": 0.86964, "y": 0.14184, "width": 0.04288, "height": 0.0383},
             {"controlId": "trigger-first", "x": 0.72384, "y": 0.27376, "width": 0.05489, "height": 0.05532},
-            {"controlId": "flip-up", "x": 0.77873, "y": 0.30922, "width": 0.03431, "height": 0.05816},
+            {"controlId": "flip-up", "x": 0.77873, "y": 0.30922, "width": 0.03431, "height": 0.05816, "upAngle": -47},
             {"controlId": "brake", "x": 0.6560892, "y": 0.4304965, "width": 0.0463122, "height": 0.0411348}
           ]
         },
@@ -219,11 +219,11 @@
           "hotspots": [
             {"controlId": "red-button", "x": 0.26942, "y": 0.08633, "width": 0.07767, "height": 0.04892},
             {"controlId": "ring-button", "x": 0.57767, "y": 0.0777, "width": 0.07282, "height": 0.04892},
-            {"controlId": "upper-hat-press", "x": 0.43204, "y": 0.0964, "width": 0.09709, "height": 0.06043},
-            {"controlId": "lower-hat-press", "x": 0.62621, "y": 0.18273, "width": 0.0801, "height": 0.0446},
+            {"controlId": "upper-hat-press", "x": 0.43204, "y": 0.0964, "width": 0.09709, "height": 0.06043, "rightAngle": -6, "upAngle": -111},
+            {"controlId": "lower-hat-press", "x": 0.62621, "y": 0.18273, "width": 0.0801, "height": 0.0446, "rightAngle": -6, "upAngle": -111},
             {"controlId": "mini-press", "x": 0.26942, "y": 0.23597, "width": 0.12136, "height": 0.06906},
-            {"controlId": "mode-slider-up", "x": 0.58738, "y": 0.23885, "width": 0.08495, "height": 0.03597},
-            {"controlId": "side-hat-press", "x": 0.46845, "y": 0.44604, "width": 0.1165, "height": 0.05324},
+            {"controlId": "mode-slider-up", "x": 0.58738, "y": 0.23885, "width": 0.08495, "height": 0.03597, "upAngle": -141},
+            {"controlId": "side-hat-press", "x": 0.46845, "y": 0.44604, "width": 0.1165, "height": 0.05324, "rightAngle": -6, "upAngle": -111},
             {"controlId": "paddle", "x": 0.64563, "y": 0.6446, "width": 0.12621, "height": 0.08345},
             {"controlId": "twist", "x": 0.68447, "y": 0.85612, "width": 0.17961, "height": 0.04029},
             {"controlId": "stick-x", "x": 0.68204, "y": 0.93094, "width": 0.20388, "height": 0.06043}
@@ -236,7 +236,7 @@
           "hotspots": [
             {"controlId": "side-button", "x": 0.58442, "y": 0.26068, "width": 0.07143, "height": 0.05302},
             {"controlId": "trigger-first", "x": 0.57359, "y": 0.46539, "width": 0.09091, "height": 0.07511},
-            {"controlId": "flip-up", "x": 0.6645, "y": 0.51988, "width": 0.05628, "height": 0.07953},
+            {"controlId": "flip-up", "x": 0.6645, "y": 0.51988, "width": 0.05628, "height": 0.07953, "upAngle": -75},
             {"controlId": "brake", "x": 0.70563, "y": 0.63034, "width": 0.06494, "height": 0.10309}
           ]
         }

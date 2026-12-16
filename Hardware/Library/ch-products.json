@@ -22,10 +22,10 @@
           "image": "Hardware/Images/ch-fighterstick-face-photo.png",
           "source": "https://www.chproducts.com/Fighterstick-v13-p-181.html-!do=ZG89dGh1bWJuYWlsZXIuZ2V0JnNyYz1pbWFnZXMlMkZjaHByb2R1Y3RzJTJGcHJvZHVjdHMlMkZTaW11bGF0aW9uJTJGRlRSLmpwZyZ2ZXJzaW9uPXByb2R1Y3RzLmxpZ2h0.jpeg",
           "hotspots": [
-            {"controlId": "pov-up", "x": 0.4476, "y": 0.0843, "width": 0.0595, "height": 0.0575},
+            {"controlId": "pov-up", "x": 0.4476, "y": 0.0843, "width": 0.0595, "height": 0.0575, "rightAngle": -14, "upAngle": -119},
             {"controlId": "top-red", "x": 0.3881, "y": 0.0939, "width": 0.05, "height": 0.0421},
-            {"controlId": "left-hat-up", "x": 0.4286, "y": 0.1513, "width": 0.0595, "height": 0.0498},
-            {"controlId": "lower-hat-up", "x": 0.4929, "y": 0.159, "width": 0.0571, "height": 0.0536},
+            {"controlId": "left-hat-up", "x": 0.4286, "y": 0.1513, "width": 0.0595, "height": 0.0498, "rightAngle": -14, "upAngle": -119},
+            {"controlId": "lower-hat-up", "x": 0.4929, "y": 0.159, "width": 0.0571, "height": 0.0536, "rightAngle": -14, "upAngle": -119},
             {"controlId": "side-hat-up", "x": 0.431, "y": 0.3103, "width": 0.0952, "height": 0.0766},
             {"controlId": "trigger", "x": 0.3405, "y": 0.2548, "width": 0.0548, "height": 0.069},
             {"controlId": "stick-x", "x": 0.5214, "y": 0.4157, "width": 0.0952, "height": 0.1437},
@@ -81,9 +81,9 @@
           "image": "Hardware/Images/ch-combatstick-face-photo.png",
           "source": "https://www.chproducts.com/Combatstick-v13-p-187.html-!do=ZG89dGh1bWJuYWlsZXIuZ2V0JnNyYz1pbWFnZXMlMkZjaHByb2R1Y3RzJTJGcHJvZHVjdHMlMkZTaW11bGF0aW9uJTJGQ0JULmpwZyZ2ZXJzaW9uPXByb2R1Y3RzLmxpZ2h0.jpeg",
           "hotspots": [
-            {"controlId": "pov-up", "x": 0.4159, "y": 0.0648, "width": 0.0619, "height": 0.0567},
+            {"controlId": "pov-up", "x": 0.4159, "y": 0.0648, "width": 0.0619, "height": 0.0567, "rightAngle": -14, "upAngle": -119},
             {"controlId": "top-red", "x": 0.354, "y": 0.0713, "width": 0.0509, "height": 0.0405},
-            {"controlId": "face-hat-up", "x": 0.4004, "y": 0.128, "width": 0.0575, "height": 0.047},
+            {"controlId": "face-hat-up", "x": 0.4004, "y": 0.128, "width": 0.0575, "height": 0.047, "rightAngle": -14, "upAngle": -119},
             {"controlId": "front-gray", "x": 0.4668, "y": 0.1459, "width": 0.0619, "height": 0.0486},
             {"controlId": "side-red", "x": 0.4137, "y": 0.3047, "width": 0.0907, "height": 0.0665},
             {"controlId": "trigger", "x": 0.3009, "y": 0.2464, "width": 0.0686, "height": 0.0648},
@@ -134,7 +134,7 @@
           "image": "Hardware/Images/ch-flightstick-pro-face-photo.png",
           "source": "https://www.chproducts.com/Flightstick-Pro-v13-p-188.html-!do=ZG89dGh1bWJuYWlsZXIuZ2V0JnNyYz1pbWFnZXMlMkZjaHByb2R1Y3RzJTJGcHJvZHVjdHMlMkZTaW11bGF0aW9uJTJGRlNQLmpwZyZ2ZXJzaW9uPXByb2R1Y3RzLmxpZ2h0.jpeg",
           "hotspots": [
-            {"controlId": "pov-up", "x": 0.4825, "y": 0.0976, "width": 0.0653, "height": 0.0626},
+            {"controlId": "pov-up", "x": 0.4825, "y": 0.0976, "width": 0.0653, "height": 0.0626, "rightAngle": -29, "upAngle": -116},
             {"controlId": "left-face", "x": 0.4545, "y": 0.1621, "width": 0.0559, "height": 0.0552},
             {"controlId": "right-face", "x": 0.5408, "y": 0.1105, "width": 0.0559, "height": 0.0608},
             {"controlId": "lower-face", "x": 0.5268, "y": 0.186, "width": 0.0513, "height": 0.0552},
@@ -173,7 +173,7 @@
             {"controlId": "rear-left", "x": 0.3618, "y": 0.3442, "width": 0.0537, "height": 0.0421},
             {"controlId": "rear-middle", "x": 0.4791, "y": 0.2964, "width": 0.0497, "height": 0.044},
             {"controlId": "rear-right", "x": 0.5964, "y": 0.2505, "width": 0.0517, "height": 0.044},
-            {"controlId": "rear-hat-up", "x": 0.7654, "y": 0.1989, "width": 0.0994, "height": 0.0535}
+            {"controlId": "rear-hat-up", "x": 0.7654, "y": 0.1989, "width": 0.0994, "height": 0.0535, "rightAngle": 17, "upAngle": -73}
           ]
         },
         {
@@ -182,11 +182,11 @@
           "image": "Hardware/Images/ch-pro-throttle-thumb-photo.png",
           "source": "https://www.chproducts.com/files/chproducts/Retail-Quickstarts/300-122%20Pro%20Throttle%20-%20FS2020.pdf",
           "hotspots": [
-            {"controlId": "pov-up", "x": 0.4422, "y": 0.5462, "width": 0.1131, "height": 0.1933},
-            {"controlId": "top-hat-up", "x": 0.5729, "y": 0.4958, "width": 0.1332, "height": 0.2017},
-            {"controlId": "bottom-hat-up", "x": 0.4724, "y": 0.7605, "width": 0.1256, "height": 0.2185},
+            {"controlId": "pov-up", "x": 0.4422, "y": 0.5462, "width": 0.1131, "height": 0.1933, "rightAngle": -16, "upAngle": -106},
+            {"controlId": "top-hat-up", "x": 0.5729, "y": 0.4958, "width": 0.1332, "height": 0.2017, "rightAngle": -16, "upAngle": -106},
+            {"controlId": "bottom-hat-up", "x": 0.4724, "y": 0.7605, "width": 0.1256, "height": 0.2185, "rightAngle": -16, "upAngle": -106},
             {"controlId": "mini-x", "x": 0.5905, "y": 0.7353, "width": 0.1231, "height": 0.2017},
-            {"controlId": "rear-hat-up", "x": 0.8367, "y": 0.2941, "width": 0.098, "height": 0.2017}
+            {"controlId": "rear-hat-up", "x": 0.8367, "y": 0.2941, "width": 0.098, "height": 0.2017, "rightAngle": 53, "upAngle": -97}
           ]
         }
       ],
@@ -289,13 +289,13 @@
             {"controlId": "throttle", "x": 0.5786, "y": 0.1429, "width": 0.0861, "height": 0.1092},
             {"controlId": "prop", "x": 0.6558, "y": 0.1218, "width": 0.0534, "height": 0.1176},
             {"controlId": "mixture", "x": 0.7062, "y": 0.1218, "width": 0.0475, "height": 0.1134},
-            {"controlId": "pov-up", "x": 0.8279, "y": 0.1849, "width": 0.0623, "height": 0.0798},
+            {"controlId": "pov-up", "x": 0.8279, "y": 0.1849, "width": 0.0623, "height": 0.0798, "rightAngle": -13, "upAngle": -113},
             {"controlId": "face-upper", "x": 0.2018, "y": 0.3361, "width": 0.0386, "height": 0.0462},
             {"controlId": "face-lower", "x": 0.2077, "y": 0.3992, "width": 0.0386, "height": 0.0504},
-            {"controlId": "left-rocker-up", "x": 0.2463, "y": 0.3655, "width": 0.0356, "height": 0.0924},
-            {"controlId": "right-rocker-left", "x": 0.8398, "y": 0.2521, "width": 0.0653, "height": 0.0462},
-            {"controlId": "gear-up", "x": 0.6291, "y": 0.4748, "width": 0.0534, "height": 0.0714},
-            {"controlId": "flaps-up", "x": 0.6825, "y": 0.4664, "width": 0.0534, "height": 0.0756},
+            {"controlId": "left-rocker-up", "x": 0.2463, "y": 0.3655, "width": 0.0356, "height": 0.0924, "upAngle": -102},
+            {"controlId": "right-rocker-left", "x": 0.8398, "y": 0.2521, "width": 0.0653, "height": 0.0462, "rightAngle": -23},
+            {"controlId": "gear-up", "x": 0.6291, "y": 0.4748, "width": 0.0534, "height": 0.0714, "upAngle": -110},
+            {"controlId": "flaps-up", "x": 0.6825, "y": 0.4664, "width": 0.0534, "height": 0.0756, "upAngle": -110},
             {"controlId": "yoke-x", "x": 0.5282, "y": 0.6723, "width": 0.1513, "height": 0.1387}
           ]
         },
@@ -348,12 +348,12 @@
             {"controlId": "throttle", "x": 0.5372, "y": 0.1532, "width": 0.0644, "height": 0.0805},
             {"controlId": "prop", "x": 0.6097, "y": 0.1143, "width": 0.0523, "height": 0.0909},
             {"controlId": "mixture", "x": 0.662, "y": 0.1377, "width": 0.0563, "height": 0.0857},
-            {"controlId": "pov-up", "x": 0.3018, "y": 0.426, "width": 0.0584, "height": 0.0649},
-            {"controlId": "left-rocker-left", "x": 0.3139, "y": 0.4857, "width": 0.0604, "height": 0.0416},
-            {"controlId": "right-hat-up", "x": 0.8249, "y": 0.2286, "width": 0.0543, "height": 0.0649},
-            {"controlId": "right-rocker-left", "x": 0.8491, "y": 0.2753, "width": 0.0563, "height": 0.0416},
-            {"controlId": "gear-up", "x": 0.6117, "y": 0.4753, "width": 0.0503, "height": 0.0623},
-            {"controlId": "flaps-up", "x": 0.662, "y": 0.4571, "width": 0.0483, "height": 0.0649},
+            {"controlId": "pov-up", "x": 0.3018, "y": 0.426, "width": 0.0584, "height": 0.0649, "rightAngle": -9, "upAngle": -113},
+            {"controlId": "left-rocker-left", "x": 0.3139, "y": 0.4857, "width": 0.0604, "height": 0.0416, "rightAngle": -9},
+            {"controlId": "right-hat-up", "x": 0.8249, "y": 0.2286, "width": 0.0543, "height": 0.0649, "rightAngle": -23, "upAngle": -116},
+            {"controlId": "right-rocker-left", "x": 0.8491, "y": 0.2753, "width": 0.0563, "height": 0.0416, "rightAngle": -23},
+            {"controlId": "gear-up", "x": 0.6117, "y": 0.4753, "width": 0.0503, "height": 0.0623, "upAngle": -110},
+            {"controlId": "flaps-up", "x": 0.662, "y": 0.4571, "width": 0.0483, "height": 0.0649, "upAngle": -110},
             {"controlId": "yoke-x", "x": 0.4849, "y": 0.5403, "width": 0.0865, "height": 0.0935},
             {"controlId": "rudder", "x": 0.4225, "y": 0.6987, "width": 0.0744, "height": 0.1351},
             {"controlId": "rudder", "x": 0.7767, "y": 0.5377, "width": 0.0644, "height": 0.1351}
@@ -365,7 +365,7 @@
           "image": "Hardware/Images/ch-eclipse-yoke-panel-photo.png",
           "source": "https://i.ebayimg.com/images/g/Xg4AAeSwIAhpyFyP/s-l1600.webp",
           "hotspots": [
-            {"controlId": "vertical-wheel-up", "x": 0.1622, "y": 0.4209, "width": 0.0937, "height": 0.5133},
+            {"controlId": "vertical-wheel-up", "x": 0.1622, "y": 0.4209, "width": 0.0937, "height": 0.5133, "forwardAngle": -90},
             {"controlId": "horizontal-wheel-left", "x": 0.5888, "y": 0.1068, "width": 0.4825, "height": 0.117},
             {"controlId": "mode-yellow", "x": 0.5986, "y": 0.5873, "width": 0.1818, "height": 0.2752},
             {"controlId": "panel-left", "x": 0.358, "y": 0.8193, "width": 0.1497, "height": 0.1992},
@@ -409,8 +409,8 @@
         {"id": "rear-left", "name": "Left rear grip button", "kind": "Button", "suggestedInput": "button1"},
         {"id": "rear-right", "name": "Right rear grip button", "kind": "Button", "suggestedInput": "button2"},
         {"id": "rudder", "name": "Integrated rudder paddles", "kind": "Axis", "suggestedInput": "rotz"},
-        {"id": "vertical-wheel-up", "name": "Vertical wheel up", "kind": "Button", "location": "vertical-wheel", "suggestedInput": "button15"},
-        {"id": "vertical-wheel-down", "name": "Vertical wheel down", "kind": "Button", "location": "vertical-wheel", "suggestedInput": "button16"},
+        {"id": "vertical-wheel-up", "name": "Vertical wheel forward", "kind": "Button", "location": "vertical-wheel", "suggestedInput": "button15", "gestureLabel": "Forward"},
+        {"id": "vertical-wheel-down", "name": "Vertical wheel backward", "kind": "Button", "location": "vertical-wheel", "suggestedInput": "button16", "gestureLabel": "Backward"},
         {"id": "vertical-wheel-press", "name": "Vertical wheel press", "kind": "Button", "location": "vertical-wheel", "suggestedInput": "button17"},
         {"id": "horizontal-wheel-left", "name": "Horizontal wheel left", "kind": "Button", "location": "horizontal-wheel", "suggestedInput": "button18"},
         {"id": "horizontal-wheel-right", "name": "Horizontal wheel right", "kind": "Button", "location": "horizontal-wheel", "suggestedInput": "button19"},

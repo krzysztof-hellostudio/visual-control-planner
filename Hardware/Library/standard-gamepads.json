@@ -564,7 +564,7 @@
           "image": "Hardware/Images/microsoft-xbox-one-face-cutout.png",
           "source": "https://upload.wikimedia.org/wikipedia/commons/6/67/Microsoft-Xbox-One-controller.jpg",
           "hotspots": [
-            {"controlId": "dpad-up", "x": 0.41, "y": 0.468, "width": 0.117, "height": 0.122},
+            {"controlId": "dpad-up", "x": 0.41, "y": 0.468, "width": 0.117, "height": 0.122, "rightAngle": -18, "upAngle": -111},
             {"controlId": "left-stick-press", "x": 0.248, "y": 0.334, "width": 0.11, "height": 0.115},
             {"controlId": "right-stick-press", "x": 0.625, "y": 0.357, "width": 0.108, "height": 0.112},
             {"controlId": "view", "x": 0.396, "y": 0.301, "width": 0.031, "height": 0.036},

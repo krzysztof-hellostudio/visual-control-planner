@@ -27,7 +27,7 @@ public sealed partial class GremlinProfile
     public string ConfigureShift(Guid deviceId, int button, string baseMode, GremlinShiftBehavior behavior)
     {
         if (deviceId == Guid.Empty || button < 1 || !Devices.Any(device => device.Id == deviceId))
-            throw new InvalidOperationException("Choose a connected joystick button for the Gremlin shift.");
+            throw new InvalidOperationException("Choose a connected joystick button for the software shift.");
         if (!Modes.Contains(baseMode) || ShiftModes.Contains(baseMode))
             throw new InvalidOperationException("Choose the base Gremlin mode for the shift button.");
         if (behavior is not (GremlinShiftBehavior.Momentary or GremlinShiftBehavior.Toggle))

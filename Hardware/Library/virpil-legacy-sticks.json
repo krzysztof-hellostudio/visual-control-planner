@@ -56,9 +56,9 @@
           "image": "Hardware/Images/virpil-constellation-alpha-r-trigger-photo.png",
           "source": "https://cdn.shopify.com/s/files/1/0635/7709/6450/files/Flightstick-VPC-Constellation-ALPHA-Grip-mano-derecha-virpil-controls-simufy_7.jpg?v=1737896201&width=900",
           "hotspots": [
-            {"controlId": "cheek-hat-press", "x": 0.7974, "y": 0.2997, "width": 0.1473, "height": 0.1085},
-            {"controlId": "trigger-first", "x": 0.8232, "y": 0.469, "width": 0.0534, "height": 0.0827},
-            {"controlId": "flip-up", "x": 0.5727, "y": 0.4328, "width": 0.0866, "height": 0.0517},
+            {"controlId": "cheek-hat-press", "x": 0.7974, "y": 0.2997, "width": 0.1473, "height": 0.1085, "upAngle": -115},
+            {"controlId": "trigger-first", "x": 0.5727, "y": 0.4328, "width": 0.0866, "height": 0.0517},
+            {"controlId": "flip-up", "x": 0.8232, "y": 0.469, "width": 0.0534, "height": 0.0827},
             {"controlId": "brake-axis", "x": 0.6307551, "y": 0.6537468, "width": 0.0423573, "height": 0.0594315}
           ]
         },
@@ -68,7 +68,7 @@
           "image": "Hardware/Images/virpil-constellation-alpha-r-index-photo.png",
           "source": "https://cdn.shopify.com/s/files/1/0635/7709/6450/files/Flightstick-VPC-Constellation-ALPHA-Grip-mano-derecha-virpil-controls-simufy_4.jpg?v=1737896201&width=900",
           "hotspots": [
-            {"controlId": "index-hat-press", "x": 0.837, "y": 0.4345, "width": 0.1674, "height": 0.0989},
+            {"controlId": "index-hat-press", "x": 0.837, "y": 0.4345, "width": 0.1674, "height": 0.0989, "rightAngle": 151, "upAngle": -125},
             {"controlId": "pinky-button", "x": 0.7357, "y": 0.6885, "width": 0.0815, "height": 0.0628}
           ]
         }
@@ -124,10 +124,10 @@
           "hotspots": [
             {"controlId": "mini-press", "x": 0.7393, "y": 0.1527, "width": 0.1506, "height": 0.0948},
             {"controlId": "upper-button", "x": 0.5303, "y": 0.1158, "width": 0.1101, "height": 0.0628},
-            {"controlId": "upper-hat-press", "x": 0.4135, "y": 0.1293, "width": 0.1258, "height": 0.0813},
-            {"controlId": "center-hat-press", "x": 0.5775, "y": 0.2094, "width": 0.1551, "height": 0.0837},
+            {"controlId": "upper-hat-press", "x": 0.4135, "y": 0.1293, "width": 0.1258, "height": 0.0813, "rightAngle": -8, "upAngle": -110},
+            {"controlId": "center-hat-press", "x": 0.5775, "y": 0.2094, "width": 0.1551, "height": 0.0837, "rightAngle": -8, "upAngle": -110},
             {"controlId": "lower-button", "x": 0.3753, "y": 0.2241, "width": 0.1169, "height": 0.0764},
-            {"controlId": "scroll-up", "x": 0.5685, "y": 0.2956, "width": 0.1438, "height": 0.0542},
+            {"controlId": "scroll-up", "x": 0.5685, "y": 0.2956, "width": 0.1438, "height": 0.0542, "upAngle": -125},
             {"controlId": "twist", "x": 0.7551, "y": 0.8559, "width": 0.218, "height": 0.0468}
           ]
         },
@@ -137,9 +137,9 @@
           "image": "Hardware/Images/virpil-constellation-alpha-l-trigger-photo.png",
           "source": "https://cdn.shopify.com/s/files/1/0635/7709/6450/files/Flightstick-VPC-Constellation-ALPHA-Grip-mano-izquierda-virpil-controls-simufy_3.jpg?v=1737896446&width=900",
           "hotspots": [
-            {"controlId": "cheek-hat-press", "x": 0.2097, "y": 0.2977, "width": 0.1434, "height": 0.1057},
-            {"controlId": "trigger-first", "x": 0.1864, "y": 0.4716, "width": 0.0556, "height": 0.0825},
-            {"controlId": "flip-up", "x": 0.414, "y": 0.4304, "width": 0.0806, "height": 0.0464},
+            {"controlId": "cheek-hat-press", "x": 0.2097, "y": 0.2977, "width": 0.1434, "height": 0.1057, "upAngle": -65},
+            {"controlId": "trigger-first", "x": 0.414, "y": 0.4304, "width": 0.0806, "height": 0.0464},
+            {"controlId": "flip-up", "x": 0.1864, "y": 0.4716, "width": 0.0556, "height": 0.0825},
             {"controlId": "brake-axis", "x": 0.3736559, "y": 0.6604381, "width": 0.0376344, "height": 0.060567}
           ]
         },
@@ -149,7 +149,7 @@
           "image": "Hardware/Images/virpil-constellation-alpha-l-index-photo.png",
           "source": "https://cdn.shopify.com/s/files/1/0635/7709/6450/files/Flightstick-VPC-Constellation-ALPHA-Grip-mano-izquierda-virpil-controls-simufy_6.jpg?v=1737896446&width=900",
           "hotspots": [
-            {"controlId": "index-hat-press", "x": 0.2061, "y": 0.4358, "width": 0.1333, "height": 0.0954},
+            {"controlId": "index-hat-press", "x": 0.2061, "y": 0.4358, "width": 0.1333, "height": 0.0954, "rightAngle": -151, "upAngle": -55},
             {"controlId": "pinky-button", "x": 0.2949, "y": 0.6861, "width": 0.0889, "height": 0.0702}
           ]
         }
@@ -203,9 +203,9 @@
           "image": "Hardware/Images/virpil-warbrd-grip-face-photo.png",
           "source": "https://stormbirds.blog/wp-content/uploads/2019/06/virpil-warbrd-03.jpg?w=800",
           "hotspots": [
-            {"controlId": "top-hat-press", "x": 0.7273, "y": 0.1053, "width": 0.0966, "height": 0.1111},
+            {"controlId": "top-hat-press", "x": 0.7273, "y": 0.1053, "width": 0.0966, "height": 0.1111, "rightAngle": -25, "upAngle": -115},
             {"controlId": "top-button", "x": 0.6562, "y": 0.2456, "width": 0.1165, "height": 0.1053},
-            {"controlId": "side-hat-press", "x": 0.7216, "y": 0.5341, "width": 0.179, "height": 0.1345},
+            {"controlId": "side-hat-press", "x": 0.7216, "y": 0.5341, "width": 0.179, "height": 0.1345, "rightAngle": -25, "upAngle": -115},
             {"controlId": "trigger-first", "x": 0.2898, "y": 0.4717, "width": 0.1619, "height": 0.1209},
             {"controlId": "pinky-button", "x": 0.6193, "y": 0.8012, "width": 0.1051, "height": 0.0916},
             {"controlId": "twist", "x": 0.6932, "y": 0.8733, "width": 0.2188, "height": 0.0507}
@@ -218,7 +218,7 @@
           "source": "https://stormbirds.blog/wp-content/uploads/2019/06/virpil-warbrd-02.jpg?w=800",
           "hotspots": [
             {"controlId": "trigger-first", "x": 0.3268, "y": 0.5364, "width": 0.2549, "height": 0.158},
-            {"controlId": "side-hat-press", "x": 0.7908, "y": 0.4615, "width": 0.1863, "height": 0.1143},
+            {"controlId": "side-hat-press", "x": 0.7908, "y": 0.4615, "width": 0.1863, "height": 0.1143, "rightAngle": -162, "upAngle": -72},
             {"controlId": "pinky-button", "x": 0.7059, "y": 0.7568, "width": 0.1536, "height": 0.1123},
             {"controlId": "twist", "x": 0.585, "y": 0.8877, "width": 0.2778, "height": 0.0644}
           ]
